@@ -32,6 +32,10 @@ Status taps, acknowledgements, theme and the demo clock all survive a reload.
 
 - **Driver-first UI.** One primary action per screen, 64 px main button, 48-56 px tap targets, large tabular times, high contrast in both themes. One tap on the home screen advances the next job; a toast offers Undo for 7 s, and the detail screen keeps an *Undo last step*.
 - **Look.** Real photography carries the mood (login, next-job card, detail header); everything else is plain white cards. Deep transit blue, magenta only for "next stop" and +1 day, 24-32 px corners, Plus Jakarta Sans with tabular figures for times.
+- **Countdown on the next job**: a live ring counts down to the leave-by time (lead time + traffic), turns red "Time to leave", then shows how far behind schedule with a call button. While driving it counts down to the drop-off. Starting a job jumps straight to the live map.
+- **Changes cannot be missed on the map**: a pulsing red strip sits under the top panel until the driver taps *Got it*. More than 30 min late before pickup shows a call-the-dispatcher prompt.
+- **Motion with a purpose**: screens slide in, cards stagger, the route draws itself, the bus glides between stops, the next stop pings, urgent states pulse. All animation is off with *reduce motion*.
+- **Play demo** (Profile -> Demo tools) runs the whole flow by itself in about a minute, for the screen recording.
 - **Sign-in** is a splash screen: full-bleed photo, headline, frosted fields, one button; *Register* adds a name field (mock, the name becomes the driver's display name).
 - **Finished jobs fold away** under "N completed" in each day so open work is always on top.
 - **Simple navigation.** Two tabs (Jobs, Profile) instead of a hamburger menu. Profile holds appearance, sign-out and the demo tools (collapsed). One status indicator per screen, one big action per screen.

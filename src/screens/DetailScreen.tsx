@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type PointerEvent } from 'react';
 import type { Assignment } from '../domain/types';
 import { ACTION_LABEL, STATUS_LABEL, nextStatus } from '../domain/status';
 import { journeyProgress, type JourneyProgress } from '../domain/journey';
@@ -43,7 +43,9 @@ export function DetailScreen({ id }: { id: string }) {
         <div className="empty">
           <h2 className="empty__title display">{t.notFoundTitle}</h2>
           <p>{t.notFoundBody}</p>
-          <Button variant="primary" onClick={back}>{t.backToList}</Button>
+          <Button variant="primary" onClick={back}>
+            {t.backToList}
+          </Button>
         </div>
       </Screen>
     );
@@ -56,36 +58,72 @@ export function DetailScreen({ id }: { id: string }) {
   const history = a.statusHistory ?? [];
   const canUndo = !locked && history.length > 0;
   const progress = journeyProgress(a, now);
+  const p = punctuality(a, now);
+  const veryLate =
+    !a.cancelled && p.kind === 'late' && p.minutes >= 30 && (a.status === 'not_started' || a.status === 'on_the_way');
 
   return (
     <div className="trip">
-      <RouteMap seed={a.id} stops={a.itinerary} position={progress.position} nextIndex={progress.nextIndex} passed={progress.passed} fill />
+      <RouteMap
+        seed={a.id}
+        stops={a.itinerary}
+        position={progress.position}
+        nextIndex={progress.nextIndex}
+        passed={progress.passed}
+        fill
+      />
 
-      <header className="trip__top glass">
-        <div className="trip__bar">
-          <IconButton label={t.backToList} onClick={back}>
-            <BackIcon />
-          </IconButton>
-          <div className="trip__title">
-            <span className="trip__id display">{formatId(a.id)}</span>
-            <span className="trip__sub">
-              {typeLabel(a)} · {dateShort(wallParts(a.start.time).date)} · {a.cancelled ? t.cancelled : STATUS_LABEL[a.status]}
-            </span>
+      <div className="trip__overlay">
+        <header className="trip__top glass">
+          <div className="trip__bar">
+            <IconButton label={t.backToList} onClick={back}>
+              <BackIcon />
+            </IconButton>
+            <div className="trip__title">
+              <span className="trip__id display">{formatId(a.id)}</span>
+              <span className="trip__sub">
+                {typeLabel(a)} · {dateShort(wallParts(a.start.time).date)} ·{' '}
+                {a.cancelled ? t.cancelled : STATUS_LABEL[a.status]}
+              </span>
+            </div>
+            <Bell />
           </div>
-          <Bell />
-        </div>
-        {!a.cancelled && <StatusStepper status={a.status} />}
-        <TripFacts assignment={a} progress={progress} now={now} offset={schedule.offset} />
-      </header>
+          {!a.cancelled && <StatusStepper status={a.status} />}
+          <TripFacts assignment={a} progress={progress} now={now} offset={schedule.offset} />
+        </header>
+
+        {change && (
+          <button type="button" className="trip__strip" onClick={() => setExpanded(true)}>
+            <span className="trip__strip-dot" aria-hidden="true" />
+            <span className="trip__strip-text">
+              <strong>{tr.changeStrip}</strong>
+              {change.kind === 'changed' && <span>{change.changes.map((c) => c.label).join(', ')}</span>}
+            </span>
+            <span className="trip__strip-cta">{tr.review}</span>
+          </button>
+        )}
+      </div>
 
       <section className="trip__sheet glass" data-expanded={expanded}>
-        <button type="button" className="trip__handle" aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>
-          <span className="trip__grip" />
-          {expanded ? tr.showLess : tr.showMore}
-        </button>
+        <SheetHandle expanded={expanded} onChange={setExpanded} />
 
         <div className="trip__scroll">
           {change && <ChangeBanner change={change} onAcknowledge={() => acknowledge(a)} />}
+          {veryLate && (
+            <div className="late-help" role="alert">
+              <div>
+                <strong>{tr.veryLateTitle(formatMinutes(p.minutes))}</strong>
+                <span>{tr.veryLateBody}</span>
+              </div>
+              <LinkButton
+                variant="danger"
+                href={`tel:${BRAND.dispatcherPhone.replace(/\s/g, '')}`}
+                icon={<PhoneIcon />}
+              >
+                {t.call}
+              </LinkButton>
+            </div>
+          )}
           <StopProgress stops={a.itinerary} progress={progress} />
           <NextStop assignment={a} progress={progress} />
           {expanded && <TripDetails assignment={a} progress={progress} offset={schedule.offset} />}
@@ -111,7 +149,17 @@ export function DetailScreen({ id }: { id: string }) {
 }
 
 /** Small status chips on the top panel; they change with the trip phase. */
-function TripFacts({ assignment: a, progress, now, offset }: { assignment: Assignment; progress: JourneyProgress; now: number; offset: number }) {
+function TripFacts({
+  assignment: a,
+  progress,
+  now,
+  offset,
+}: {
+  assignment: Assignment;
+  progress: JourneyProgress;
+  now: number;
+  offset: number;
+}) {
   const p = punctuality(a, now);
   const traffic = trafficFor(a);
   const hhmm = (ms: number): string => clockTimeAt(new Date(ms).toISOString(), offset);
@@ -123,11 +171,32 @@ function TripFacts({ assignment: a, progress, now, offset }: { assignment: Assig
     chips.push({ key: 'done', text: tr.finished, tone: 'ok' });
   } else if (a.status === 'not_started') {
     const leave = leaveByMs(a, BRAND.departureLeadMin, traffic.extraMin);
-    chips.push({ key: 'leave', text: now >= leave ? tr.leaveNow : tr.leaveBy(hhmm(leave)), ...(now >= leave ? { tone: 'alert' as const } : {}) });
-    chips.push({ key: 'stops', text: `${tr.stops(progress.total)} · ${formatMinutes(durationMinutes(a.start.time, a.end.time))}` });
-    chips.push({ key: 'traffic', text: `${tr.traffic[traffic.level]} ${traffic.extraMin > 0 ? tr.trafficExtra(traffic.extraMin) : ''}`.trim() });
+    if (p.kind === 'late')
+      chips.push({
+        key: 'late',
+        text: tr.late(p.minutes >= 60 ? formatMinutes(p.minutes).replace(' min', 'm') : p.minutes),
+        tone: 'alert',
+      });
+    else
+      chips.push({
+        key: 'leave',
+        text: now >= leave ? tr.leaveNow : tr.leaveBy(hhmm(leave)),
+        ...(now >= leave ? { tone: 'alert' as const } : {}),
+      });
+    chips.push({
+      key: 'stops',
+      text: `${tr.stops(progress.total)} · ${formatMinutes(durationMinutes(a.start.time, a.end.time))}`,
+    });
+    chips.push({
+      key: 'traffic',
+      text: `${tr.traffic[traffic.level]} ${traffic.extraMin > 0 ? tr.trafficExtra(traffic.extraMin) : ''}`.trim(),
+    });
   } else {
-    chips.push({ key: 'p', text: p.kind === 'late' ? tr.late(p.minutes) : tr.onTime, tone: p.kind === 'late' ? 'alert' : 'ok' });
+    chips.push({
+      key: 'p',
+      text: p.kind === 'late' ? tr.late(p.minutes) : tr.onTime,
+      tone: p.kind === 'late' ? 'alert' : 'ok',
+    });
     chips.push({ key: 'left', text: tr.stopsLeft(progress.total - progress.passed) });
     if (p.etaMs !== null) chips.push({ key: 'eta', text: tr.eta(hhmm(p.etaMs)) });
   }
@@ -154,7 +223,8 @@ function NextStop({ assignment: a, progress }: { assignment: Assignment; progres
     );
   }
   const label = a.status === 'arrived_at_pickup' ? tr.atPickup : tr.nextStop;
-  const place = progress.nextIndex === 0 ? a.start.place : progress.nextIndex === a.itinerary.length - 1 ? a.end.place : next.stop;
+  const place =
+    progress.nextIndex === 0 ? a.start.place : progress.nextIndex === a.itinerary.length - 1 ? a.end.place : next.stop;
   return (
     <div className="next">
       <span className="eyebrow">{label}</span>
@@ -166,7 +236,15 @@ function NextStop({ assignment: a, progress }: { assignment: Assignment; progres
   );
 }
 
-function TripDetails({ assignment: a, progress, offset }: { assignment: Assignment; progress: JourneyProgress; offset: number }) {
+function TripDetails({
+  assignment: a,
+  progress,
+  offset,
+}: {
+  assignment: Assignment;
+  progress: JourneyProgress;
+  offset: number;
+}) {
   const days = itineraryDayOffsets(a.itinerary);
   const history = a.statusHistory ?? [];
   return (
@@ -195,9 +273,20 @@ function TripDetails({ assignment: a, progress, offset }: { assignment: Assignme
       <Places assignment={a} withTimes />
 
       <dl className="facts">
-        <div><dt>{t.client}</dt><dd>{a.client}</dd></div>
-        <div><dt>{COPY.journey.bus}</dt><dd>{a.bus.plate} · {t.seats(a.bus.seats)}</dd></div>
-        <div><dt>{COPY.journey.pax}</dt><dd>{a.passengers}</dd></div>
+        <div>
+          <dt>{t.client}</dt>
+          <dd>{a.client}</dd>
+        </div>
+        <div>
+          <dt>{COPY.journey.bus}</dt>
+          <dd>
+            {a.bus.plate} · {t.seats(a.bus.seats)}
+          </dd>
+        </div>
+        <div>
+          <dt>{COPY.journey.pax}</dt>
+          <dd>{a.passengers}</dd>
+        </div>
       </dl>
 
       {a.notes && (
@@ -230,5 +319,45 @@ function TripDetails({ assignment: a, progress, offset }: { assignment: Assignme
         </div>
       )}
     </div>
+  );
+}
+
+/** Tap to toggle, or drag up/down to expand/collapse the sheet. */
+function SheetHandle({ expanded, onChange }: { expanded: boolean; onChange: (open: boolean) => void }) {
+  const startY = useRef<number | null>(null);
+  const moved = useRef(false);
+
+  const down = (e: PointerEvent<HTMLButtonElement>): void => {
+    startY.current = e.clientY;
+    moved.current = false;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const move = (e: PointerEvent<HTMLButtonElement>): void => {
+    if (startY.current === null) return;
+    const dy = e.clientY - startY.current;
+    if (Math.abs(dy) < 30) return;
+    moved.current = true;
+    onChange(dy < 0);
+    startY.current = null;
+  };
+  const up = (): void => {
+    startY.current = null;
+  };
+
+  return (
+    <button
+      type="button"
+      className="trip__handle"
+      aria-expanded={expanded}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onClick={() => {
+        if (!moved.current) onChange(!expanded);
+      }}
+    >
+      <span className="trip__grip" />
+      {expanded ? tr.showLess : tr.showMore}
+    </button>
   );
 }

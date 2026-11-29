@@ -67,12 +67,16 @@ export function RouteMap({ seed, stops, position, nextIndex, passed = 0, fill = 
     const majorH = Array.from({ length: rows }, (_, r) => r).filter((r) => (r + 2) % majorEvery === 0);
 
     // Parks: whole blocks, 2x2 or 3x2.
-    const parks = Array.from({ length: fill ? 4 : 2 }, (_, i) => {
+    const parks: { x: number; y: number; w: number; h: number; name: string }[] = [];
+    for (let i = 0; i < 12 && parks.length < (fill ? 4 : 2); i += 1) {
       const w = 2 + Math.round(rand());
       const c = 1 + Math.floor(rand() * (cols - w - 2));
       const r = 1 + Math.floor(rand() * (rows - 4));
-      return { x: gx(c) + 4, y: gy(r) + 4, w: w * S - 8, h: 2 * S - 8, name: PARKS[(i + Math.floor(rand() * 4)) % PARKS.length]! };
-    });
+      const park = { x: gx(c) + 4, y: gy(r) + 4, w: w * S - 8, h: 2 * S - 8, name: PARKS[parks.length % PARKS.length]! };
+      // Skip parks that would overlap another one (keeps names readable).
+      const clash = parks.some((q) => park.x < q.x + q.w + S && q.x < park.x + park.w + S && park.y < q.y + q.h + S && q.y < park.y + park.h + S);
+      if (!clash) parks.push(park);
+    }
 
     // Water: a lake in one corner and a river crossing the map.
     const lakeY = fill ? H - 150 - rand() * 60 : H - 40;
@@ -191,14 +195,19 @@ export function RouteMap({ seed, stops, position, nextIndex, passed = 0, fill = 
         ))}
 
         {/* Route */}
-        <path className="map__route-casing" d={city.route} />
-        <path className="map__route" d={city.route} />
+        <path className="map__route-casing" d={city.route} pathLength={1} />
+        <path className="map__route" d={city.route} pathLength={1} />
 
         {/* Stops on the route */}
         {city.points.map(([x, y], i) => {
           const state = i < passed ? 'done' : i === nextIndex ? 'next' : 'todo';
           const end = i === 0 || i === last;
-          return <circle key={`s${i}`} className="map__stop" data-state={state} cx={x} cy={y} r={end ? 7.5 : 6} />;
+          return (
+            <g key={`s${i}`}>
+              {state === 'next' && <circle className="map__pulse" cx={x} cy={y} r={8} />}
+              <circle className="map__stop" data-state={state} cx={x} cy={y} r={end ? 7.5 : 6} />
+            </g>
+          );
         })}
         {city.points.map(([x, y], i) => {
           // Like a real map: label only where you start, where you end and where you go next.
@@ -218,7 +227,7 @@ export function RouteMap({ seed, stops, position, nextIndex, passed = 0, fill = 
         })}
 
         {/* Bus */}
-        <g transform={`translate(${bus[0] - 16} ${bus[1] - 16})`}>
+        <g className="map__bus-g" style={{ transform: `translate(${bus[0] - 16}px, ${bus[1] - 16}px)` }}>
           <circle className="map__bus-halo" cx={16} cy={16} r={22} />
           <rect className="map__bus" width={32} height={32} rx={10} />
           <BusIcon className="map__bus-icon" x={6} y={6} width={20} height={20} />

@@ -6,6 +6,7 @@ import { useStore } from '../state/store';
 import { Button } from '../ui/Button';
 import { DemoControls, ThemePicker } from '../ui/DemoControls';
 import { Screen } from '../ui/Screen';
+import { AUTOPLAY_EVENT } from '../demo/Autoplay';
 import { TabBar } from '../ui/TabBar';
 
 const t = COPY.profile;
@@ -34,6 +35,10 @@ export function ProfileScreen() {
       <details className="fold">
         <summary>{t.demoTitle}</summary>
         <p className="dim fold__hint">{t.demoHint}</p>
+        <Button variant="primary" onClick={() => window.dispatchEvent(new Event(AUTOPLAY_EVENT))}>
+          {t.autoplay}
+        </Button>
+        <p className="dim fold__hint">{t.autoplayHint}</p>
         <DemoControls />
       </details>
 

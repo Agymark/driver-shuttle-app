@@ -1,0 +1,95 @@
+import type { Assignment } from '../domain/types';
+import { BRAND } from '../brand';
+import { COPY } from '../content/copy';
+import { trafficFor } from '../data/traffic';
+import { leaveByMs, punctuality } from '../domain/punctuality';
+import { clockTimeAt, formatMinutes } from '../domain/time';
+import { useSecondTick } from '../hooks/useSecondTick';
+import { useStore } from '../state/store';
+import { PhoneIcon } from './Icons';
+
+const t = COPY.countdown;
+const WINDOW_MS = 60 * 60_000; // the ring shows the last hour before leaving
+
+function clock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+/**
+ * Live countdown for the next job: time until the driver must leave
+ * (lead time + traffic), then "time to leave", then how far behind schedule.
+ * While driving it counts down to the drop-off.
+ */
+export function Countdown({ assignment: a }: { assignment: Assignment }) {
+  const { state, schedule } = useStore();
+  const now = useSecondTick(state.clockSkewMs);
+  const hhmm = (ms: number): string => clockTimeAt(new Date(ms).toISOString(), schedule.offset);
+  const start = Date.parse(a.start.time);
+
+  let phase: 'wait' | 'go' | 'late' | 'drive' = 'wait';
+  let big = '';
+  let label = '';
+  let sub = '';
+  let ring = 0;
+
+  if (a.status === 'not_started') {
+    const leave = leaveByMs(a, BRAND.departureLeadMin, trafficFor(a).extraMin);
+    if (now < leave) {
+      phase = 'wait';
+      label = t.leaveIn;
+      big = clock(leave - now);
+      sub = t.leaveAt(hhmm(leave));
+      ring = 1 - Math.min(1, (leave - now) / WINDOW_MS);
+    } else if (now < start) {
+      phase = 'go';
+      label = t.leaveNow;
+      big = clock(start - now);
+      sub = t.pickupIn(formatMinutes(Math.ceil((start - now) / 60_000)));
+      ring = 1;
+    } else {
+      phase = 'late';
+      label = t.late(formatMinutes(Math.floor((now - start) / 60_000)));
+      big = '';
+      sub = t.callHint;
+      ring = 1;
+    }
+  } else if (a.status === 'completed') {
+    return null;
+  } else {
+    const p = punctuality(a, now);
+    const eta = p.etaMs ?? Date.parse(a.end.time);
+    phase = p.kind === 'late' ? 'late' : 'drive';
+    label = t.arriveIn;
+    big = clock(eta - now);
+    sub = t.arriveAt(hhmm(eta));
+    const total = eta - start;
+    ring = total > 0 ? Math.min(1, Math.max(0, (now - start) / total)) : 0;
+  }
+
+  const R = 22;
+  const C = 2 * Math.PI * R;
+
+  return (
+    <div className="count" data-phase={phase} role="timer" aria-live="off" aria-label={`${label} ${big} ${sub}`}>
+      <svg className="count__ring" viewBox="0 0 56 56" aria-hidden="true">
+        <circle className="count__track" cx="28" cy="28" r={R} />
+        <circle className="count__fill" cx="28" cy="28" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - ring)} />
+      </svg>
+      <div className="count__text">
+        <span className="count__label">{label}</span>
+        {big && <span className="count__big mono">{big}</span>}
+        <span className="count__sub">{sub}</span>
+      </div>
+      {phase === 'late' && (
+        <a className="count__call" href={`tel:${BRAND.dispatcherPhone.replace(/\s/g, '')}`} aria-label={t.callHint}>
+          <PhoneIcon />
+        </a>
+      )}
+    </div>
+  );
+}

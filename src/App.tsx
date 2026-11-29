@@ -6,6 +6,7 @@ import { LoginScreen } from './screens/LoginScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { StyleguideScreen } from './screens/StyleguideScreen';
 import { useStore } from './state/store';
+import { DemoAutoplay } from './demo/Autoplay';
 
 export function App() {
   const { state } = useStore();
@@ -19,10 +20,23 @@ export function App() {
     else if (signedIn && (route.name === 'login' || window.location.hash === '')) navigate({ name: 'list' }, { replace: true });
   }, [signedIn, route]);
 
-  if (route.name === 'styleguide') return <StyleguideScreen />;
-  if (!signedIn) return <LoginScreen />;
-  if (route.name === 'detail') return <DetailScreen id={route.id} key={route.id} />;
-  if (route.name === 'login') return null;
-  if (route.name === 'profile') return <ProfileScreen />;
-  return <AssignmentsScreen />;
+  const screen = (() => {
+    if (route.name === 'styleguide') return <StyleguideScreen />;
+    if (!signedIn) return <LoginScreen />;
+    if (route.name === 'detail') return <DetailScreen id={route.id} />;
+    if (route.name === 'login') return null;
+    if (route.name === 'profile') return <ProfileScreen />;
+    return <AssignmentsScreen />;
+  })();
+
+  // Keyed wrapper: each screen change replays the entrance animation.
+  const pageKey = !signedIn ? 'login' : route.name === 'detail' ? `detail-${route.id}` : route.name;
+  return (
+    <>
+      <div className="page" key={pageKey} data-page={route.name}>
+        {screen}
+      </div>
+      {signedIn && <DemoAutoplay />}
+    </>
+  );
 }

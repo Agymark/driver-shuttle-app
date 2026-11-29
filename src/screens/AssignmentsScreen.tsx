@@ -1,7 +1,8 @@
+import type React from 'react';
 import type { Assignment } from '../domain/types';
 import type { PendingChange } from '../domain/changes';
 import { ACTION_LABEL, STATUS_LABEL } from '../domain/status';
-import { dayLabel, wallParts } from '../domain/time';
+import { dayLabel, durationMinutes, formatMinutes, wallParts } from '../domain/time';
 import { COPY } from '../content/copy';
 import { photoFor } from '../content/photos';
 import { useAssignmentActions } from '../hooks/useAssignmentActions';
@@ -15,6 +16,7 @@ import { PlusDay } from '../ui/Chip';
 import { ArrowRightIcon, BusIcon, CheckIcon } from '../ui/Icons';
 import { Places } from '../ui/Journey';
 import { Photo } from '../ui/Photo';
+import { Countdown } from '../ui/Countdown';
 import { Screen } from '../ui/Screen';
 import { TabBar } from '../ui/TabBar';
 import { crossesMidnight, endClock, startClock } from '../ui/view';
@@ -36,6 +38,8 @@ export function AssignmentsScreen() {
     .filter((g) => g.assignments.length > 0);
 
   const attention = pending.size;
+  const todayJobs = state.assignments.filter((a) => !a.cancelled && wallParts(a.start.time).date === schedule.todayKey);
+  const todayMinutes = todayJobs.reduce((sum, a) => sum + durationMinutes(a.start.time, a.end.time), 0);
 
   return (
     <Screen
@@ -52,6 +56,7 @@ export function AssignmentsScreen() {
       banner={!online && <div className="offline" role="status">{t.offline}</div>}
       footer={<TabBar route={route} />}
     >
+      {todayJobs.length > 0 && <p className="today-line">{COPY.countdown.today(todayJobs.length, formatMinutes(todayMinutes))}</p>}
       {attention > 0 && <p className="notice" role="status">{t.attention(attention)}</p>}
 
       {hero && <HeroCard assignment={hero} pending={pending.get(hero.id)} todayKey={schedule.todayKey} />}
@@ -64,8 +69,10 @@ export function AssignmentsScreen() {
           </div>
           {group.assignments
             .filter((a) => a.status !== 'completed')
-            .map((a) => (
-              <AssignmentCard key={a.id} assignment={a} pending={pending.get(a.id)} now={now} />
+            .map((a, i) => (
+              <div key={a.id} className="enter" style={{ '--i': i } as React.CSSProperties}>
+                <AssignmentCard assignment={a} pending={pending.get(a.id)} now={now} />
+              </div>
             ))}
           <CompletedFold assignments={group.assignments.filter((a) => a.status === 'completed')} now={now} />
         </section>
@@ -89,7 +96,7 @@ function HeroCard({ assignment: a, pending, todayKey }: { assignment: Assignment
   const day = dayLabel(wallParts(a.start.time).date, todayKey);
 
   return (
-    <section className="hero" aria-label={t.nextUp}>
+    <section className="hero enter" aria-label={t.nextUp}>
       <button type="button" className="hero__open" onClick={open} aria-label={`${t.details}: ${a.start.place}`}>
         <Photo name={photoFor(a)} className="hero__photo" shade="strong">
           <span className="hero__tag">{a.status === 'not_started' ? t.nextUp : t.now} · {day}</span>
@@ -105,6 +112,7 @@ function HeroCard({ assignment: a, pending, todayKey }: { assignment: Assignment
       </button>
 
       <div className="hero__body">
+        <Countdown assignment={a} />
         <Places assignment={a} />
         {pending ? (
           <Button variant="primary" onClick={open} iconEnd={<ArrowRightIcon />}>
@@ -112,7 +120,15 @@ function HeroCard({ assignment: a, pending, todayKey }: { assignment: Assignment
           </Button>
         ) : (
           action && (
-            <Button variant="primary" onClick={() => advance(a)} iconEnd={<ArrowRightIcon />}>
+            <Button
+              variant="primary"
+              onClick={() => {
+                // Starting (or moving on) a job takes the driver straight to the live map.
+                advance(a);
+                navigate({ name: 'detail', id: a.id });
+              }}
+              iconEnd={<ArrowRightIcon />}
+            >
               {action}
             </Button>
           )
