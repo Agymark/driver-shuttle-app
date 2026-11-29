@@ -62,9 +62,12 @@ export function AssignmentsScreen() {
             <h2 className="section-head__title">{group.label}</h2>
             <span className="section-head__sub">{group.sublabel}</span>
           </div>
-          {group.assignments.map((a) => (
-            <AssignmentCard key={a.id} assignment={a} pending={pending.get(a.id)} now={now} />
-          ))}
+          {group.assignments
+            .filter((a) => a.status !== 'completed')
+            .map((a) => (
+              <AssignmentCard key={a.id} assignment={a} pending={pending.get(a.id)} now={now} />
+            ))}
+          <CompletedFold assignments={group.assignments.filter((a) => a.status === 'completed')} now={now} />
         </section>
       ))}
 
@@ -116,5 +119,20 @@ function HeroCard({ assignment: a, pending, todayKey }: { assignment: Assignment
         )}
       </div>
     </section>
+  );
+}
+
+/** Finished jobs stay reachable but fold away so open work is always on top. */
+function CompletedFold({ assignments, now }: { assignments: Assignment[]; now: number }) {
+  if (assignments.length === 0) return null;
+  return (
+    <details className="done-fold">
+      <summary>{t.completedFold(assignments.length)}</summary>
+      <div className="stack">
+        {assignments.map((a) => (
+          <AssignmentCard key={a.id} assignment={a} now={now} />
+        ))}
+      </div>
+    </details>
   );
 }

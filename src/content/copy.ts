@@ -4,6 +4,17 @@
  */
 export const COPY = {
   login: {
+    headlineA: 'Your day on the road,',
+    headlineB: 'at a glance.',
+    name: 'Full name',
+    namePlaceholder: 'Your name',
+    nameError: 'Enter your name',
+    register: 'Create account',
+    registering: 'Creating account…',
+    noAccount: 'No account yet?',
+    toRegister: 'Register',
+    haveAccount: 'Already registered?',
+    toLogin: 'Sign in',
     identifier: 'Email or phone',
     identifierPlaceholder: 'driver@company.com',
     identifierError: 'Enter your email or phone number',
@@ -20,6 +31,7 @@ export const COPY = {
     nothing: 'Nothing scheduled',
     openJobs: (n: number) => `${n} open job${n === 1 ? '' : 's'}`,
     doneToday: (n: number) => `${n} done today`,
+    completedFold: (n: number) => `${n} completed`,
     attention: (n: number) => `${n} need${n === 1 ? 's' : ''} your attention`,
     nextUp: 'Next up',
     now: 'Now',

@@ -4,75 +4,131 @@ import { COPY } from '../content/copy';
 import { DRIVER } from '../data/seed';
 import { navigate } from '../hooks/useRoute';
 import { useStore } from '../state/store';
-import { Button } from '../ui/Button';
-import { Field } from '../ui/Field';
+import { ArrowRightIcon, BusIcon } from '../ui/Icons';
 import { Photo } from '../ui/Photo';
 
 const IDENTIFIER_RE = /^(?:[^\s@]+@[^\s@]+\.[^\s@]+|\+?[0-9][0-9 ()-]{5,})$/;
 const t = COPY.login;
 
+/**
+ * Splash-style sign-in: full-bleed photo, headline on top, frosted fields and
+ * one big button at the bottom. Mock auth: any valid-looking input works;
+ * "Register" also asks for a name, which becomes the driver's display name.
+ */
 export function LoginScreen() {
   const { dispatch } = useStore();
+  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [name, setName] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const registering = mode === 'register';
+  const nameError = registering && name.trim().length < 2 ? t.nameError : null;
   const idError = IDENTIFIER_RE.test(identifier.trim()) ? null : t.identifierError;
   const pwError = password.length >= 4 ? null : t.passwordError;
+  const firstError = submitted ? (nameError ?? idError ?? pwError) : null;
 
   const submit = (event: FormEvent): void => {
     event.preventDefault();
     setSubmitted(true);
-    if (idError || pwError) return;
+    if (nameError || idError || pwError) return;
     setBusy(true);
-    // Mock sign-in: any valid-looking credentials work.
     window.setTimeout(() => {
-      dispatch({ type: 'LOGIN', session: { identifier: identifier.trim(), driver: DRIVER } });
+      const driver = registering ? { id: 'drv-new', name: name.trim() } : DRIVER;
+      dispatch({ type: 'LOGIN', session: { identifier: identifier.trim(), driver } });
       navigate({ name: 'list' }, { replace: true });
-    }, 450);
+    }, 650);
+  };
+
+  const switchMode = (): void => {
+    setMode(registering ? 'login' : 'register');
+    setSubmitted(false);
   };
 
   return (
-    <form className="login" onSubmit={submit} noValidate>
-      <Photo name="city" className="login__photo" shade="strong">
-        <span className="login__brand">
-          <span className="login__name display">{BRAND.name}</span>
-          <span className="login__tag">{BRAND.tagline}</span>
-        </span>
-      </Photo>
+    <form className="splash" onSubmit={submit} noValidate>
+      <Photo name="city" className="splash__photo" shade="none" />
+      <span className="splash__shade" aria-hidden="true" />
 
-      <div className="login__form stack">
-        <Field
-          id="identifier"
-          label={t.identifier}
-          value={identifier}
-          onChange={(e) => setIdentifier(e.target.value)}
-          autoComplete="username"
-          inputMode="email"
-          autoCapitalize="none"
-          placeholder={t.identifierPlaceholder}
-          error={submitted ? idError : null}
-        />
-        <Field
-          id="password"
-          label={t.password}
-          type={show ? 'text' : 'password'}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-          error={submitted ? pwError : null}
-          addon={
-            <button type="button" className="field__addon" onClick={() => setShow((s) => !s)}>
-              {show ? t.hide : t.show}
-            </button>
-          }
-        />
-        <Button type="submit" variant="primary" disabled={busy}>
-          {busy ? t.submitting : t.submit}
-        </Button>
-        <p className="login__hint">{t.hint}</p>
+      <div className="splash__top">
+        <span className="splash__brand">
+          <span className="splash__mark"><BusIcon /></span>
+          {BRAND.name}
+        </span>
+        <h1 className="splash__headline display">
+          {t.headlineA} <span className="splash__accent">{t.headlineB}</span>
+        </h1>
+      </div>
+
+      <div className="splash__form">
+        {registering && (
+          <label className="gfield">
+            <span className="sr-only">{t.name}</span>
+            <input
+              className="gfield__input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={t.namePlaceholder}
+              autoComplete="name"
+              aria-invalid={submitted && !!nameError}
+            />
+          </label>
+        )}
+        <label className="gfield">
+          <span className="sr-only">{t.identifier}</span>
+          <input
+            id="identifier"
+            className="gfield__input"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            placeholder={t.identifier}
+            autoComplete="username"
+            inputMode="email"
+            autoCapitalize="none"
+            aria-invalid={submitted && !!idError}
+          />
+        </label>
+        <label className="gfield">
+          <span className="sr-only">{t.password}</span>
+          <input
+            id="password"
+            className="gfield__input"
+            type={show ? 'text' : 'password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder={t.password}
+            autoComplete={registering ? 'new-password' : 'current-password'}
+            aria-invalid={submitted && !!pwError}
+          />
+          <button type="button" className="gfield__addon" onClick={() => setShow((s) => !s)}>
+            {show ? t.hide : t.show}
+          </button>
+        </label>
+
+        {firstError && (
+          <p className="splash__error" role="alert">
+            {firstError}
+          </p>
+        )}
+
+        <button type="submit" className="splash__go" disabled={busy}>
+          <span className="splash__go-circle">{busy ? <span className="spinner" /> : <ArrowRightIcon />}</span>
+          <span className="splash__go-label">
+            {busy ? (registering ? t.registering : t.submitting) : registering ? t.register : t.submit}
+          </span>
+          <span className="splash__go-chev" aria-hidden="true">›››</span>
+        </button>
+
+        <p className="splash__switch">
+          {registering ? t.haveAccount : t.noAccount}{' '}
+          <button type="button" onClick={switchMode}>
+            {registering ? t.toLogin : t.toRegister}
+          </button>
+        </p>
+        <p className="splash__hint">{t.hint}</p>
       </div>
     </form>
   );

@@ -59,7 +59,7 @@ export function DetailScreen({ id }: { id: string }) {
 
   return (
     <div className="trip">
-      <RouteMap seed={a.id} stops={a.itinerary} position={progress.position} nextIndex={progress.nextIndex} fill />
+      <RouteMap seed={a.id} stops={a.itinerary} position={progress.position} nextIndex={progress.nextIndex} passed={progress.passed} fill />
 
       <header className="trip__top glass">
         <div className="trip__bar">

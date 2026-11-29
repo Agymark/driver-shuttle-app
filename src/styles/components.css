@@ -165,19 +165,31 @@
   .step[data-state='current'] { color: var(--text); }
   .step[data-state='current'] .step__bar { background: var(--accent); }
 
-  /* ---------- Route map ---------- */
+  /* ---------- Route map (simplified Google-style) ---------- */
   .map { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); background: var(--map-bg); }
-  .map svg { display: block; width: 100%; height: 230px; }
+  .map svg { display: block; width: 100%; height: 240px; }
   .map__bg { fill: var(--map-bg); }
   .map__park { fill: var(--map-park); }
   .map__water { fill: var(--map-water); }
-  .map__road { fill: var(--map-road); }
-  .map__route-casing { fill: none; stroke: var(--surface); stroke-width: 11; stroke-linejoin: round; stroke-linecap: round; }
+  .map__river { fill: none; stroke: var(--map-water); stroke-width: 12; stroke-linecap: round; }
+  .map__street { stroke: var(--map-street); stroke-width: 2.4; }
+  .map__avenue-casing { stroke: var(--map-avenue-casing); stroke-width: 8; }
+  .map__avenue { stroke: var(--map-avenue); stroke-width: 5.5; }
+  .map__highway-casing { fill: none; stroke: var(--map-highway-casing); stroke-width: 11; stroke-linecap: round; }
+  .map__highway { fill: none; stroke: var(--map-highway); stroke-width: 8; stroke-linecap: round; }
+  .map__street-label { fill: var(--map-label); font: 600 8.5px var(--font-body); paint-order: stroke; stroke: var(--map-bg); stroke-width: 3px; stroke-linejoin: round; }
+  .map__park-label { fill: var(--map-park-label); font: 700 9px var(--font-body); font-style: italic; paint-order: stroke; stroke: var(--map-park); stroke-width: 3px; }
+  .map__busstop { fill: var(--surface); stroke: var(--map-label); stroke-width: 1.5; }
+  .map__busstop-label { fill: var(--map-label); font: 600 8px var(--font-body); paint-order: stroke; stroke: var(--map-bg); stroke-width: 3px; stroke-linejoin: round; }
+  .map__route-casing { fill: none; stroke: color-mix(in srgb, var(--accent) 55%, #000); stroke-width: 10; stroke-linejoin: round; stroke-linecap: round; opacity: .35; }
   .map__route { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
   .map__stop { fill: var(--surface); stroke: var(--accent); stroke-width: 3; }
-  .map__stop--next { stroke: var(--accent-2); stroke-width: 4; }
-  .map__label { fill: var(--surface); stroke: var(--line); }
-  .map__label-text { fill: var(--text); font: 700 11px var(--font-body); }
+  .map__stop[data-state='done'] { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; }
+  .map__stop[data-state='next'] { stroke: var(--accent-2); stroke-width: 4; }
+  .map__label { fill: var(--surface); stroke: var(--line); filter: drop-shadow(0 2px 4px rgb(0 0 0 / .12)); }
+  .map__label[data-next='true'] { stroke: var(--accent-2); stroke-width: 1.5; }
+  .map__label-text { fill: var(--text); font: 700 10.5px var(--font-body); }
+  .map__bus-halo { fill: var(--accent); opacity: .18; }
   .map__bus { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; }
   .map__bus-icon { color: var(--on-accent); }
 
@@ -277,7 +289,6 @@
   .trip { position: relative; flex: 1; min-height: 0; overflow: hidden; }
   .map--fill { position: absolute; inset: 0; border: 0; border-radius: 0; }
   .map--fill svg { height: 100%; }
-  .map__block { fill: var(--map-block); }
 
   .trip__top {
     position: absolute; z-index: 5; left: 10px; right: 10px; top: calc(10px + env(safe-area-inset-top));
@@ -288,7 +299,6 @@
   .trip__title { display: flex; flex-direction: column; min-width: 0; }
   .trip__id { font-size: 20px; line-height: 1.1; }
   .trip__sub { font-size: 13px; font-weight: 600; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .trip__top .icon-btn { background: var(--surface); }
   .trip__chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .trip__chip { font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: var(--radius-pill); background: var(--surface); color: var(--text); white-space: nowrap; }
   .trip__chip[data-tone='alert'] { background: var(--alert); color: var(--on-alert); }
@@ -307,7 +317,11 @@
   .trip__scroll > * { flex-shrink: 0; }
   .trip__actions { flex-shrink: 0; padding: 4px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 2px; }
   .trip__details { display: flex; flex-direction: column; gap: 16px; padding-bottom: 4px; }
-  .trip__details .stops, .trip__details .facts { background: var(--surface); }
+  .trip__details .stops, .trip__details .facts { background: var(--glass-fill); border-color: var(--glass-line); }
+  .trip__top .icon-btn, .trip__chip { background: var(--glass-fill); }
+  .trip__sheet .note { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .trip__sheet .btn:not(.btn--primary):not(.btn--quiet) { background: var(--glass-fill); }
+  .sprog__dot { background: var(--glass-fill); }
 
   /* Next stop */
   .next { display: flex; flex-direction: column; gap: 2px; }
@@ -330,4 +344,11 @@
     box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 45%, transparent); transition: left .4s ease; z-index: 1;
   }
   .sprog__bus svg { width: 16px; height: 16px; }
+}
+@layer components {
+  .done-fold summary { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 4px; font-weight: 700; color: var(--text-dim); cursor: pointer; list-style: none; }
+  .done-fold summary::-webkit-details-marker { display: none; }
+  .done-fold summary::before { content: '›'; font-size: 20px; transition: transform .15s; }
+  .done-fold[open] summary::before { transform: rotate(90deg); }
+  .done-fold .stack { padding-top: 4px; }
 }
