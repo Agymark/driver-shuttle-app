@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState } from './reducer';
-import {
-  STORAGE_KEY,
-  clearState,
-  loadState,
-  parsePersisted,
-  saveState,
-  type KeyValueStorage,
-} from './storage';
+import { STORAGE_KEY, clearState, loadState, parsePersisted, saveState, type KeyValueStorage } from './storage';
 
 function memoryStorage(initial: Record<string, string> = {}): KeyValueStorage & {
   data: Record<string, string>;
@@ -82,7 +75,13 @@ import { createInitialState as freshState } from './reducer';
 describe('migrate', () => {
   it('re-seeds old demo data but keeps session and theme', () => {
     const base = freshState(Date.parse('2026-12-02T08:00:00Z'));
-    const old = { ...base, dataVersion: 0, theme: 'light' as const, session: { identifier: 'x@y.z', driver: { id: 'd', name: 'D' } }, assignments: base.assignments.slice(0, 1) };
+    const old = {
+      ...base,
+      dataVersion: 0,
+      theme: 'light' as const,
+      session: { identifier: 'x@y.z', driver: { id: 'd', name: 'D' } },
+      assignments: base.assignments.slice(0, 1),
+    };
     const next = migrate(old);
     expect(next.assignments.length).toBe(base.assignments.length);
     expect(next.theme).toBe('light');

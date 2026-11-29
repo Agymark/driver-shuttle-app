@@ -1,9 +1,4 @@
-import type {
-  Assignment,
-  PersistedState,
-  Session,
-  ThemePreference,
-} from '../domain/types';
+import type { Assignment, PersistedState, Session, ThemePreference } from '../domain/types';
 import { advance, revert } from '../domain/status';
 import { dispatcherFields, getPendingChange, mergeDispatcherUpdate } from '../domain/changes';
 import { DATA_VERSION, buildSeed } from '../data/seed';
@@ -90,9 +85,7 @@ export function reducer(state: PersistedState, action: Action): PersistedState {
       if (!merged) return state;
       return {
         ...state,
-        assignments: existing
-          ? replace(state.assignments, merged)
-          : [...state.assignments, merged],
+        assignments: existing ? replace(state.assignments, merged) : [...state.assignments, merged],
       };
     }
 

@@ -72,10 +72,7 @@ export function isAssignment(v: unknown): v is Assignment {
     (history === undefined ||
       (Array.isArray(history) &&
         history.every(
-          (e) =>
-            isObject(e) &&
-            (STATUSES as readonly unknown[]).includes(e['status']) &&
-            isString(e['at']),
+          (e) => isObject(e) && (STATUSES as readonly unknown[]).includes(e['status']) && isString(e['at']),
         )))
   );
 }
@@ -145,7 +142,13 @@ export function parsePersisted(raw: string | null): PersistedState | null {
 export function migrate(state: PersistedState): PersistedState {
   if (state.dataVersion === DATA_VERSION) return state;
   const seed = buildSeed(state.seedAnchor);
-  return { ...state, assignments: seed.assignments, acknowledged: seed.acknowledged, simStep: 0, dataVersion: DATA_VERSION };
+  return {
+    ...state,
+    assignments: seed.assignments,
+    acknowledged: seed.acknowledged,
+    simStep: 0,
+    dataVersion: DATA_VERSION,
+  };
 }
 
 export function loadState(storage: KeyValueStorage | null = browserStorage()): PersistedState | null {
@@ -159,10 +162,7 @@ export function loadState(storage: KeyValueStorage | null = browserStorage()): P
 }
 
 /** Returns false if the write failed (quota, private mode). The app keeps working in memory. */
-export function saveState(
-  state: PersistedState,
-  storage: KeyValueStorage | null = browserStorage(),
-): boolean {
+export function saveState(state: PersistedState, storage: KeyValueStorage | null = browserStorage()): boolean {
   if (!storage) return false;
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(state));

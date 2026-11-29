@@ -16,7 +16,7 @@ export const PLACES: Record<string, LatLng> = {
   'Airport T2': [47.433, 19.262],
   'Lakeside Grand Hotel': [47.515, 19.083],
   'Old Town Castle': [47.4978, 19.0368],
-  'Közvágóhíd': [47.471, 19.077],
+  Közvágóhíd: [47.471, 19.077],
   'Boráros tér': [47.4797, 19.0687],
   'Corvin-negyed': [47.4857, 19.073],
   'Nagyvárad tér': [47.4789, 19.0905],

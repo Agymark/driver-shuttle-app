@@ -50,12 +50,14 @@ export function LoginScreen() {
 
   return (
     <form className="splash" onSubmit={submit} noValidate>
-      <Photo name="city" className="splash__photo" shade="none" />
+      <Photo name="city" className="splash__photo" />
       <span className="splash__shade" aria-hidden="true" />
 
       <div className="splash__top">
         <span className="splash__brand">
-          <span className="splash__mark"><BusIcon /></span>
+          <span className="splash__mark">
+            <BusIcon />
+          </span>
           {BRAND.name}
         </span>
         <h1 className="splash__headline display">
@@ -119,7 +121,9 @@ export function LoginScreen() {
           <span className="splash__go-label">
             {busy ? (registering ? t.registering : t.submitting) : registering ? t.register : t.submit}
           </span>
-          <span className="splash__go-chev" aria-hidden="true">›››</span>
+          <span className="splash__go-chev" aria-hidden="true">
+            ›››
+          </span>
         </button>
 
         <p className="splash__switch">

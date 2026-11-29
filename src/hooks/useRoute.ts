@@ -6,11 +6,7 @@ import { useMemo, useSyncExternalStore } from 'react';
  * without server rewrites, and gives the browser back button for free.
  */
 export type Route =
-  | { name: 'login' }
-  | { name: 'list' }
-  | { name: 'detail'; id: string }
-  | { name: 'profile' }
-  | { name: 'styleguide' };
+  { name: 'login' } | { name: 'list' } | { name: 'detail'; id: string } | { name: 'profile' } | { name: 'styleguide' };
 
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '');

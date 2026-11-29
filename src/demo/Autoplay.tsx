@@ -44,20 +44,29 @@ export function DemoAutoplay() {
     const target = () => stateRef.current.assignments.find((a) => a.id === ID);
 
     const steps: Array<[number, () => void]> = [
-      [0, () => {
-        dispatch({ type: 'RESET_DEMO', seedAnchor: BRIEF_SAMPLE_DAY, clockSkewMs: at('04:50') - Date.now() });
-        navigate({ name: 'list' });
-      }],
+      [
+        0,
+        () => {
+          dispatch({ type: 'RESET_DEMO', seedAnchor: BRIEF_SAMPLE_DAY, clockSkewMs: at('04:50') - Date.now() });
+          navigate({ name: 'list' });
+        },
+      ],
       [3500, () => skewTo('05:04')],
-      [3000, () => {
-        advanceAt('05:05');
-        navigate({ name: 'detail', id: ID });
-      }],
+      [
+        3000,
+        () => {
+          advanceAt('05:05');
+          navigate({ name: 'detail', id: ID });
+        },
+      ],
       [4000, () => advanceAt('05:18')],
-      [3500, () => {
-        const a = target();
-        if (a) dispatch({ type: 'DISPATCHER_UPDATE', incoming: simulateChange(a, 1, at('05:19')).assignment });
-      }],
+      [
+        3500,
+        () => {
+          const a = target();
+          if (a) dispatch({ type: 'DISPATCHER_UPDATE', incoming: simulateChange(a, 1, at('05:19')).assignment });
+        },
+      ],
       [5000, () => dispatch({ type: 'ACKNOWLEDGE', id: ID })],
       [2500, () => advanceAt('05:24')],
       [3500, () => skewTo('05:38')],
@@ -67,18 +76,24 @@ export function DemoAutoplay() {
       [4500, () => skewTo('13:28')],
       [3500, () => navigate({ name: 'list' })],
       [4500, () => skewTo('13:41')],
-      [3500, () => {
-        advanceAt('13:42', NEXT);
-        navigate({ name: 'detail', id: NEXT });
-      }],
+      [
+        3500,
+        () => {
+          advanceAt('13:42', NEXT);
+          navigate({ name: 'detail', id: NEXT });
+        },
+      ],
       [3500, () => advanceAt('14:03', NEXT)],
       [3000, () => advanceAt('14:07', NEXT)],
       [3500, () => skewTo('14:24')],
       [3500, () => skewTo('14:41')],
-      [3500, () => {
-        navigate({ name: 'list' });
-        dispatch({ type: 'DISPATCHER_UPDATE', incoming: makeLateNightJob(BRIEF_SAMPLE_DAY, 60, at('14:42'), 99) });
-      }],
+      [
+        3500,
+        () => {
+          navigate({ name: 'list' });
+          dispatch({ type: 'DISPATCHER_UPDATE', incoming: makeLateNightJob(BRIEF_SAMPLE_DAY, 60, at('14:42'), 99) });
+        },
+      ],
       [4000, () => setRunning(false)],
     ];
 

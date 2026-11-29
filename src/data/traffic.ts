@@ -27,6 +27,14 @@ export function trafficFor(a: Assignment): TrafficEstimate {
   const rush = (hour >= 6 && hour < 9) || (hour >= 16 && hour < 19);
   const night = hour >= 22 || hour < 5;
   const roll = hash(a.id) % 3;
-  const level: TrafficLevel = night ? 'light' : rush ? (roll === 0 ? 'moderate' : 'heavy') : roll === 2 ? 'moderate' : 'light';
+  const level: TrafficLevel = night
+    ? 'light'
+    : rush
+      ? roll === 0
+        ? 'moderate'
+        : 'heavy'
+      : roll === 2
+        ? 'moderate'
+        : 'light';
   return { level, extraMin: EXTRA[level] };
 }

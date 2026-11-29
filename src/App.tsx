@@ -17,7 +17,8 @@ export function App() {
   useEffect(() => {
     if (route.name === 'styleguide') return;
     if (!signedIn && route.name !== 'login') navigate({ name: 'login' }, { replace: true });
-    else if (signedIn && (route.name === 'login' || window.location.hash === '')) navigate({ name: 'list' }, { replace: true });
+    else if (signedIn && (route.name === 'login' || window.location.hash === ''))
+      navigate({ name: 'list' }, { replace: true });
   }, [signedIn, route]);
 
   const screen = (() => {

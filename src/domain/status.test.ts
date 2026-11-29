@@ -17,13 +17,7 @@ describe('status chain', () => {
       a = advance(a, `2026-12-02T05:${10 + i}:00.000Z`);
       seen.push(a.status);
     }
-    expect(seen).toEqual([
-      'not_started',
-      'on_the_way',
-      'arrived_at_pickup',
-      'in_progress',
-      'completed',
-    ]);
+    expect(seen).toEqual(['not_started', 'on_the_way', 'arrived_at_pickup', 'in_progress', 'completed']);
     expect(a.statusHistory).toHaveLength(4);
   });
 

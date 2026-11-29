@@ -23,7 +23,9 @@ describe('buildSchedule', () => {
   });
 
   it('keeps a job that crossed midnight visible while the driver is on it', () => {
-    const all = seed().map((a): Assignment => (a.id === 'asg-1053' ? { ...a, status: 'in_progress' } : { ...a, status: 'completed' }));
+    const all = seed().map((a): Assignment =>
+      a.id === 'asg-1053' ? { ...a, status: 'in_progress' } : { ...a, status: 'completed' },
+    );
     // 00:20 on 4 Dec: asg-1053 started 3 Dec at 23:30 and ends at 00:40.
     const schedule = buildSchedule(all, iso('2026-12-04T00:20:00+01:00'));
     expect(schedule.todayKey).toBe('2026-12-04');

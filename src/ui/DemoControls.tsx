@@ -14,7 +14,12 @@ export function ThemePicker() {
   return (
     <div className="seg" role="group" aria-label={COPY.profile.theme}>
       {THEMES.map((t) => (
-        <button key={t} type="button" aria-pressed={state.theme === t} onClick={() => dispatch({ type: 'SET_THEME', theme: t })}>
+        <button
+          key={t}
+          type="button"
+          aria-pressed={state.theme === t}
+          onClick={() => dispatch({ type: 'SET_THEME', theme: t })}
+        >
           {COPY.profile.themes[t]}
         </button>
       ))}
@@ -57,7 +62,10 @@ export function DemoControls() {
         <Button
           disabled={!target}
           onClick={() =>
-            target && act('Dispatcher cancelled a job', () => dispatch({ type: 'DISPATCHER_UPDATE', incoming: simulateCancel(target, now) }))
+            target &&
+            act('Dispatcher cancelled a job', () =>
+              dispatch({ type: 'DISPATCHER_UPDATE', incoming: simulateCancel(target, now) }),
+            )
           }
         >
           Cancel next job
@@ -66,17 +74,26 @@ export function DemoControls() {
           onClick={() =>
             act('New late-night job added', () => {
               const serial = state.assignments.filter((a) => a.id.startsWith('asg-night-')).length + 1;
-              dispatch({ type: 'DISPATCHER_UPDATE', incoming: makeLateNightJob(schedule.todayKey, schedule.offset, now, serial) });
+              dispatch({
+                type: 'DISPATCHER_UPDATE',
+                incoming: makeLateNightJob(schedule.todayKey, schedule.offset, now, serial),
+              });
             })
           }
         >
           Add job past midnight
         </Button>
-        <Button onClick={() => act('All assignments removed', () => dispatch({ type: 'CLEAR_ASSIGNMENTS' }))}>Empty state</Button>
+        <Button onClick={() => act('All assignments removed', () => dispatch({ type: 'CLEAR_ASSIGNMENTS' }))}>
+          Empty state
+        </Button>
         <Button
           onClick={() =>
             act('Brief sample loaded · 2 Dec 04:50', () =>
-              dispatch({ type: 'RESET_DEMO', seedAnchor: BRIEF_SAMPLE_DAY, clockSkewMs: clockAt(BRIEF_SAMPLE_DAY, '04:50') }),
+              dispatch({
+                type: 'RESET_DEMO',
+                seedAnchor: BRIEF_SAMPLE_DAY,
+                clockSkewMs: clockAt(BRIEF_SAMPLE_DAY, '04:50'),
+              }),
             )
           }
         >
@@ -99,7 +116,11 @@ export function DemoControls() {
         <Button onClick={() => setClock(state.seedAnchor, '23:50')}>23:50</Button>
         <Button onClick={() => setClock(addDaysToKey(state.seedAnchor, 1), '00:10')}>00:10 +1 day</Button>
       </div>
-      <Button variant="ghost" block onClick={() => act('Real time', () => dispatch({ type: 'SET_CLOCK_SKEW', clockSkewMs: 0 }))}>
+      <Button
+        variant="ghost"
+        block
+        onClick={() => act('Real time', () => dispatch({ type: 'SET_CLOCK_SKEW', clockSkewMs: 0 }))}
+      >
         {COPY.profile.realTime}
       </Button>
       <p className="demo__foot">

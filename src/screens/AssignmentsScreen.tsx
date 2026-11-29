@@ -14,7 +14,7 @@ import { Bell } from '../ui/Bell';
 import { Button } from '../ui/Button';
 import { PlusDay } from '../ui/Chip';
 import { ArrowRightIcon, BusIcon, CheckIcon } from '../ui/Icons';
-import { Places } from '../ui/Journey';
+import { Places } from '../ui/Places';
 import { MapView } from '../ui/map';
 import { Countdown } from '../ui/Countdown';
 import { Screen } from '../ui/Screen';
@@ -29,7 +29,12 @@ export function AssignmentsScreen() {
   const online = useOnline();
   const hero = schedule.nextUp;
   const name = state.session?.driver.name ?? 'Driver';
-  const initials = name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+  const initials = name
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
   const hour = new Date(now + schedule.offset * 60_000).getUTCHours();
 
   // The hero shows the next job, so it is not repeated in the list.
@@ -39,12 +44,13 @@ export function AssignmentsScreen() {
 
   const attention = pending.size;
 
-
   return (
     <Screen
       header={
         <header className="home-head">
-          <a className="avatar" href="#/profile" aria-label={COPY.tabs.profile}>{initials}</a>
+          <a className="avatar" href="#/profile" aria-label={COPY.tabs.profile}>
+            {initials}
+          </a>
           <div className="home-head__text">
             <p className="dim">{COPY.greeting(hour)}</p>
             <h1 className="home-head__name display">{name}</h1>
@@ -52,10 +58,20 @@ export function AssignmentsScreen() {
           <Bell />
         </header>
       }
-      banner={!online && <div className="offline" role="status">{t.offline}</div>}
+      banner={
+        !online && (
+          <div className="offline" role="status">
+            {t.offline}
+          </div>
+        )
+      }
       footer={<TabBar route={route} />}
     >
-      {attention > 0 && <p className="notice" role="status">{t.attention(attention)}</p>}
+      {attention > 0 && (
+        <p className="notice" role="status">
+          {t.attention(attention)}
+        </p>
+      )}
 
       {hero && <HeroCard assignment={hero} pending={pending.get(hero.id)} todayKey={schedule.todayKey} />}
 
@@ -90,7 +106,15 @@ export function AssignmentsScreen() {
   );
 }
 
-function HeroCard({ assignment: a, pending, todayKey }: { assignment: Assignment; pending: PendingChange | undefined; todayKey: string }) {
+function HeroCard({
+  assignment: a,
+  pending,
+  todayKey,
+}: {
+  assignment: Assignment;
+  pending: PendingChange | undefined;
+  todayKey: string;
+}) {
   const { advance } = useAssignmentActions();
   const { now } = useStore();
   const action = ACTION_LABEL[a.status];
@@ -102,10 +126,22 @@ function HeroCard({ assignment: a, pending, todayKey }: { assignment: Assignment
     <section className="hero enter" aria-label={t.nextUp}>
       {/* Route overview: the map sits underneath, the text floats on a frosted fade. */}
       <div className="hero__visual">
-        <MapView mode="hero" stops={a.itinerary} position={progress.position} nextIndex={progress.nextIndex} passed={progress.passed} padTop={44} padBottom={170} />
+        <MapView
+          mode="hero"
+          stops={a.itinerary}
+          position={progress.position}
+          nextIndex={progress.nextIndex}
+          passed={progress.passed}
+          padTop={44}
+          padBottom={170}
+        />
         <button type="button" className="hero__hit" onClick={open} aria-label={COPY.trip.openMap} />
-        <span className="hero__pill">{a.status === 'not_started' ? t.nextUp : t.now} · {day}</span>
-        <span className="hero__pill hero__pill--right">{a.cancelled ? COPY.detail.cancelled : STATUS_LABEL[a.status]}</span>
+        <span className="hero__pill">
+          {a.status === 'not_started' ? t.nextUp : t.now} · {day}
+        </span>
+        <span className="hero__pill hero__pill--right">
+          {a.cancelled ? COPY.detail.cancelled : STATUS_LABEL[a.status]}
+        </span>
         <div className="hero__fade" aria-hidden="true" />
         <div className="hero__over">
           <span className="hero__time">

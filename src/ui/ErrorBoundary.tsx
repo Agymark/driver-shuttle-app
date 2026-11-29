@@ -1,8 +1,12 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { clearState } from '../state/storage';
 
-interface Props { children: ReactNode }
-interface State { failed: boolean }
+interface Props {
+  children: ReactNode;
+}
+interface State {
+  failed: boolean;
+}
 
 /** Last line of defence: a render crash offers a reset instead of a white screen. */
 export class ErrorBoundary extends Component<Props, State> {

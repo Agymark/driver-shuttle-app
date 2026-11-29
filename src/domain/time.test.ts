@@ -62,12 +62,8 @@ describe('midnight handling', () => {
   });
 
   it('rolls itinerary stops past midnight onto the next day', () => {
-    expect(itineraryDayOffsets([{ time: '23:30' }, { time: '23:55' }, { time: '00:40' }])).toEqual([
-      0, 0, 1,
-    ]);
-    expect(itineraryDayOffsets([{ time: '05:20' }, { time: '05:35' }, { time: '06:10' }])).toEqual([
-      0, 0, 0,
-    ]);
+    expect(itineraryDayOffsets([{ time: '23:30' }, { time: '23:55' }, { time: '00:40' }])).toEqual([0, 0, 1]);
+    expect(itineraryDayOffsets([{ time: '05:20' }, { time: '05:35' }, { time: '06:10' }])).toEqual([0, 0, 0]);
   });
 });
 

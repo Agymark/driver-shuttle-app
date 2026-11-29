@@ -42,7 +42,9 @@ export function Countdown({ assignment: a }: { assignment: Assignment }) {
     // Most recent finished job: the time since then is the driver's break.
     const lastDone = Math.max(
       0,
-      ...state.assignments.flatMap((j) => (j.statusHistory ?? []).filter((e) => e.status === 'completed').map((e) => Date.parse(e.at))),
+      ...state.assignments.flatMap((j) =>
+        (j.statusHistory ?? []).filter((e) => e.status === 'completed').map((e) => Date.parse(e.at)),
+      ),
     );
     const onBreak = lastDone > 0 && lastDone <= now && now - lastDone < 12 * 60 * 60_000 && lastDone < leave;
     if (now < leave && onBreak) {

@@ -16,7 +16,7 @@ import { Button, IconButton, LinkButton } from '../ui/Button';
 import { ChangeBanner } from '../ui/ChangeBanner';
 import { PlusDay } from '../ui/Chip';
 import { ArrowRightIcon, BackIcon, CheckIcon, NavIcon, PhoneIcon } from '../ui/Icons';
-import { Places } from '../ui/Journey';
+import { Places } from '../ui/Places';
 import { MapView } from '../ui/map';
 import { useHeight } from '../hooks/useHeight';
 import { Screen } from '../ui/Screen';
@@ -71,7 +71,15 @@ export function DetailScreen({ id }: { id: string }) {
 
   return (
     <div className="trip">
-      <MapView mode="fill" stops={a.itinerary} position={progress.position} nextIndex={progress.nextIndex} passed={progress.passed} padTop={overlayH + 10} padBottom={sheetH} />
+      <MapView
+        mode="fill"
+        stops={a.itinerary}
+        position={progress.position}
+        nextIndex={progress.nextIndex}
+        passed={progress.passed}
+        padTop={overlayH + 10}
+        padBottom={sheetH}
+      />
 
       <div className="trip__overlay" ref={overlayRef}>
         <header className="trip__top glass">
@@ -368,7 +376,9 @@ function NextJob({ current, next }: { current: Assignment; next: Assignment | nu
   if (!next || next.id === current.id) return <p className="dim">{tr.noNext}</p>;
   return (
     <div className="nextjob">
-      <span className="eyebrow">{tr.nextJob} · {formatId(next.id)}</span>
+      <span className="eyebrow">
+        {tr.nextJob} · {formatId(next.id)}
+      </span>
       <p className="nextjob__route">
         {next.start.place} <span className="dim">→ {next.end.place}</span>
       </p>

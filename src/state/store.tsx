@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useReducer,
-  type Dispatch,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, type Dispatch, type ReactNode } from 'react';
 import type { PersistedState } from '../domain/types';
 import { getPendingChange, type PendingChange } from '../domain/changes';
 import { buildSchedule, type Schedule } from '../domain/schedule';
@@ -40,11 +32,7 @@ function applyTheme(theme: PersistedState['theme']): void {
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(
-    reducer,
-    undefined,
-    () => loadState() ?? createInitialState(Date.now()),
-  );
+  const [state, dispatch] = useReducer(reducer, undefined, () => loadState() ?? createInitialState(Date.now()));
   const now = useNow(state.clockSkewMs);
 
   // Every state change is written straight away so a closed tab or a killed

@@ -7,13 +7,7 @@
  *  - `statusHistory`    client-side log of the driver's status steps
  */
 
-export const STATUSES = [
-  'not_started',
-  'on_the_way',
-  'arrived_at_pickup',
-  'in_progress',
-  'completed',
-] as const;
+export const STATUSES = ['not_started', 'on_the_way', 'arrived_at_pickup', 'in_progress', 'completed'] as const;
 
 export type AssignmentStatus = (typeof STATUSES)[number];
 

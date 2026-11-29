@@ -28,7 +28,11 @@ describe('stopInstants', () => {
 
 describe('journeyProgress', () => {
   it('stays at the pickup before passengers are on board', () => {
-    expect(journeyProgress({ ...base, status: 'on_the_way' }, at('2026-12-02T23:30:00+01:00'))).toMatchObject({ position: 0, passed: 0, nextIndex: 0 });
+    expect(journeyProgress({ ...base, status: 'on_the_way' }, at('2026-12-02T23:30:00+01:00'))).toMatchObject({
+      position: 0,
+      passed: 0,
+      nextIndex: 0,
+    });
     expect(journeyProgress({ ...base, status: 'arrived_at_pickup' }, 0)).toMatchObject({ passed: 1, nextIndex: 1 });
   });
 
@@ -46,6 +50,10 @@ describe('journeyProgress', () => {
   });
 
   it('is complete only when the status says so', () => {
-    expect(journeyProgress({ ...base, status: 'completed' }, 0)).toMatchObject({ position: 2, passed: 3, nextIndex: null });
+    expect(journeyProgress({ ...base, status: 'completed' }, 0)).toMatchObject({
+      position: 2,
+      passed: 3,
+      nextIndex: null,
+    });
   });
 });

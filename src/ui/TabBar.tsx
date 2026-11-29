@@ -13,7 +13,12 @@ export function TabBar({ route }: { route: Route }) {
   return (
     <nav className="tabbar" aria-label="Main">
       {TABS.map((tab) => (
-        <a key={tab.key} className="tabbar__item" href={tab.href} aria-current={active === tab.key ? 'page' : undefined}>
+        <a
+          key={tab.key}
+          className="tabbar__item"
+          href={tab.href}
+          aria-current={active === tab.key ? 'page' : undefined}
+        >
           {tab.icon}
           {tab.label}
         </a>

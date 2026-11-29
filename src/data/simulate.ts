@@ -99,12 +99,7 @@ export function simulateCancel(target: Assignment, nowMs: number): Assignment {
 }
 
 /** A new job that starts tonight at 23:30 and ends after midnight. */
-export function makeLateNightJob(
-  todayKey: string,
-  offsetMin: number,
-  nowMs: number,
-  serial: number,
-): Assignment {
+export function makeLateNightJob(todayKey: string, offsetMin: number, nowMs: number, serial: number): Assignment {
   const offset = formatOffset(offsetMin);
   const tomorrow = addDaysToKey(todayKey, 1);
   return {

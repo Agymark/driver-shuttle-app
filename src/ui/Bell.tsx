@@ -22,7 +22,13 @@ export function Bell() {
 
   return (
     <div className="bell">
-      <button type="button" className="icon-btn bell__btn" aria-label={label} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button
+        type="button"
+        className="icon-btn bell__btn"
+        aria-label={label}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
         <BellIcon />
         {alerts.length > 0 && (
           <span className="bell__badge" data-tone={urgent > 0 ? 'alert' : 'info'}>
@@ -32,7 +38,13 @@ export function Bell() {
       </button>
       {open && (
         <>
-          <button type="button" className="bell__dismiss" aria-label="Close" tabIndex={-1} onClick={() => setOpen(false)} />
+          <button
+            type="button"
+            className="bell__dismiss"
+            aria-label="Close"
+            tabIndex={-1}
+            onClick={() => setOpen(false)}
+          />
           <div className="bell__panel" role="dialog" aria-label={COPY.alerts.title}>
             <p className="bell__title">{COPY.alerts.title}</p>
             {alerts.length === 0 ? (

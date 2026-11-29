@@ -4,7 +4,7 @@ import { buildSeed } from '../data/seed';
 import { navigate } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { AssignmentCard } from '../ui/AssignmentCard';
-import { Places } from '../ui/Journey';
+import { Places } from '../ui/Places';
 import { MapView } from '../ui/map';
 import { Button } from '../ui/Button';
 import { ChangeBanner } from '../ui/ChangeBanner';
@@ -14,7 +14,21 @@ import { CheckIcon, NavIcon } from '../ui/Icons';
 import { Screen, Section } from '../ui/Screen';
 import { StatusStepper } from '../ui/StatusStepper';
 
-const SWATCHES = ['--accent', '--accent-2', '--on-accent', '--ok', '--alert', '--info', '--bg', '--surface', '--surface-2', '--line', '--text', '--text-dim', '--text-faint'];
+const SWATCHES = [
+  '--accent',
+  '--accent-2',
+  '--on-accent',
+  '--ok',
+  '--alert',
+  '--info',
+  '--bg',
+  '--surface',
+  '--surface-2',
+  '--line',
+  '--text',
+  '--text-dim',
+  '--text-faint',
+];
 
 /**
  * Living style guide at #/styleguide. Edit src/styles/tokens.css and watch
@@ -29,14 +43,21 @@ export function StyleguideScreen() {
       title="Design system"
       onBack={() => navigate({ name: state.session ? 'list' : 'login' })}
       actions={
-        <Button onClick={() => dispatch({ type: 'SET_THEME', theme: document.documentElement.dataset['theme'] === 'light' ? 'dark' : 'light' })}>
+        <Button
+          onClick={() =>
+            dispatch({
+              type: 'SET_THEME',
+              theme: document.documentElement.dataset['theme'] === 'light' ? 'dark' : 'light',
+            })
+          }
+        >
           Theme
         </Button>
       }
     >
       <p className="dim">
-        {BRAND.name} tokens live in <code>src/styles/tokens.css</code>. Brand texts in <code>src/brand.ts</code>, UI copy in{' '}
-        <code>src/content/copy.ts</code>.
+        {BRAND.name} tokens live in <code>src/styles/tokens.css</code>. Brand texts in <code>src/brand.ts</code>, UI
+        copy in <code>src/content/copy.ts</code>.
       </p>
 
       <Section title="Colour">
@@ -52,8 +73,12 @@ export function StyleguideScreen() {
 
       <Section title="Type">
         <div className="sg-type">
-          <p className="display" style={{ fontSize: 'var(--text-xl)' }}>Display headline</p>
-          <p className="mono" style={{ fontSize: 40, fontWeight: 800, lineHeight: 1 }}>05:20</p>
+          <p className="display" style={{ fontSize: 'var(--text-xl)' }}>
+            Display headline
+          </p>
+          <p className="mono" style={{ fontSize: 40, fontWeight: 800, lineHeight: 1 }}>
+            05:20
+          </p>
           <p>Body text - Central Bus Station, Bay 4</p>
           <p className="eyebrow">Eyebrow label</p>
         </div>
@@ -61,7 +86,9 @@ export function StyleguideScreen() {
 
       <Section title="Buttons">
         <div className="stack">
-          <Button variant="primary" icon={<CheckIcon />}>Primary action</Button>
+          <Button variant="primary" icon={<CheckIcon />}>
+            Primary action
+          </Button>
           <div className="grid-2">
             <Button icon={<NavIcon />}>Secondary</Button>
             <Button variant="ghost">Ghost</Button>
@@ -79,7 +106,10 @@ export function StyleguideScreen() {
           <Chip tone="ok">OK</Chip>
           <Chip tone="alert">Alert</Chip>
           <Plate>ABC-123</Plate>
-          <span className="mono">00:40<PlusDay /></span>
+          <span className="mono">
+            00:40
+            <PlusDay />
+          </span>
         </div>
       </Section>
 
@@ -96,7 +126,9 @@ export function StyleguideScreen() {
       </Section>
 
       <Section title="Route map">
-        <div style={{ height: 260, borderRadius: 24, overflow: 'hidden' }}><MapView mode="card" stops={sample.itinerary} position={0.5} nextIndex={1} passed={1} /></div>
+        <div style={{ height: 260, borderRadius: 24, overflow: 'hidden' }}>
+          <MapView mode="card" stops={sample.itinerary} position={0.5} nextIndex={1} passed={1} />
+        </div>
       </Section>
 
       <Section title="Change banner">

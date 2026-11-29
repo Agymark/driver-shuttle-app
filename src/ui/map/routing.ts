@@ -31,7 +31,10 @@ export async function fetchRoute(points: LatLng[], signal?: AbortSignal): Promis
   if (hit) return hit;
   const coords = points.map(([lat, lng]) => `${lng},${lat}`).join(';');
   try {
-    const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`, signal ? { signal } : {});
+    const res = await fetch(
+      `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`,
+      signal ? { signal } : {},
+    );
     if (!res.ok) return null;
     const data = (await res.json()) as { routes?: { geometry: { coordinates: [number, number][] } }[] };
     const line = data.routes?.[0]?.geometry.coordinates.map(([lng, lat]): LatLng => [lat, lng]);

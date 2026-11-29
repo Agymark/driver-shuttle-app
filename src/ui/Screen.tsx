@@ -19,7 +19,17 @@ interface ScreenProps {
 }
 
 /** Page shell: header, scrolling body, optional sticky action bar or tab bar. */
-export function Screen({ title, onBack, backLabel = 'Back', actions, header, bottomBar, footer, banner, children }: ScreenProps) {
+export function Screen({
+  title,
+  onBack,
+  backLabel = 'Back',
+  actions,
+  header,
+  bottomBar,
+  footer,
+  banner,
+  children,
+}: ScreenProps) {
   return (
     <div className={bottomBar ? 'screen screen--has-bar' : 'screen'}>
       {header ?? (

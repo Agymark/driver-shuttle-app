@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildSeed } from '../data/seed';
 import { simulateCancel, simulateChange } from '../data/simulate';
-import {
-  diffFields,
-  dispatcherFields,
-  getPendingChange,
-  mergeDispatcherUpdate,
-} from './changes';
+import { diffFields, dispatcherFields, getPendingChange, mergeDispatcherUpdate } from './changes';
 import type { Assignment } from './types';
 
 const NOW = Date.parse('2026-12-02T04:50:00+01:00');

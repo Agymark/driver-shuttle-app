@@ -15,7 +15,15 @@ interface Props {
 /** One row per job: time, where from and to, and a single short status. */
 export function AssignmentCard({ assignment: a, pending, now }: Props) {
   const flagged = !!pending && !a.cancelled;
-  const state = a.cancelled ? 'cancelled' : flagged ? 'changed' : a.status === 'completed' ? 'done' : a.status === 'not_started' ? 'open' : 'live';
+  const state = a.cancelled
+    ? 'cancelled'
+    : flagged
+      ? 'changed'
+      : a.status === 'completed'
+        ? 'done'
+        : a.status === 'not_started'
+          ? 'open'
+          : 'live';
   const status = a.cancelled
     ? COPY.detail.cancelled
     : flagged
@@ -43,9 +51,13 @@ export function AssignmentCard({ assignment: a, pending, now }: Props) {
       <span className="card__text">
         <span className="card__from">{a.start.place}</span>
         <span className="card__to">{a.end.place}</span>
-        <span className="card__bus">{a.bus.plate} · {a.passengers} pax</span>
+        <span className="card__bus">
+          {a.bus.plate} · {a.passengers} pax
+        </span>
       </span>
-      <span className="card__status" data-state={state}>{status}</span>
+      <span className="card__status" data-state={state}>
+        {status}
+      </span>
     </a>
   );
 }

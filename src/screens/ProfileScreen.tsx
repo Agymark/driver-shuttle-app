@@ -15,12 +15,19 @@ export function ProfileScreen() {
   const { state, dispatch } = useStore();
   const route = useRoute();
   const driver = state.session?.driver;
-  const initials = (driver?.name ?? '?').split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+  const initials = (driver?.name ?? '?')
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <Screen title={t.title} footer={<TabBar route={route} />}>
       <div className="me">
-        <span className="avatar avatar--lg" aria-hidden="true">{initials}</span>
+        <span className="avatar avatar--lg" aria-hidden="true">
+          {initials}
+        </span>
         <div>
           <p className="me__name display">{driver?.name}</p>
           <p className="dim">{state.session?.identifier}</p>
@@ -61,7 +68,9 @@ export function ProfileScreen() {
           {PHOTO_CREDITS.map((c, i) => (
             <span key={c.href}>
               {i > 0 && ', '}
-              <a href={c.href} target="_blank" rel="noreferrer">{c.label}</a>
+              <a href={c.href} target="_blank" rel="noreferrer">
+                {c.label}
+              </a>
             </span>
           ))}{' '}
           / Unsplash

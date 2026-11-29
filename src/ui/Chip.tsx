@@ -4,7 +4,15 @@ import { STATUS_LABEL } from '../domain/status';
 
 export type Tone = 'neutral' | 'accent' | 'ok' | 'alert';
 
-export function Chip({ tone = 'neutral', large = false, children }: { tone?: Tone; large?: boolean; children: ReactNode }) {
+export function Chip({
+  tone = 'neutral',
+  large = false,
+  children,
+}: {
+  tone?: Tone;
+  large?: boolean;
+  children: ReactNode;
+}) {
   return (
     <span className={large ? 'chip chip--lg' : 'chip'} data-tone={tone}>
       {children}
@@ -19,9 +27,26 @@ export function statusTone(status: AssignmentStatus): Tone {
   return 'accent';
 }
 
-export function StatusChip({ status, cancelled, large }: { status: AssignmentStatus; cancelled?: boolean | undefined; large?: boolean }) {
-  if (cancelled) return <Chip tone="alert" large={large}>Cancelled</Chip>;
-  return <Chip tone={statusTone(status)} large={large}>{STATUS_LABEL[status]}</Chip>;
+export function StatusChip({
+  status,
+  cancelled,
+  large,
+}: {
+  status: AssignmentStatus;
+  cancelled?: boolean | undefined;
+  large?: boolean;
+}) {
+  if (cancelled)
+    return (
+      <Chip tone="alert" large={large}>
+        Cancelled
+      </Chip>
+    );
+  return (
+    <Chip tone={statusTone(status)} large={large}>
+      {STATUS_LABEL[status]}
+    </Chip>
+  );
 }
 
 export function Plate({ children }: { children: ReactNode }) {
@@ -29,5 +54,9 @@ export function Plate({ children }: { children: ReactNode }) {
 }
 
 export function PlusDay({ days = 1 }: { days?: number }) {
-  return <span className="plus-day" aria-label={`plus ${days} day`}>+{days}</span>;
+  return (
+    <span className="plus-day" aria-label={`plus ${days} day`}>
+      +{days}
+    </span>
+  );
 }

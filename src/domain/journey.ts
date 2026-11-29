@@ -1,5 +1,13 @@
 import type { Assignment } from './types';
-import { DEFAULT_OFFSET_MIN, addDaysToKey, formatOffset, itineraryDayOffsets, makeIso, parseOffsetMinutes, wallParts } from './time';
+import {
+  DEFAULT_OFFSET_MIN,
+  addDaysToKey,
+  formatOffset,
+  itineraryDayOffsets,
+  makeIso,
+  parseOffsetMinutes,
+  wallParts,
+} from './time';
 
 export interface JourneyProgress {
   /** Position along the itinerary in "stop space": 1.5 = halfway between stop 1 and 2. */

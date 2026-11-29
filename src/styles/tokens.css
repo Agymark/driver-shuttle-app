@@ -12,14 +12,13 @@
 @layer tokens {
   /* ---------- 1. BRAND ---------- */
   :root {
-    --brand-accent: #0b4ea2;          /* primary: actions, route line, badges */
-    --brand-accent-ink: #ffffff;      /* text on the primary colour */
-    --brand-accent-2: #e0157f;        /* secondary highlight: plates, "next" */
+    --brand-accent: #0b4ea2; /* primary: actions, route line, badges */
+    --brand-accent-ink: #ffffff; /* text on the primary colour */
+    --brand-accent-2: #e0157f; /* secondary highlight: plates, "next" */
     --brand-accent-2-ink: #ffffff;
     --brand-ok: #12a150;
     --brand-alert: #e5484d;
     --brand-info: #2f7bea;
-
 
     --brand-font-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
     --brand-font-body: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -27,12 +26,12 @@
 
     --brand-display-stretch: 100%;
     --brand-display-weight: 800;
-    --brand-display-case: none;       /* uppercase | none */
+    --brand-display-case: none; /* uppercase | none */
     --brand-display-tracking: -0.02em;
 
-    --brand-radius: 24px;             /* base corner radius; sm/lg scale from it */
-    --brand-press-depth: 0px;         /* hard shadow under primary buttons, 0 = flat */
-    --brand-glass-blur: 26px;         /* frosted panels over the map; 0 = solid */
+    --brand-radius: 24px; /* base corner radius; sm/lg scale from it */
+    --brand-press-depth: 0px; /* hard shadow under primary buttons, 0 = flat */
+    --brand-glass-blur: 26px; /* frosted panels over the map; 0 = solid */
   }
 
   /* ---------- 2. THEME ---------- */
@@ -118,8 +117,6 @@
     --alert-soft: color-mix(in srgb, var(--brand-alert) 10%, var(--surface));
     --info: var(--brand-info);
 
-
-
     --glass: var(--theme-glass);
     --glass-line: var(--theme-glass-line);
     --glass-blur: blur(var(--brand-glass-blur)) saturate(1.8);
@@ -139,9 +136,9 @@
     --font-body: var(--brand-font-body);
     --font-mono: var(--brand-font-mono);
 
-    --radius-sm: calc(var(--brand-radius) * 0.58);  /* 14 */
-    --radius: var(--brand-radius);                  /* 24 */
-    --radius-lg: calc(var(--brand-radius) * 1.34);  /* 32 */
+    --radius-sm: calc(var(--brand-radius) * 0.58); /* 14 */
+    --radius: var(--brand-radius); /* 24 */
+    --radius-lg: calc(var(--brand-radius) * 1.34); /* 32 */
     --radius-pill: 999px;
 
     --space-1: 4px;

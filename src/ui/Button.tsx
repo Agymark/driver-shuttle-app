@@ -12,9 +12,7 @@ interface Common {
 }
 
 function classes(variant: Variant, block: boolean, extra?: string): string {
-  return ['btn', variant !== 'secondary' && `btn--${variant}`, block && 'btn--block', extra]
-    .filter(Boolean)
-    .join(' ');
+  return ['btn', variant !== 'secondary' && `btn--${variant}`, block && 'btn--block', extra].filter(Boolean).join(' ');
 }
 
 /** The only button in the app. Change its look in components.css (.btn*). */

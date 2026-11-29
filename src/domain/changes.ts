@@ -21,9 +21,7 @@ export interface FieldChange {
 }
 
 export type PendingChange =
-  | { kind: 'new' }
-  | { kind: 'changed'; changes: FieldChange[] }
-  | { kind: 'cancelled'; changes: FieldChange[] };
+  { kind: 'new' } | { kind: 'changed'; changes: FieldChange[] } | { kind: 'cancelled'; changes: FieldChange[] };
 
 export function dispatcherFields(a: Assignment): DispatcherFields {
   return {
@@ -77,8 +75,7 @@ function describeItinerary(
   to: ItineraryStop[],
 ): { from: string; to: string; detail: string } | null {
   const identical =
-    from.length === to.length &&
-    from.every((stop, i) => stop.time === to[i]?.time && stop.stop === to[i]?.stop);
+    from.length === to.length && from.every((stop, i) => stop.time === to[i]?.time && stop.stop === to[i]?.stop);
   if (identical) return null;
 
   const fromNames = new Set(from.map((s) => s.stop));
@@ -175,10 +172,7 @@ export function getPendingChange(
  * - Otherwise the dispatcher's fields win; the driver's progress is kept.
  * Returns null when nothing should change.
  */
-export function mergeDispatcherUpdate(
-  local: Assignment | undefined,
-  incoming: Assignment,
-): Assignment | null {
+export function mergeDispatcherUpdate(local: Assignment | undefined, incoming: Assignment): Assignment | null {
   if (!local) return { ...incoming, status: 'not_started', statusHistory: [] };
   if (Date.parse(incoming.updatedAt) <= Date.parse(local.updatedAt)) return null;
   return {

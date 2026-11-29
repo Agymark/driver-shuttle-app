@@ -63,7 +63,10 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
 
   // Stops that we can place; unknown names are simply not drawn.
   const placed = useMemo(
-    () => stops.map((s, i) => ({ i, name: s.stop, at: locate(s.stop) })).filter((p): p is { i: number; name: string; at: LatLng } => p.at !== null),
+    () =>
+      stops
+        .map((s, i) => ({ i, name: s.stop, at: locate(s.stop) }))
+        .filter((p): p is { i: number; name: string; at: LatLng } => p.at !== null),
     [stops],
   );
   const points = useMemo(() => placed.map((p) => p.at), [placed]);
@@ -140,7 +143,12 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
     (animate: boolean): void => {
       const m = map.current;
       if (!m || line.length === 0) return;
-      m.fitBounds(L.latLngBounds(line), { paddingTopLeft: [20, padTop + 16], paddingBottomRight: [20, padBottom + 16], animate, maxZoom: 16 });
+      m.fitBounds(L.latLngBounds(line), {
+        paddingTopLeft: [20, padTop + 16],
+        paddingBottomRight: [20, padBottom + 16],
+        animate,
+        maxZoom: 16,
+      });
     },
     [line, padTop, padBottom],
   );
@@ -164,9 +172,18 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
     for (const p of placed) {
       const state = p.i < passed ? 'done' : p.i === nextIndex ? 'next' : 'todo';
       if (state === 'next') L.circleMarker(p.at, { radius: 9, className: 'lm-pulse', interactive: false }).addTo(group);
-      const marker = L.circleMarker(p.at, { radius: p.i === 0 || p.i === last ? 8 : 6.5, className: `lm-stop lm-stop--${state}`, interactive: false });
+      const marker = L.circleMarker(p.at, {
+        radius: p.i === 0 || p.i === last ? 8 : 6.5,
+        className: `lm-stop lm-stop--${state}`,
+        interactive: false,
+      });
       if (p.i === 0 || p.i === last || state === 'next') {
-        marker.bindTooltip(p.name, { permanent: true, direction: 'top', offset: [0, -10], className: `lm-label${state === 'next' ? ' lm-label--next' : ''}` });
+        marker.bindTooltip(p.name, {
+          permanent: true,
+          direction: 'top',
+          offset: [0, -10],
+          className: `lm-label${state === 'next' ? ' lm-label--next' : ''}`,
+        });
       }
       marker.addTo(group);
     }
@@ -196,7 +213,14 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
       <div ref={el} className="lmap__canvas" role="img" aria-label={`Map of the route with ${stops.length} stops`} />
       {interactive && (
         <button type="button" className="lmap__recenter" onClick={() => fit(true)} aria-label="Show the whole route">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
             <circle cx="12" cy="12" r="3.5" />
             <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
           </svg>

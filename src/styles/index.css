@@ -1,9 +1,11 @@
-/* Cascade order: later layers win. Add overrides in `screens` or a new layer. */
+/* Cascade order: later layers win. Overrides go in `screens` or a new layer. */
 @layer tokens, reset, layout, components, screens, utilities;
 
 @import './tokens.css';
 @import './reset.css';
 @import './layout.css';
-@import './components.css';
-
+@import './controls.css';
+@import './home.css';
+@import './trip.css';
+@import './motion.css';
 @import './screens.css';

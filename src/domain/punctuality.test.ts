@@ -31,7 +31,11 @@ describe('punctuality', () => {
   });
 
   it('uses the departure tap once passengers are on board and shifts the ETA', () => {
-    const a: Assignment = { ...job, status: 'in_progress', statusHistory: [tap('on_the_way', '05:00'), tap('arrived_at_pickup', '05:15'), tap('in_progress', '05:26')] };
+    const a: Assignment = {
+      ...job,
+      status: 'in_progress',
+      statusHistory: [tap('on_the_way', '05:00'), tap('arrived_at_pickup', '05:15'), tap('in_progress', '05:26')],
+    };
     const p = punctuality(a, at('05:40'));
     expect(p).toMatchObject({ kind: 'late', minutes: 6 });
     expect(p.etaMs).toBe(at('06:16'));

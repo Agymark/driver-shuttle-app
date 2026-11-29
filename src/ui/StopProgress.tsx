@@ -14,7 +14,12 @@ export function StopProgress({ stops, progress }: { stops: ItineraryStop[]; prog
         {stops.map((stop, i) => {
           const state = i < progress.passed ? 'done' : i === progress.nextIndex ? 'next' : 'todo';
           return (
-            <span key={`${stop.stop}-${i}`} className="sprog__dot" data-state={state} style={{ left: `${(i / last) * 100}%` }}>
+            <span
+              key={`${stop.stop}-${i}`}
+              className="sprog__dot"
+              data-state={state}
+              style={{ left: `${(i / last) * 100}%` }}
+            >
               {(showAllTimes || i === 0 || i === stops.length - 1) && <span className="sprog__time">{stop.time}</span>}
             </span>
           );

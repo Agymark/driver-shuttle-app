@@ -5,10 +5,19 @@ import { CheckIcon } from './Icons';
 
 export function ChangeBanner({ change, onAcknowledge }: { change: PendingChange; onAcknowledge: () => void }) {
   const title =
-    change.kind === 'new' ? COPY.change.newTitle : change.kind === 'cancelled' ? COPY.change.cancelledTitle : COPY.change.changedTitle;
+    change.kind === 'new'
+      ? COPY.change.newTitle
+      : change.kind === 'cancelled'
+        ? COPY.change.cancelledTitle
+        : COPY.change.changedTitle;
 
   return (
-    <section className="banner" data-tone={change.kind === 'cancelled' ? 'alert' : 'accent'} aria-label={title} aria-live="polite">
+    <section
+      className="banner"
+      data-tone={change.kind === 'cancelled' ? 'alert' : 'accent'}
+      aria-label={title}
+      aria-live="polite"
+    >
       <h2 className="banner__title display">{title}</h2>
       {change.kind !== 'new' && (
         <ul className="diff">
