@@ -6,7 +6,7 @@ import type {
 } from '../domain/types';
 import { advance, revert } from '../domain/status';
 import { dispatcherFields, getPendingChange, mergeDispatcherUpdate } from '../domain/changes';
-import { buildSeed } from '../data/seed';
+import { DATA_VERSION, buildSeed } from '../data/seed';
 import { BRAND } from '../brand';
 import { DEFAULT_OFFSET_MIN, dateKeyAt } from '../domain/time';
 
@@ -35,6 +35,7 @@ export function createInitialState(nowMs: number): PersistedState {
     clockSkewMs: 0,
     simStep: 0,
     seedAnchor,
+    dataVersion: DATA_VERSION,
   };
 }
 
@@ -104,6 +105,7 @@ export function reducer(state: PersistedState, action: Action): PersistedState {
         ...state,
         assignments: seed.assignments,
         acknowledged: seed.acknowledged,
+        dataVersion: DATA_VERSION,
         seedAnchor: action.seedAnchor,
         clockSkewMs: action.clockSkewMs,
         simStep: 0,

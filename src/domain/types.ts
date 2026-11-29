@@ -104,4 +104,6 @@ export interface PersistedState {
   simStep: number;
   /** Date key (YYYY-MM-DD) the demo data was generated for. */
   seedAnchor: string;
+  /** Version of the demo data; older saved data is re-seeded on load. */
+  dataVersion?: number;
 }

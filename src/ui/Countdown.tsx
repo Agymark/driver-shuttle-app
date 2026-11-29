@@ -31,7 +31,7 @@ export function Countdown({ assignment: a }: { assignment: Assignment }) {
   const hhmm = (ms: number): string => clockTimeAt(new Date(ms).toISOString(), schedule.offset);
   const start = Date.parse(a.start.time);
 
-  let phase: 'wait' | 'go' | 'late' | 'drive' = 'wait';
+  let phase: 'wait' | 'break' | 'go' | 'late' | 'drive' = 'wait';
   let big = '';
   let label = '';
   let sub = '';
@@ -39,7 +39,19 @@ export function Countdown({ assignment: a }: { assignment: Assignment }) {
 
   if (a.status === 'not_started') {
     const leave = leaveByMs(a, BRAND.departureLeadMin, trafficFor(a).extraMin);
-    if (now < leave) {
+    // Most recent finished job: the time since then is the driver's break.
+    const lastDone = Math.max(
+      0,
+      ...state.assignments.flatMap((j) => (j.statusHistory ?? []).filter((e) => e.status === 'completed').map((e) => Date.parse(e.at))),
+    );
+    const onBreak = lastDone > 0 && lastDone <= now && now - lastDone < 12 * 60 * 60_000 && lastDone < leave;
+    if (now < leave && onBreak) {
+      phase = 'break';
+      label = t.breakLabel;
+      big = clock(leave - now);
+      sub = t.breakSub(hhmm(start), a.start.place);
+      ring = Math.min(1, (now - lastDone) / (leave - lastDone));
+    } else if (now < leave) {
       phase = 'wait';
       label = t.leaveIn;
       big = clock(leave - now);

@@ -21,6 +21,8 @@ interface Props {
   passed?: number;
   /** Fill the parent (full-screen trip view) instead of a 240px card. */
   fill?: boolean;
+  /** Route overview on the home card: route sits in the top part, text fades over the bottom. */
+  hero?: boolean;
   children?: ReactNode;
 }
 
@@ -51,8 +53,28 @@ function rng(seed: number): () => number {
 
 const short = (name: string, max = 18): string => (name.length > max ? `${name.slice(0, max - 1)}…` : name);
 
-export function RouteMap({ seed, stops, position, nextIndex, passed = 0, fill = false, children }: Props) {
-  const H = fill ? 680 : 240;
+interface Variant {
+  H: number;
+  band: [number, number];
+  margin: number;
+  parks: number;
+  river: number;
+  lake: number;
+  ring: number;
+  ambient: [number, number, number];
+  labelPad: number;
+}
+
+const VARIANTS: Record<'card' | 'hero' | 'fill', Variant> = {
+  card: { H: 240, band: [40, 200], margin: 30, parks: 2, river: 30, lake: 200, ring: 180, ambient: [3, 10, 230], labelPad: 6 },
+  hero: { H: 300, band: [52, 122], margin: 44, parks: 3, river: 18, lake: 210, ring: 195, ambient: [5, 20, 175], labelPad: 10 },
+  fill: { H: 680, band: [235, 450], margin: 60, parks: 4, river: 140, lake: 500, ring: 430, ambient: [7, 210, 480], labelPad: 34 },
+};
+
+export function RouteMap({ seed, stops, position, nextIndex, passed = 0, fill = false, hero = false, children }: Props) {
+  const variant = fill ? 'fill' : hero ? 'hero' : 'card';
+  const V = VARIANTS[variant];
+  const H = V.H;
 
   const city = useMemo(() => {
     const rand = rng(hash(seed));
@@ -68,7 +90,7 @@ export function RouteMap({ seed, stops, position, nextIndex, passed = 0, fill = 
 
     // Parks: whole blocks, 2x2 or 3x2.
     const parks: { x: number; y: number; w: number; h: number; name: string }[] = [];
-    for (let i = 0; i < 12 && parks.length < (fill ? 4 : 2); i += 1) {
+    for (let i = 0; i < 12 && parks.length < V.parks; i += 1) {
       const w = 2 + Math.round(rand());
       const c = 1 + Math.floor(rand() * (cols - w - 2));
       const r = 1 + Math.floor(rand() * (rows - 4));
@@ -79,20 +101,20 @@ export function RouteMap({ seed, stops, position, nextIndex, passed = 0, fill = 
     }
 
     // Water: a lake in one corner and a river crossing the map.
-    const lakeY = fill ? H - 150 - rand() * 60 : H - 40;
+    const lakeY = V.lake - rand() * 40;
     const lake = `M${W + 20} ${lakeY} C ${W - 90} ${lakeY + 10}, ${W - 150} ${lakeY + 70}, ${W - 120} ${lakeY + 130} S ${W - 20} ${H + 40}, ${W + 20} ${H + 40} Z`;
-    const ry = fill ? 140 + rand() * 40 : 30 + rand() * 20;
+    const ry = V.river + rand() * 30;
     const river = `M -20 ${ry} C 80 ${ry + 60}, 140 ${ry - 40}, 220 ${ry + 20} S ${W - 40} ${ry + 80}, ${W + 20} ${ry + 40}`;
 
     // Ring road: a smooth curve with a highway look.
-    const ringY = fill ? H - 230 - rand() * 40 : H - 60;
+    const ringY = V.ring - rand() * 30;
     const ring = `M -20 ${ringY} C 90 ${ringY - 40}, 200 ${ringY + 50}, ${W + 20} ${ringY - 30}`;
 
     // Route snapped to grid intersections inside the visible band.
     const n = Math.max(stops.length, 2);
-    const [bandTop, bandBottom] = fill ? [235, 450] : [40, 200];
+    const [bandTop, bandBottom] = V.band;
     const rowsInBand = Array.from({ length: rows }, (_, r) => r).filter((r) => gy(r) >= bandTop && gy(r) <= bandBottom);
-    const colsInView = Array.from({ length: cols }, (_, c) => c).filter((c) => gx(c) >= (fill ? 60 : 30) && gx(c) <= W - (fill ? 60 : 30));
+    const colsInView = Array.from({ length: cols }, (_, c) => c).filter((c) => gx(c) >= V.margin && gx(c) <= W - V.margin);
     const pickCol = (t: number): number => colsInView[Math.round(t * (colsInView.length - 1))] ?? 1;
     const points: Pt[] = Array.from({ length: n }, (_, i) => {
       const t = i / (n - 1);
@@ -114,23 +136,23 @@ export function RouteMap({ seed, stops, position, nextIndex, passed = 0, fill = 
 
     // Other bus stops on the network (context, not part of this job).
     const used = new Set(points.map(([x, y]) => `${x},${y}`));
-    const ambient = Array.from({ length: fill ? 7 : 3 }, (_, i) => {
+    const ambient = Array.from({ length: V.ambient[0] }, (_, i) => {
       const c = 1 + Math.floor(rand() * (cols - 2));
       const r = 1 + Math.floor(rand() * (rows - 2));
       return { x: gx(c), y: gy(r), name: BUS_STOPS[i % BUS_STOPS.length]! };
-    }).filter((p) => !used.has(`${p.x},${p.y}`) && p.y > (fill ? 210 : 10) && p.y < (fill ? 480 : H - 10));
+    }).filter((p) => !used.has(`${p.x},${p.y}`) && p.y > V.ambient[1] && p.y < V.ambient[2]);
 
     const vNames = majorV.map((c, i) => ({ x: gx(c), name: AVENUES_V[i % AVENUES_V.length]! }));
     const hNames = majorH.map((r, i) => ({ y: gy(r), name: AVENUES_H[i % AVENUES_H.length]! }));
 
     return { cols, rows, gx, gy, majorV, majorH, parks, lake, river, ring, points, legs, route, ambient, vNames, hNames };
-  }, [seed, stops.length, fill, H]);
+  }, [seed, stops.length, V, H]);
 
   const bus = pointAt(city.legs, city.points, position);
   const last = city.points.length - 1;
 
   return (
-    <div className={fill ? 'map map--fill' : 'map'}>
+    <div className={`map map--${variant}`}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Route with ${stops.length} stops`}>
         <rect className="map__bg" width={W} height={H} />
 
@@ -215,8 +237,8 @@ export function RouteMap({ seed, stops, position, nextIndex, passed = 0, fill = 
           const name = short(stops[i]?.stop ?? '');
           if (!name) return null;
           const width = name.length * 6 + 16;
-          const above = i === last || (i !== 0 && y > (fill ? 340 : 120));
-          const tx = Math.min(W - width - (fill ? 34 : 6), Math.max(fill ? 34 : 6, x - width / 2));
+          const above = y > (V.band[0] + V.band[1]) / 2;
+          const tx = Math.min(W - width - V.labelPad, Math.max(V.labelPad, x - width / 2));
           const ty = above ? y - 32 : y + 12;
           return (
             <g key={`l${i}`} transform={`translate(${tx} ${ty})`}>

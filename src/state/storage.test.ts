@@ -75,3 +75,17 @@ describe('persistence', () => {
     expect(() => clearState(failing)).not.toThrow();
   });
 });
+
+import { migrate } from './storage';
+import { createInitialState as freshState } from './reducer';
+
+describe('migrate', () => {
+  it('re-seeds old demo data but keeps session and theme', () => {
+    const base = freshState(Date.parse('2026-12-02T08:00:00Z'));
+    const old = { ...base, dataVersion: 0, theme: 'light' as const, session: { identifier: 'x@y.z', driver: { id: 'd', name: 'D' } }, assignments: base.assignments.slice(0, 1) };
+    const next = migrate(old);
+    expect(next.assignments.length).toBe(base.assignments.length);
+    expect(next.theme).toBe('light');
+    expect(next.session?.identifier).toBe('x@y.z');
+  });
+});

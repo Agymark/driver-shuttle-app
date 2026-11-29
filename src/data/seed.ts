@@ -10,6 +10,9 @@ export const OPERATOR_OFFSET = '+01:00';
 /** The brief's sample day. "Load brief sample" in the demo controls anchors here. */
 export const BRIEF_SAMPLE_DAY = '2026-12-02';
 
+/** Bump when the demo data changes, so saved demos pick up the new jobs. */
+export const DATA_VERSION = 2;
+
 interface JobSpec {
   id: string;
   /** Days after the anchor day the job starts. */

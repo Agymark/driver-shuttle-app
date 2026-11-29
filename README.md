@@ -9,7 +9,7 @@ A mobile-first web app for shuttle/coach drivers: sign in, see today's and upcom
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 57 unit tests (domain + state)
+npm test           # 58 unit tests (domain + state)
 npm run build      # typecheck + production build into dist/
 npm run lint       # oxlint (React hooks, a11y, correctness)
 npm run check      # everything above in one go - run before every push
@@ -32,6 +32,9 @@ Status taps, acknowledgements, theme and the demo clock all survive a reload.
 
 - **Driver-first UI.** One primary action per screen, 64 px main button, 48-56 px tap targets, large tabular times, high contrast in both themes. One tap on the home screen advances the next job; a toast offers Undo for 7 s, and the detail screen keeps an *Undo last step*.
 - **Look.** Real photography carries the mood (login, next-job card, detail header); everything else is plain white cards. Deep transit blue, magenta only for "next stop" and +1 day, 24-32 px corners, Plus Jakarta Sans with tabular figures for times.
+- **Home card = route overview**: the next job's route map fills the top of the card and fades (blur + dim) under the time and the countdown, the same visual language as the live map.
+- **Break between jobs**: after a drop-off the trip screen shows the next job with a green break countdown to its leave-by time and one tap to open it; the home card shows the same countdown.
+- **Demo data versioning**: saved demos from an older data version are re-seeded on load (session, theme and clock are kept), so data changes reach existing users.
 - **Countdown on the next job**: a live ring counts down to the leave-by time (lead time + traffic), turns red "Time to leave", then shows how far behind schedule with a call button. While driving it counts down to the drop-off. Starting a job jumps straight to the live map.
 - **Changes cannot be missed on the map**: a pulsing red strip sits under the top panel until the driver taps *Got it*. More than 30 min late before pickup shows a call-the-dispatcher prompt.
 - **Motion with a purpose**: screens slide in, cards stagger, the route draws itself, the bus glides between stops, the next stop pings, urgent states pulse. All animation is off with *reduce motion*.

@@ -9,6 +9,7 @@ import { useStore } from '../state/store';
 export const AUTOPLAY_EVENT = 'waybill:autoplay';
 
 const ID = 'asg-1042';
+const NEXT = 'asg-1043'; // six stops, used to show a longer route after the break
 const at = (hhmm: string): number => Date.parse(`${BRIEF_SAMPLE_DAY}T${hhmm}:00+01:00`);
 
 /**
@@ -36,9 +37,9 @@ export function DemoAutoplay() {
     stop();
     setRunning(true);
     const skewTo = (hhmm: string): void => dispatch({ type: 'SET_CLOCK_SKEW', clockSkewMs: at(hhmm) - Date.now() });
-    const advanceAt = (hhmm: string): void => {
+    const advanceAt = (hhmm: string, id = ID): void => {
       skewTo(hhmm);
-      dispatch({ type: 'ADVANCE', id: ID, at: new Date(at(hhmm)).toISOString() });
+      dispatch({ type: 'ADVANCE', id, at: new Date(at(hhmm)).toISOString() });
     };
     const target = () => stateRef.current.assignments.find((a) => a.id === ID);
 
@@ -62,9 +63,21 @@ export function DemoAutoplay() {
       [3500, () => skewTo('05:38')],
       [3500, () => skewTo('05:58')],
       [3500, () => advanceAt('06:08')],
+      // Break: the trip screen shows the next job and a countdown.
+      [4500, () => skewTo('13:28')],
+      [3500, () => navigate({ name: 'list' })],
+      [4500, () => skewTo('13:41')],
+      [3500, () => {
+        advanceAt('13:42', NEXT);
+        navigate({ name: 'detail', id: NEXT });
+      }],
+      [3500, () => advanceAt('14:03', NEXT)],
+      [3000, () => advanceAt('14:07', NEXT)],
+      [3500, () => skewTo('14:24')],
+      [3500, () => skewTo('14:41')],
       [3500, () => {
         navigate({ name: 'list' });
-        dispatch({ type: 'DISPATCHER_UPDATE', incoming: makeLateNightJob(BRIEF_SAMPLE_DAY, 60, at('06:09'), 99) });
+        dispatch({ type: 'DISPATCHER_UPDATE', incoming: makeLateNightJob(BRIEF_SAMPLE_DAY, 60, at('14:42'), 99) });
       }],
       [4000, () => setRunning(false)],
     ];

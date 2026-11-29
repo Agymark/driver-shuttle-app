@@ -11,6 +11,7 @@ import { useAssignmentActions } from '../hooks/useAssignmentActions';
 import { navigate } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { Bell } from '../ui/Bell';
+import { Countdown } from '../ui/Countdown';
 import { Button, IconButton, LinkButton } from '../ui/Button';
 import { ChangeBanner } from '../ui/ChangeBanner';
 import { PlusDay } from '../ui/Chip';
@@ -126,6 +127,7 @@ export function DetailScreen({ id }: { id: string }) {
           )}
           <StopProgress stops={a.itinerary} progress={progress} />
           <NextStop assignment={a} progress={progress} />
+          {a.status === 'completed' && <NextJob current={a} next={schedule.nextUp} />}
           {expanded && <TripDetails assignment={a} progress={progress} offset={schedule.offset} />}
         </div>
 
@@ -359,5 +361,22 @@ function SheetHandle({ expanded, onChange }: { expanded: boolean; onChange: (ope
       <span className="trip__grip" />
       {expanded ? tr.showLess : tr.showMore}
     </button>
+  );
+}
+
+/** After the drop-off: break countdown and a shortcut to the next job's map. */
+function NextJob({ current, next }: { current: Assignment; next: Assignment | null }) {
+  if (!next || next.id === current.id) return <p className="dim">{tr.noNext}</p>;
+  return (
+    <div className="nextjob">
+      <span className="eyebrow">{tr.nextJob} · {formatId(next.id)}</span>
+      <p className="nextjob__route">
+        {next.start.place} <span className="dim">→ {next.end.place}</span>
+      </p>
+      <Countdown assignment={next} />
+      <Button variant="primary" onClick={() => navigate({ name: 'detail', id: next.id })} iconEnd={<ArrowRightIcon />}>
+        {tr.goNext}
+      </Button>
+    </div>
   );
 }

@@ -4,7 +4,7 @@ import type { PendingChange } from '../domain/changes';
 import { ACTION_LABEL, STATUS_LABEL } from '../domain/status';
 import { dayLabel, durationMinutes, formatMinutes, wallParts } from '../domain/time';
 import { COPY } from '../content/copy';
-import { photoFor } from '../content/photos';
+import { journeyProgress } from '../domain/journey';
 import { useAssignmentActions } from '../hooks/useAssignmentActions';
 import { useOnline } from '../hooks/useOnline';
 import { navigate, useRoute } from '../hooks/useRoute';
@@ -15,7 +15,7 @@ import { Button } from '../ui/Button';
 import { PlusDay } from '../ui/Chip';
 import { ArrowRightIcon, BusIcon, CheckIcon } from '../ui/Icons';
 import { Places } from '../ui/Journey';
-import { Photo } from '../ui/Photo';
+import { RouteMap } from '../ui/RouteMap';
 import { Countdown } from '../ui/Countdown';
 import { Screen } from '../ui/Screen';
 import { TabBar } from '../ui/TabBar';
@@ -91,28 +91,35 @@ export function AssignmentsScreen() {
 
 function HeroCard({ assignment: a, pending, todayKey }: { assignment: Assignment; pending: PendingChange | undefined; todayKey: string }) {
   const { advance } = useAssignmentActions();
+  const { now } = useStore();
   const action = ACTION_LABEL[a.status];
   const open = (): void => navigate({ name: 'detail', id: a.id });
   const day = dayLabel(wallParts(a.start.time).date, todayKey);
+  const progress = journeyProgress(a, now);
 
   return (
     <section className="hero enter" aria-label={t.nextUp}>
-      <button type="button" className="hero__open" onClick={open} aria-label={`${t.details}: ${a.start.place}`}>
-        <Photo name={photoFor(a)} className="hero__photo" shade="strong">
-          <span className="hero__tag">{a.status === 'not_started' ? t.nextUp : t.now} · {day}</span>
-          <span className="hero__status">{a.cancelled ? COPY.detail.cancelled : STATUS_LABEL[a.status]}</span>
+      {/* Route overview: the map sits underneath, the text floats on a frosted fade. */}
+      <div className="hero__visual">
+        <RouteMap seed={a.id} stops={a.itinerary} position={progress.position} nextIndex={progress.nextIndex} passed={progress.passed} hero />
+        <button type="button" className="hero__hit" onClick={open} aria-label={COPY.trip.openMap} />
+        <span className="hero__pill">{a.status === 'not_started' ? t.nextUp : t.now} · {day}</span>
+        <span className="hero__pill hero__pill--right">{a.cancelled ? COPY.detail.cancelled : STATUS_LABEL[a.status]}</span>
+        <div className="hero__fade" aria-hidden="true" />
+        <div className="hero__over">
           <span className="hero__time">
             {startClock(a)}
             <span className="hero__end">
               → {endClock(a)}
               {crossesMidnight(a) && <PlusDay />}
             </span>
+            <span className="hero__stops">{COPY.trip.stops(a.itinerary.length)}</span>
           </span>
-        </Photo>
-      </button>
+          <Countdown assignment={a} />
+        </div>
+      </div>
 
       <div className="hero__body">
-        <Countdown assignment={a} />
         <Places assignment={a} />
         {pending ? (
           <Button variant="primary" onClick={open} iconEnd={<ArrowRightIcon />}>
@@ -137,7 +144,6 @@ function HeroCard({ assignment: a, pending, todayKey }: { assignment: Assignment
     </section>
   );
 }
-
 /** Finished jobs stay reachable but fold away so open work is always on top. */
 function CompletedFold({ assignments, now }: { assignments: Assignment[]; now: number }) {
   if (assignments.length === 0) return null;

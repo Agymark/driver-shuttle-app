@@ -1,3 +1,4 @@
+import { DATA_VERSION, buildSeed } from '../data/seed';
 import {
   ASSIGNMENT_TYPES,
   STATUSES,
@@ -133,13 +134,25 @@ export function parsePersisted(raw: string | null): PersistedState | null {
     clockSkewMs,
     simStep,
     seedAnchor,
+    dataVersion: isNumber(data['dataVersion']) ? data['dataVersion'] : 0,
   };
+}
+
+/**
+ * Saved state from an older demo-data version keeps the driver's session,
+ * theme and clock but gets the current demo jobs (same anchor day).
+ */
+export function migrate(state: PersistedState): PersistedState {
+  if (state.dataVersion === DATA_VERSION) return state;
+  const seed = buildSeed(state.seedAnchor);
+  return { ...state, assignments: seed.assignments, acknowledged: seed.acknowledged, simStep: 0, dataVersion: DATA_VERSION };
 }
 
 export function loadState(storage: KeyValueStorage | null = browserStorage()): PersistedState | null {
   if (!storage) return null;
   try {
-    return parsePersisted(storage.getItem(STORAGE_KEY));
+    const parsed = parsePersisted(storage.getItem(STORAGE_KEY));
+    return parsed ? migrate(parsed) : null;
   } catch {
     return null;
   }
