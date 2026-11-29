@@ -60,6 +60,21 @@ export function Countdown({ assignment: a }: { assignment: Assignment }) {
     }
   } else if (a.status === 'completed') {
     return null;
+  } else if (a.status === 'on_the_way' || a.status === 'arrived_at_pickup') {
+    // Before departure the only deadline that matters is the pickup time.
+    const waiting = a.status === 'arrived_at_pickup';
+    if (now < start) {
+      phase = waiting ? 'go' : 'wait';
+      label = waiting ? t.departIn : t.pickupCountdown;
+      big = clock(start - now);
+      sub = t.pickupAt(hhmm(start));
+      ring = 1 - Math.min(1, (start - now) / WINDOW_MS);
+    } else {
+      phase = 'late';
+      label = t.late(formatMinutes(Math.floor((now - start) / 60_000)));
+      sub = waiting ? t.boardHint : t.callHint;
+      ring = 1;
+    }
   } else {
     const p = punctuality(a, now);
     const eta = p.etaMs ?? Date.parse(a.end.time);
