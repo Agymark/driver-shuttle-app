@@ -42,7 +42,7 @@ Status taps, acknowledgements, theme and the demo clock all survive a reload.
 - **Motion with a purpose**: screens slide in, cards stagger, the route draws itself, the bus glides between stops, the next stop pings, urgent states pulse. All animation is off with *reduce motion*.
 - **Play demo** (Profile -> Demo tools) runs the whole flow by itself in about 1.5 minutes, for the screen recording.
 - **Today + a tentative tomorrow.** Rosters change during the day (substitutions, delays), so the driver sees today and tomorrow marked *Tentative*; anything further out is planning, which belongs to the dispatcher. This covers the brief's "coming days" without promising a schedule that will change. Untouched jobs from earlier days are dropped; a job the driver is still on after midnight stays.
-- **Sign-in** is a splash screen: full-bleed photo, headline, frosted fields, one button; *Register* adds a name field (mock, the name becomes the driver's display name).
+- **Sign-in** is a splash screen: full-bleed photo, headline, frosted fields, one button.
 - **Finished jobs fold away** under "N completed" in each day so open work is always on top.
 - **Simple navigation.** Two tabs (Jobs, Profile) instead of a hamburger menu. Profile holds appearance, sign-out and the demo tools (collapsed). One status indicator per screen, one big action per screen.
 - **Photos** are hot-linked from Unsplash (free licence, credited in Profile). They are decorative; if they fail to load (offline) the cards fall back to a plain navy surface. Swap in your own via `src/content/photos.ts`.
