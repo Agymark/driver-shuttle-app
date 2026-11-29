@@ -47,6 +47,10 @@ export function getOperatorOffset(assignments: ReadonlyArray<Assignment>): numbe
  */
 export const HORIZON_DAYS = 1;
 
+export function isMissed(a: Assignment, nowMs: number): boolean {
+  return a.status === 'not_started' && Date.parse(a.end.time) < nowMs;
+}
+
 const byStart = (a: Assignment, b: Assignment): number =>
   Date.parse(a.start.time) - Date.parse(b.start.time) || a.id.localeCompare(b.id);
 
@@ -72,13 +76,16 @@ export function buildSchedule(all: ReadonlyArray<Assignment>, nowMs: number): Sc
   for (const assignment of sorted) {
     const startKey = wallParts(assignment.start.time).date;
     if (startKey < todayKey) {
-      // Only a job the driver is actually on survives the day change (e.g. 23:30 -> 00:40).
-      // Untouched old jobs are the dispatcher's to clean up, not the driver's to worry about.
-      if (isInFlight(assignment.status) && !assignment.cancelled) carried.push(assignment);
+      // A job from yesterday stays while the driver is on it or it has not ended yet
+      // (23:30 -> 00:40). Older leftovers are the dispatcher's to clean up.
+      const stillRelevant =
+        isInFlight(assignment.status) ||
+        (assignment.status === 'not_started' && Date.parse(assignment.end.time) > nowMs);
+      if (stillRelevant && !assignment.cancelled) carried.push(assignment);
       continue;
     }
     if (startKey > horizon) continue;
-    if (startKey === todayKey && assignment.status === 'completed') completedToday += 1;
+    if (startKey === todayKey && assignment.status === 'completed' && !assignment.cancelled) completedToday += 1;
     const list = byDay.get(startKey) ?? [];
     list.push(assignment);
     byDay.set(startKey, list);
@@ -89,8 +96,8 @@ export function buildSchedule(all: ReadonlyArray<Assignment>, nowMs: number): Sc
     groups.push({
       key: 'carried',
       kind: 'carried',
-      label: 'Still driving',
-      sublabel: 'Started yesterday',
+      label: 'Carried over',
+      sublabel: 'From yesterday',
       tentative: false,
       assignments: carried,
     });
@@ -107,7 +114,9 @@ export function buildSchedule(all: ReadonlyArray<Assignment>, nowMs: number): Sc
   }
 
   const flat = groups.flatMap((group) => group.assignments);
-  const open = flat.filter((a) => a.status !== 'completed' && !a.cancelled);
+  // A job whose end time passed without being started was missed: it stays in
+  // the list (marked) but must not block the next real job.
+  const open = flat.filter((a) => a.status !== 'completed' && !a.cancelled && !isMissed(a, nowMs));
   const nextUp = open.find((a) => isInFlight(a.status)) ?? open[0] ?? null;
 
   return { offset, todayKey, groups, nextUp, visibleCount: flat.length, completedToday };

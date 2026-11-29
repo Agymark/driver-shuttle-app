@@ -142,13 +142,21 @@ export function parsePersisted(raw: string | null): PersistedState | null {
 export function migrate(state: PersistedState): PersistedState {
   if (state.dataVersion === DATA_VERSION) return state;
   const seed = buildSeed(state.seedAnchor);
-  return {
-    ...state,
-    assignments: seed.assignments,
-    acknowledged: seed.acknowledged,
-    simStep: 0,
-    dataVersion: DATA_VERSION,
-  };
+  const old = new Map(state.assignments.map((a) => [a.id, a]));
+  const seedIds = new Set(seed.assignments.map((a) => a.id));
+  // New demo content, but the driver's own progress on known jobs is kept,
+  // and jobs the dispatcher added later (not in the seed) survive.
+  const assignments = [
+    ...seed.assignments.map((a) => {
+      const prev = old.get(a.id);
+      return prev ? { ...a, status: prev.status, statusHistory: prev.statusHistory ?? [] } : a;
+    }),
+    ...state.assignments.filter((a) => !seedIds.has(a.id)),
+  ];
+  const acknowledged = { ...seed.acknowledged };
+  for (const a of state.assignments)
+    if (!seedIds.has(a.id) && state.acknowledged[a.id]) acknowledged[a.id] = state.acknowledged[a.id]!;
+  return { ...state, assignments, acknowledged, simStep: 0, dataVersion: DATA_VERSION };
 }
 
 export function loadState(storage: KeyValueStorage | null = browserStorage()): PersistedState | null {

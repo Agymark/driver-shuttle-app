@@ -4,7 +4,8 @@ import { wallParts } from '../domain/time';
 /**
  * PLACEHOLDER traffic estimate. There is no traffic feed in this prototype,
  * so the level is derived from the start hour (rush hours are busier) plus a
- * stable per-job variation. Replace `trafficFor` with a real API call; the
+ * stable per-job variation. It is shown as information only and is NOT used
+ * for the leave-by time. Replace `trafficFor` with a real API call; the
  * rest of the app only reads { level, extraMin }.
  */
 export type TrafficLevel = 'light' | 'moderate' | 'heavy';

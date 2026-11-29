@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { BRAND } from '../brand';
 import { COPY } from '../content/copy';
 import { DRIVER } from '../data/seed';
-import { navigate } from '../hooks/useRoute';
+import { navigate, takeReturn } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { ArrowRightIcon, BusIcon } from '../ui/Icons';
 import { Photo } from '../ui/Photo';
@@ -39,7 +39,7 @@ export function LoginScreen() {
     window.setTimeout(() => {
       const driver = registering ? { id: 'drv-new', name: name.trim() } : DRIVER;
       dispatch({ type: 'LOGIN', session: { identifier: identifier.trim(), driver } });
-      navigate({ name: 'list' }, { replace: true });
+      navigate(takeReturn(), { replace: true });
     }, 650);
   };
 
@@ -93,8 +93,10 @@ export function LoginScreen() {
             aria-invalid={submitted && !!idError}
           />
         </label>
-        <label className="gfield">
-          <span className="sr-only">{t.password}</span>
+        <div className="gfield">
+          <label className="sr-only" htmlFor="password">
+            {t.password}
+          </label>
           <input
             id="password"
             className="gfield__input"
@@ -105,10 +107,16 @@ export function LoginScreen() {
             autoComplete={registering ? 'new-password' : 'current-password'}
             aria-invalid={submitted && !!pwError}
           />
-          <button type="button" className="gfield__addon" onClick={() => setShow((s) => !s)}>
+          <button
+            type="button"
+            className="gfield__addon"
+            aria-pressed={show}
+            aria-label={show ? 'Hide password' : 'Show password'}
+            onClick={() => setShow((s) => !s)}
+          >
             {show ? t.hide : t.show}
           </button>
-        </label>
+        </div>
 
         {firstError && (
           <p className="splash__error" role="alert">

@@ -10,7 +10,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 setWorkerUrl(workerUrl);
 import type { ItineraryStop } from '../../domain/types';
 import { NETWORK, locate, type LatLng } from '../../data/places';
-import { cachedRoute, fetchRoute, pointOnRoute } from './routing';
+import { cachedRoute, fetchRoute, pointOnRoute, toPlacedPosition } from './routing';
 
 /**
  * Real map (OpenStreetMap data, OpenFreeMap vector basemap, no API key) with the job's route on real
@@ -51,6 +51,8 @@ function hasWebGL(): boolean {
 const BUS_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="14" rx="3"/><path d="M3 11h18M7 17.5V20M17 17.5V20"/></svg>';
 
+const CITY_CENTER: LatLng = [47.4979, 19.0402];
+
 const themeOf = (): 'light' | 'dark' => (document.documentElement.dataset['theme'] === 'dark' ? 'dark' : 'light');
 
 export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, padBottom = 0, children }: Props) {
@@ -59,6 +61,8 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
   const routeLayer = useRef<L.LayerGroup | null>(null);
   const bus = useRef<L.Marker | null>(null);
   const refit = useRef<(animate: boolean) => void>(() => undefined);
+  /** Once the driver pans or zooms, stop auto-fitting until they tap recenter. */
+  const userMoved = useRef(false);
   const interactive = mode === 'fill';
 
   // Stops that we can place; unknown names are simply not drawn.
@@ -100,7 +104,20 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
       attributionControl: true,
     });
     m.attributionControl.setPrefix(false);
+    m.setView(CITY_CENTER, 12);
     map.current = m;
+    const markMoved = (): void => {
+      userMoved.current = true;
+    };
+    m.on('dragstart', markMoved);
+    m.getContainer().addEventListener('wheel', markMoved, { passive: true });
+    m.getContainer().addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length > 1) markMoved();
+      },
+      { passive: true },
+    );
 
     const webgl = hasWebGL();
     let base: L.Layer | null = null;
@@ -142,7 +159,7 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
   const fit = useCallback(
     (animate: boolean): void => {
       const m = map.current;
-      if (!m || line.length === 0) return;
+      if (!m || line.length === 0 || userMoved.current) return;
       m.fitBounds(L.latLngBounds(line), {
         paddingTopLeft: [20, padTop + 16],
         paddingBottomRight: [20, padBottom + 16],
@@ -193,7 +210,14 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
   useEffect(() => {
     const m = map.current;
     if (!m || points.length === 0) return;
-    const at = pointOnRoute(line, points, Math.min(position, points.length - 1));
+    const at = pointOnRoute(
+      line,
+      points,
+      toPlacedPosition(
+        position,
+        placed.map((p) => p.i),
+      ),
+    );
     if (!bus.current) {
       bus.current = L.marker(at, {
         icon: L.divIcon({ className: 'lm-bus', html: `<span>${BUS_SVG}</span>`, iconSize: [36, 36] }),
@@ -204,15 +228,28 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
     } else {
       bus.current.setLatLng(at);
     }
-  }, [line, points, position]);
+  }, [line, points, position, placed]);
 
   const style = { '--map-pad-bottom': `${padBottom}px`, '--map-pad-top': `${padTop}px` } as CSSProperties;
 
   return (
     <div className={`lmap lmap--${mode}`} style={style}>
-      <div ref={el} className="lmap__canvas" role="img" aria-label={`Map of the route with ${stops.length} stops`} />
+      <div
+        ref={el}
+        className="lmap__canvas"
+        role={interactive ? 'application' : 'img'}
+        aria-label={`Map of the route with ${stops.length} stops`}
+      />
       {interactive && (
-        <button type="button" className="lmap__recenter" onClick={() => fit(true)} aria-label="Show the whole route">
+        <button
+          type="button"
+          className="lmap__recenter"
+          onClick={() => {
+            userMoved.current = false;
+            fit(true);
+          }}
+          aria-label="Show the whole route"
+        >
           <svg
             viewBox="0 0 24 24"
             fill="none"

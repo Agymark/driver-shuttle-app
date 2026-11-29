@@ -8,9 +8,11 @@ import { DEFAULT_OFFSET_MIN, dateKeyAt } from '../domain/time';
 export type Action =
   | { type: 'LOGIN'; session: Session }
   | { type: 'LOGOUT' }
-  | { type: 'ADVANCE'; id: string; at: string }
-  | { type: 'REVERT'; id: string }
-  | { type: 'ACKNOWLEDGE'; id: string }
+  /** `from`: the status the driver saw. A stale or doubled tap is ignored. */
+  | { type: 'ADVANCE'; id: string; at: string; from: Assignment['status'] }
+  | { type: 'REVERT'; id: string; from: Assignment['status'] }
+  /** `updatedAt`: the dispatcher version the driver saw; a newer one must be seen first. */
+  | { type: 'ACKNOWLEDGE'; id: string; updatedAt: string }
   | { type: 'DISPATCHER_UPDATE'; incoming: Assignment }
   | { type: 'CLEAR_ASSIGNMENTS' }
   | { type: 'RESET_DEMO'; seedAnchor: string; clockSkewMs: number }
@@ -45,6 +47,9 @@ function replace(list: Assignment[], next: Assignment): Assignment[] {
  */
 function canChangeStatus(state: PersistedState, assignment: Assignment): boolean {
   if (assignment.cancelled) return false;
+  // Once passengers are on board, finishing the trip must never be blocked; the
+  // change stays flagged until acknowledged.
+  if (assignment.status === 'in_progress') return true;
   return getPendingChange(assignment, state.acknowledged[assignment.id]) === null;
 }
 
@@ -58,21 +63,21 @@ export function reducer(state: PersistedState, action: Action): PersistedState {
 
     case 'ADVANCE': {
       const target = state.assignments.find((a) => a.id === action.id);
-      if (!target || !canChangeStatus(state, target)) return state;
+      if (!target || target.status !== action.from || !canChangeStatus(state, target)) return state;
       const next = advance(target, action.at);
       return next === target ? state : { ...state, assignments: replace(state.assignments, next) };
     }
 
     case 'REVERT': {
       const target = state.assignments.find((a) => a.id === action.id);
-      if (!target || !canChangeStatus(state, target)) return state;
+      if (!target || target.status !== action.from || !canChangeStatus(state, target)) return state;
       const next = revert(target);
       return next === target ? state : { ...state, assignments: replace(state.assignments, next) };
     }
 
     case 'ACKNOWLEDGE': {
       const target = state.assignments.find((a) => a.id === action.id);
-      if (!target) return state;
+      if (!target || target.updatedAt !== action.updatedAt) return state;
       return {
         ...state,
         acknowledged: { ...state.acknowledged, [target.id]: dispatcherFields(target) },

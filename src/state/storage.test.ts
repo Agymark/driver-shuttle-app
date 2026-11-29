@@ -87,4 +87,11 @@ describe('migrate', () => {
     expect(next.theme).toBe('light');
     expect(next.session?.identifier).toBe('x@y.z');
   });
+
+  it("keeps the driver's progress on known jobs", () => {
+    const base = freshState(Date.parse('2026-12-02T08:00:00Z'));
+    const started = base.assignments.map((a) => (a.id === 'asg-1042' ? { ...a, status: 'on_the_way' as const } : a));
+    const next = migrate({ ...base, dataVersion: 0, assignments: started });
+    expect(next.assignments.find((a) => a.id === 'asg-1042')?.status).toBe('on_the_way');
+  });
 });

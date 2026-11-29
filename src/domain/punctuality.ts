@@ -41,7 +41,8 @@ export function punctuality(a: Assignment, nowMs: number): Punctuality {
     }
     case 'in_progress': {
       const departed = tappedAt(a, 'in_progress');
-      delay = departed !== null ? departed - start : 0;
+      // Late departure, or a trip that runs past its planned end: whichever is worse.
+      delay = Math.max(departed !== null ? departed - start : 0, nowMs - end);
       break;
     }
   }

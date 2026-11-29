@@ -16,6 +16,7 @@ import { PlusDay } from '../ui/Chip';
 import { ArrowRightIcon, BusIcon, CheckIcon } from '../ui/Icons';
 import { Places } from '../ui/Places';
 import { MapView } from '../ui/map';
+import { HoldButton } from '../ui/HoldButton';
 import { Countdown } from '../ui/Countdown';
 import { Screen } from '../ui/Screen';
 import { TabBar } from '../ui/TabBar';
@@ -162,6 +163,10 @@ function HeroCard({
           <Button variant="primary" onClick={open} iconEnd={<ArrowRightIcon />}>
             {t.reviewFirst}
           </Button>
+        ) : a.status === 'in_progress' && action ? (
+          <HoldButton hint={COPY.trip.holdHint} onConfirm={() => advance(a)}>
+            {action}
+          </HoldButton>
         ) : (
           action && (
             <Button

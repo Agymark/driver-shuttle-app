@@ -567,3 +567,102 @@
     font-size: 22px;
   }
 }
+
+/* Review fixes: hold-to-confirm, per-stop navigation, quick messages, robust handle */
+@layer components {
+  .btn--hold {
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .btn--hold .btn__label {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .btn--hold .btn__label small {
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.8;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .btn--hold .btn__end {
+    position: relative;
+  }
+  .btn--hold__fill {
+    position: absolute;
+    inset: 0;
+    background: rgb(255 255 255 / 0.22);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .btn--hold[data-holding='true'] .btn--hold__fill {
+    transform: scaleX(1);
+    transition: transform 0.7s linear;
+  }
+
+  .stop {
+    grid-template-columns: 56px 24px 1fr auto;
+  }
+  .stop__nav {
+    align-self: center;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--accent);
+  }
+  .stop__nav svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .preset {
+    min-height: 56px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    background: var(--glass-fill);
+    border: 1px solid var(--glass-line);
+  }
+  .preset:active {
+    transform: scale(0.98);
+  }
+
+  .trip__handle {
+    touch-action: none;
+    min-height: 48px;
+  }
+  .sprog__time {
+    color: var(--text);
+  }
+  .trip__chip {
+    font-size: 14px;
+  }
+}
+
+/* Frosted glass needs backdrop-filter; older phones get a solid panel instead. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .hero__pill,
+  .hero__over .count {
+    background: var(--surface);
+  }
+  .hero__fade {
+    background: linear-gradient(to bottom, transparent 40%, var(--surface) 70%);
+  }
+}

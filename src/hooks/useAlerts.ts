@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { BRAND } from '../brand';
 import { COPY } from '../content/copy';
-import { trafficFor } from '../data/traffic';
-import { leaveByMs, punctuality } from '../domain/punctuality';
+import { LATE_AFTER_MIN, leaveByMs, punctuality } from '../domain/punctuality';
+import { isMissed } from '../domain/schedule';
 import { clockTimeAt } from '../domain/time';
 import { useStore } from '../state/store';
 import { formatId, startClock } from '../ui/view';
@@ -28,8 +28,9 @@ export function useAlerts(): Alert[] {
 
     if (next && !next.cancelled) {
       const href = `#/assignments/${encodeURIComponent(next.id)}`;
-      if (next.status === 'not_started') {
-        const leave = leaveByMs(next, BRAND.departureLeadMin, trafficFor(next).extraMin);
+      const p = punctuality(next, now);
+      if (next.status === 'not_started' && p.kind !== 'late') {
+        const leave = leaveByMs(next, BRAND.departureLeadMin, 0);
         const body = t.leaveBody(startClock(next), next.start.place);
         if (now >= leave) list.push({ id: 'leave', tone: 'alert', title: t.leaveNowTitle, body, href });
         else if (leave - now <= SOON_MS)
@@ -41,13 +42,15 @@ export function useAlerts(): Alert[] {
             href,
           });
       }
-      const p = punctuality(next, now);
-      if (next.status !== 'not_started' && p.kind === 'late') {
+      if (p.kind === 'late' && p.minutes >= LATE_AFTER_MIN) {
         list.push({ id: 'late', tone: 'alert', title: t.lateTitle(p.minutes), body: t.lateBody, href });
       }
     }
 
+    // Only jobs the driver can actually see in the list.
+    const visible = new Set(schedule.groups.flatMap((g) => g.assignments.map((a) => a.id)));
     for (const a of state.assignments) {
+      if (!visible.has(a.id) || isMissed(a, now)) continue;
       const change = pending.get(a.id);
       if (!change) continue;
       const id = formatId(a.id);

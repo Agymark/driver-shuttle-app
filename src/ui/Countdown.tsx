@@ -1,8 +1,7 @@
 import type { Assignment } from '../domain/types';
 import { BRAND } from '../brand';
 import { COPY } from '../content/copy';
-import { trafficFor } from '../data/traffic';
-import { leaveByMs, punctuality } from '../domain/punctuality';
+import { LATE_AFTER_MIN, leaveByMs, punctuality } from '../domain/punctuality';
 import { clockTimeAt, formatMinutes } from '../domain/time';
 import { useSecondTick } from '../hooks/useSecondTick';
 import { useStore } from '../state/store';
@@ -38,7 +37,8 @@ export function Countdown({ assignment: a }: { assignment: Assignment }) {
   let ring = 0;
 
   if (a.status === 'not_started') {
-    const leave = leaveByMs(a, BRAND.departureLeadMin, trafficFor(a).extraMin);
+    const leave = leaveByMs(a, BRAND.departureLeadMin, 0);
+    const lateAt = start + LATE_AFTER_MIN * 60_000;
     // Most recent finished job: the time since then is the driver's break.
     const lastDone = Math.max(
       0,
@@ -59,11 +59,11 @@ export function Countdown({ assignment: a }: { assignment: Assignment }) {
       big = clock(leave - now);
       sub = t.leaveAt(hhmm(leave));
       ring = 1 - Math.min(1, (leave - now) / WINDOW_MS);
-    } else if (now < start) {
+    } else if (now < lateAt) {
       phase = 'go';
       label = t.leaveNow;
-      big = clock(start - now);
-      sub = t.pickupIn(formatMinutes(Math.ceil((start - now) / 60_000)));
+      big = now < start ? clock(start - now) : '';
+      sub = now < start ? t.pickupIn(formatMinutes(Math.ceil((start - now) / 60_000))) : t.pickupAt(hhmm(start));
       ring = 1;
     } else {
       phase = 'late';

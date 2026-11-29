@@ -7,6 +7,10 @@ import type { LatLng } from '../../data/places';
  */
 const CACHE_KEY = 'waybill-routes/v1';
 const memory = new Map<string, LatLng[]>();
+/** Recent failures: don't hammer the router while offline or rate-limited. */
+const failedAt = new Map<string, number>();
+const RETRY_MS = 60_000;
+const MAX_CACHED = 30;
 
 function readCache(): Record<string, LatLng[]> {
   try {
@@ -29,25 +33,31 @@ export async function fetchRoute(points: LatLng[], signal?: AbortSignal): Promis
   if (points.length < 2) return null;
   const hit = cachedRoute(points);
   if (hit) return hit;
+  const key = keyOf(points);
+  if (Date.now() - (failedAt.get(key) ?? 0) < RETRY_MS) return null;
   const coords = points.map(([lat, lng]) => `${lng},${lat}`).join(';');
   try {
     const res = await fetch(
       `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`,
       signal ? { signal } : {},
     );
-    if (!res.ok) return null;
+    if (!res.ok) {
+      failedAt.set(key, Date.now());
+      return null;
+    }
     const data = (await res.json()) as { routes?: { geometry: { coordinates: [number, number][] } }[] };
     const line = data.routes?.[0]?.geometry.coordinates.map(([lng, lat]): LatLng => [lat, lng]);
     if (!line || line.length < 2) return null;
-    const key = keyOf(points);
     memory.set(key, line);
     try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ ...readCache(), [key]: line }));
+      const entries = Object.entries({ ...readCache(), [key]: line }).slice(-MAX_CACHED);
+      localStorage.setItem(CACHE_KEY, JSON.stringify(Object.fromEntries(entries)));
     } catch {
       /* storage full: memory cache is enough */
     }
     return line;
-  } catch {
+  } catch (error) {
+    if (!(error instanceof DOMException && error.name === 'AbortError')) failedAt.set(key, Date.now());
     return null;
   }
 }
@@ -90,4 +100,18 @@ export function pointOnRoute(line: LatLng[], stops: LatLng[], position: number):
     target -= lens[i]!;
   }
   return line[b]!;
+}
+
+/**
+ * Maps a position over all itinerary stops onto the stops we could place
+ * (unknown names are skipped), interpolating between placed neighbours.
+ */
+export function toPlacedPosition(position: number, placedIdx: number[]): number {
+  if (placedIdx.length === 0) return 0;
+  for (let j = 0; j < placedIdx.length - 1; j += 1) {
+    const a = placedIdx[j]!;
+    const b = placedIdx[j + 1]!;
+    if (position <= b) return j + Math.max(0, Math.min(1, (position - a) / (b - a)));
+  }
+  return placedIdx.length - 1;
 }

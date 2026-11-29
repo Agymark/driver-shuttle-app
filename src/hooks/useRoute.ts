@@ -56,3 +56,26 @@ export function useRoute(): Route {
   );
   return useMemo(() => parseHash(hash), [hash]);
 }
+
+const RETURN_KEY = 'waybill-return';
+
+/** Remember a deep link opened while signed out, to continue there after sign-in. */
+export function rememberReturn(route: Route): void {
+  if (route.name !== 'detail' && route.name !== 'profile') return;
+  try {
+    sessionStorage.setItem(RETURN_KEY, routeHref(route));
+  } catch {
+    /* private mode: just land on the list */
+  }
+}
+
+export function takeReturn(): Route {
+  try {
+    const hash = sessionStorage.getItem(RETURN_KEY);
+    sessionStorage.removeItem(RETURN_KEY);
+    if (hash) return parseHash(hash);
+  } catch {
+    /* ignore */
+  }
+  return { name: 'list' };
+}

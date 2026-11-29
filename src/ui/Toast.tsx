@@ -10,6 +10,7 @@ export interface ToastOptions {
 
 interface ToastContextValue {
   show: (toast: ToastOptions) => void;
+  dismiss: () => void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -29,7 +30,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const value = useMemo(() => ({ show }), [show]);
+  const dismiss = useCallback(() => setToast(null), []);
+  const value = useMemo(() => ({ show, dismiss }), [show, dismiss]);
 
   return (
     <ToastContext.Provider value={value}>

@@ -34,6 +34,17 @@ describe('buildSchedule', () => {
     expect(schedule.nextUp?.id).toBe('asg-1053');
   });
 
+  it('keeps a not-yet-started job that crosses midnight until it ends', () => {
+    const schedule = buildSchedule(seed(), iso('2026-12-04T00:05:00+01:00'));
+    expect(schedule.groups[0]?.assignments.map((a) => a.id)).toContain('asg-1053');
+    expect(schedule.nextUp?.id).toBe('asg-1053');
+  });
+
+  it('skips a missed job when choosing the next one', () => {
+    const schedule = buildSchedule(seed(), iso('2026-12-02T16:00:00+01:00'));
+    expect(schedule.nextUp?.id).toBe('asg-1044');
+  });
+
   it('drops untouched jobs from earlier days (dispatcher cleans those up)', () => {
     const schedule = buildSchedule(seed(), iso('2026-12-03T09:00:00+01:00'));
     expect(schedule.groups.some((g) => g.kind === 'carried')).toBe(false);

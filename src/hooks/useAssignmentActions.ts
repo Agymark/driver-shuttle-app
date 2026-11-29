@@ -8,30 +8,42 @@ import { formatId } from '../ui/view';
 
 /** Status actions shared by the hero card and the detail screen. */
 export function useAssignmentActions() {
-  const { dispatch, now } = useStore();
+  const { dispatch, state } = useStore();
   const toast = useToast();
 
   const advance = useCallback(
     (assignment: Assignment) => {
       const next = nextStatus(assignment.status);
       if (!next) return;
-      dispatch({ type: 'ADVANCE', id: assignment.id, at: new Date(now).toISOString() });
+      // Exact tap time (the shared clock only ticks every 15 s).
+      dispatch({
+        type: 'ADVANCE',
+        id: assignment.id,
+        at: new Date(Date.now() + state.clockSkewMs).toISOString(),
+        from: assignment.status,
+      });
       navigator.vibrate?.(25);
       toast.show({
         message: `${formatId(assignment.id)} · ${STATUS_LABEL[next]}`,
         actionLabel: COPY.toast.undo,
-        onAction: () => dispatch({ type: 'REVERT', id: assignment.id }),
+        onAction: () => dispatch({ type: 'REVERT', id: assignment.id, from: next }),
         durationMs: 7000,
       });
     },
-    [dispatch, now, toast],
+    [dispatch, state.clockSkewMs, toast],
   );
 
-  const undo = useCallback((assignment: Assignment) => dispatch({ type: 'REVERT', id: assignment.id }), [dispatch]);
+  const undo = useCallback(
+    (assignment: Assignment) => {
+      dispatch({ type: 'REVERT', id: assignment.id, from: assignment.status });
+      toast.dismiss();
+    },
+    [dispatch, toast],
+  );
 
   const acknowledge = useCallback(
     (assignment: Assignment) => {
-      dispatch({ type: 'ACKNOWLEDGE', id: assignment.id });
+      dispatch({ type: 'ACKNOWLEDGE', id: assignment.id, updatedAt: assignment.updatedAt });
       navigator.vibrate?.(15);
       toast.show({ message: COPY.change.acknowledged(formatId(assignment.id)), durationMs: 3500 });
     },

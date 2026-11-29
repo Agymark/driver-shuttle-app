@@ -1,4 +1,8 @@
 import { useRef, useState, type PointerEvent } from 'react';
+import { useWakeLock } from '../hooks/useWakeLock';
+import { HoldButton } from '../ui/HoldButton';
+import { isInFlight } from '../domain/status';
+import { locate } from '../data/places';
 import type { Assignment } from '../domain/types';
 import { ACTION_LABEL, STATUS_LABEL, nextStatus } from '../domain/status';
 import { journeyProgress, type JourneyProgress } from '../domain/journey';
@@ -22,9 +26,10 @@ import { useHeight } from '../hooks/useHeight';
 import { Screen } from '../ui/Screen';
 import { StatusStepper } from '../ui/StatusStepper';
 import { StopProgress } from '../ui/StopProgress';
-import { formatId, mapsUrl, navTarget, typeLabel } from '../ui/view';
+import { formatId, mapsUrl, navTarget } from '../ui/view';
 
 const t = COPY.detail;
+const UNDO_WINDOW_MS = 2 * 60_000;
 const tr = COPY.trip;
 
 /**
@@ -42,6 +47,7 @@ export function DetailScreen({ id }: { id: string }) {
   // Fit the route above the collapsed sheet; expanding it does not re-zoom the map.
   const sheetH = useHeight(sheetRef, expanded);
   const a = state.assignments.find((x) => x.id === id);
+  useWakeLock(!!a && isInFlight(a.status));
   const back = (): void => navigate({ name: 'list' });
 
   if (!a) {
@@ -60,10 +66,13 @@ export function DetailScreen({ id }: { id: string }) {
 
   const change = pending.get(a.id);
   const action = ACTION_LABEL[a.status];
-  const locked = !!a.cancelled || !!change;
+  // A pending change blocks the next step, except finishing a trip already under way.
+  const locked = !!a.cancelled || (!!change && a.status !== 'in_progress');
   const canAct = !locked && nextStatus(a.status) !== null && action !== null;
   const history = a.statusHistory ?? [];
-  const canUndo = !locked && history.length > 0;
+  // Undo is for a mis-tap: only shortly after the last step, so the record stays trustworthy.
+  const lastTap = history.length > 0 ? Date.parse(history[history.length - 1]!.at) : 0;
+  const canUndo = !a.cancelled && !change && history.length > 0 && now - lastTap < UNDO_WINDOW_MS;
   const progress = journeyProgress(a, now);
   const p = punctuality(a, now);
   const veryLate =
@@ -90,8 +99,7 @@ export function DetailScreen({ id }: { id: string }) {
             <div className="trip__title">
               <span className="trip__id display">{formatId(a.id)}</span>
               <span className="trip__sub">
-                {typeLabel(a)} · {dateShort(wallParts(a.start.time).date)} ·{' '}
-                {a.cancelled ? t.cancelled : STATUS_LABEL[a.status]}
+                {a.bus.plate} · {a.passengers} pax · {dateShort(wallParts(a.start.time).date)}
               </span>
             </div>
             <Bell />
@@ -140,7 +148,12 @@ export function DetailScreen({ id }: { id: string }) {
 
         {(canAct || canUndo) && (
           <div className="trip__actions">
-            {canAct && (
+            {canAct && a.status === 'in_progress' && (
+              <HoldButton hint={tr.holdHint} onConfirm={() => advance(a)}>
+                {action}
+              </HoldButton>
+            )}
+            {canAct && a.status !== 'in_progress' && (
               <Button variant="primary" onClick={() => advance(a)} iconEnd={<ArrowRightIcon />}>
                 {action}
               </Button>
@@ -179,7 +192,7 @@ function TripFacts({
   } else if (a.status === 'completed') {
     chips.push({ key: 'done', text: tr.finished, tone: 'ok' });
   } else if (a.status === 'not_started') {
-    const leave = leaveByMs(a, BRAND.departureLeadMin, traffic.extraMin);
+    const leave = leaveByMs(a, BRAND.departureLeadMin, 0);
     if (p.kind === 'late')
       chips.push({
         key: 'late',
@@ -223,7 +236,15 @@ function TripFacts({
 
 function NextStop({ assignment: a, progress }: { assignment: Assignment; progress: JourneyProgress }) {
   const next = progress.nextIndex !== null ? a.itinerary[progress.nextIndex] : undefined;
-  if (a.status === 'completed' || !next) {
+  if (!next) {
+    if (a.status !== 'completed') {
+      return (
+        <div className="next">
+          <span className="eyebrow">{a.status === 'arrived_at_pickup' ? tr.atPickup : tr.nextStop}</span>
+          <span className="next__name">{a.status === 'in_progress' ? a.end.place : a.start.place}</span>
+        </div>
+      );
+    }
     return (
       <div className="next">
         <span className="eyebrow">{tr.finished}</span>
@@ -274,6 +295,17 @@ function TripDetails({
                 {stop.stop}
                 {state === 'next' && <span className="stop__tag">{COPY.journey.next}</span>}
               </span>
+              {state !== 'done' && locate(stop.stop) && (
+                <a
+                  className="stop__nav"
+                  href={mapsUrl(locate(stop.stop)!.join(','))}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${t.navigate}: ${stop.stop}`}
+                >
+                  <NavIcon />
+                </a>
+              )}
             </li>
           );
         })}
@@ -314,6 +346,21 @@ function TripDetails({
         </LinkButton>
       </div>
 
+      <div>
+        <h2 className="section-title display">{tr.quickMessage}</h2>
+        <div className="presets">
+          {tr.presets.map((text) => (
+            <a
+              key={text}
+              className="preset"
+              href={`sms:${BRAND.dispatcherPhone.replace(/\s/g, '')}?&body=${encodeURIComponent(`${formatId(a.id)}: ${text}`)}`}
+            >
+              {text}
+            </a>
+          ))}
+        </div>
+      </div>
+
       {history.length > 0 && (
         <div>
           <h2 className="section-title display">{t.progress}</h2>
@@ -352,6 +399,10 @@ function SheetHandle({ expanded, onChange }: { expanded: boolean; onChange: (ope
   const up = (): void => {
     startY.current = null;
   };
+  const cancelDrag = (): void => {
+    startY.current = null;
+    moved.current = false;
+  };
 
   return (
     <button
@@ -361,8 +412,10 @@ function SheetHandle({ expanded, onChange }: { expanded: boolean; onChange: (ope
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
+      onPointerCancel={cancelDrag}
       onClick={() => {
         if (!moved.current) onChange(!expanded);
+        moved.current = false;
       }}
     >
       <span className="trip__grip" />

@@ -41,6 +41,14 @@ describe('punctuality', () => {
     expect(p.etaMs).toBe(at('06:16'));
   });
 
+  it('turns late when a trip overruns its planned end', () => {
+    const a: Assignment = { ...job, status: 'in_progress', statusHistory: [tap('in_progress', '05:20')] };
+    const p = punctuality(a, at('07:00'));
+    expect(p.kind).toBe('late');
+    expect(p.minutes).toBe(50);
+    expect(p.etaMs).toBeGreaterThan(at('06:59'));
+  });
+
   it('is done for completed or cancelled jobs', () => {
     expect(punctuality({ ...job, status: 'completed' }, at('07:00')).kind).toBe('done');
     expect(punctuality({ ...job, cancelled: true }, at('05:00')).kind).toBe('done');

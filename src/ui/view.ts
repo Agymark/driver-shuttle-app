@@ -21,6 +21,7 @@ export function mapsUrl(place: string): string {
 
 /** Short glanceable "in 25 min" / "in 3 h" / "Due now" for a job that has not started. */
 export function relativeStart(a: Assignment, nowMs: number): string {
+  if (Date.parse(a.end.time) < nowMs) return COPY.relative.missed;
   const minutes = Math.round((Date.parse(a.start.time) - nowMs) / 60_000);
   if (minutes <= 0 && minutes > -5) return COPY.relative.now;
   if (minutes <= -5) return COPY.relative.late(compact(-minutes));

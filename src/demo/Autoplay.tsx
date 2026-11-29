@@ -39,7 +39,8 @@ export function DemoAutoplay() {
     const skewTo = (hhmm: string): void => dispatch({ type: 'SET_CLOCK_SKEW', clockSkewMs: at(hhmm) - Date.now() });
     const advanceAt = (hhmm: string, id = ID): void => {
       skewTo(hhmm);
-      dispatch({ type: 'ADVANCE', id, at: new Date(at(hhmm)).toISOString() });
+      const current = stateRef.current.assignments.find((a) => a.id === id);
+      if (current) dispatch({ type: 'ADVANCE', id, at: new Date(at(hhmm)).toISOString(), from: current.status });
     };
     const target = () => stateRef.current.assignments.find((a) => a.id === ID);
 
@@ -67,7 +68,13 @@ export function DemoAutoplay() {
           if (a) dispatch({ type: 'DISPATCHER_UPDATE', incoming: simulateChange(a, 1, at('05:19')).assignment });
         },
       ],
-      [5000, () => dispatch({ type: 'ACKNOWLEDGE', id: ID })],
+      [
+        5000,
+        () => {
+          const a = target();
+          if (a) dispatch({ type: 'ACKNOWLEDGE', id: ID, updatedAt: a.updatedAt });
+        },
+      ],
       [2500, () => advanceAt('05:24')],
       [3500, () => skewTo('05:38')],
       [3500, () => skewTo('05:58')],

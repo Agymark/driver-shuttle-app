@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { navigate, useRoute } from './hooks/useRoute';
+import { navigate, rememberReturn, useRoute } from './hooks/useRoute';
 import { AssignmentsScreen } from './screens/AssignmentsScreen';
 import { DetailScreen } from './screens/DetailScreen';
 import { LoginScreen } from './screens/LoginScreen';
@@ -16,8 +16,10 @@ export function App() {
   // Route guard. The style guide is reachable signed in or out.
   useEffect(() => {
     if (route.name === 'styleguide') return;
-    if (!signedIn && route.name !== 'login') navigate({ name: 'login' }, { replace: true });
-    else if (signedIn && (route.name === 'login' || window.location.hash === ''))
+    if (!signedIn && route.name !== 'login') {
+      rememberReturn(route);
+      navigate({ name: 'login' }, { replace: true });
+    } else if (signedIn && (route.name === 'login' || window.location.hash === ''))
       navigate({ name: 'list' }, { replace: true });
   }, [signedIn, route]);
 
