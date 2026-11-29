@@ -2,6 +2,8 @@
 
 A mobile-first web app for shuttle/coach drivers: sign in, see today's and upcoming jobs, open a job, and move it through its live status. Built for the 49x.ai design/UX test task.
 
+**Live demo:** https://driver-shuttle-app.vercel.app (open on a phone, or desktop with the device toolbar).
+
 **Stack:** Vite, React 19, TypeScript (strict), plain CSS with design tokens. No backend: data is local JSON seeded in code and persisted to `localStorage`.
 
 ## Run it

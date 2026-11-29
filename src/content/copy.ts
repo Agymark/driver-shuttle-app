@@ -99,7 +99,7 @@ export const COPY = {
     eta: (t: string) => `Arrive ${t}`,
     leaveBy: (t: string) => `Leave by ${t}`,
     leaveNow: 'Leave now',
-    traffic: { light: 'Light traffic', moderate: 'Moderate traffic', heavy: 'Heavy traffic' },
+    traffic: { light: 'Light traffic (est.)', moderate: 'Moderate traffic (est.)', heavy: 'Heavy traffic (est.)' },
     trafficExtra: (m: number) => `+${m} min`,
     nextStop: 'Next stop',
     atPickup: 'At pickup',
