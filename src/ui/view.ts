@@ -18,3 +18,17 @@ export function navTarget(a: Assignment): string {
 export function mapsUrl(place: string): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}`;
 }
+
+/** Short glanceable "in 25 min" / "in 3 h" / "Due now" for a job that has not started. */
+export function relativeStart(a: Assignment, nowMs: number): string {
+  const minutes = Math.round((Date.parse(a.start.time) - nowMs) / 60_000);
+  if (minutes <= 0 && minutes > -5) return COPY.relative.now;
+  if (minutes <= -5) return COPY.relative.late(compact(-minutes));
+  return COPY.relative.in(compact(minutes));
+}
+
+function compact(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 48 * 60) return `${Math.round(minutes / 60)} h`;
+  return `${Math.round(minutes / 1440)} d`;
+}

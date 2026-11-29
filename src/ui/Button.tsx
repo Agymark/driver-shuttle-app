@@ -1,11 +1,13 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'quiet' | 'danger';
+type Variant = 'primary' | 'secondary' | 'dark' | 'ghost' | 'quiet' | 'danger';
 
 interface Common {
   variant?: Variant;
   block?: boolean;
   icon?: ReactNode;
+  /** Icon after the label (e.g. an arrow on the primary action). */
+  iconEnd?: ReactNode;
   children: ReactNode;
 }
 
@@ -20,6 +22,7 @@ export function Button({
   variant = 'secondary',
   block = false,
   icon,
+  iconEnd,
   children,
   className,
   type = 'button',
@@ -28,7 +31,8 @@ export function Button({
   return (
     <button type={type} className={classes(variant, block, className)} {...rest}>
       {icon}
-      {children}
+      <span className="btn__label">{children}</span>
+      {iconEnd && <span className="btn__end">{iconEnd}</span>}
     </button>
   );
 }
@@ -38,6 +42,7 @@ export function LinkButton({
   variant = 'secondary',
   block = false,
   icon,
+  iconEnd,
   children,
   className,
   ...rest
@@ -45,7 +50,8 @@ export function LinkButton({
   return (
     <a className={classes(variant, block, className)} {...rest}>
       {icon}
-      {children}
+      <span className="btn__label">{children}</span>
+      {iconEnd && <span className="btn__end">{iconEnd}</span>}
     </a>
   );
 }

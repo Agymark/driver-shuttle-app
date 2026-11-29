@@ -9,7 +9,7 @@ A mobile-first web app for shuttle/coach drivers: sign in, see today's and upcom
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 46 unit tests (domain + state)
+npm test           # 51 unit tests (domain + state)
 npm run build      # typecheck + production build into dist/
 npm run lint       # oxlint (React hooks, a11y, correctness)
 npm run check      # everything above in one go - run before every push
@@ -30,8 +30,10 @@ Status taps, acknowledgements, theme and the demo clock all survive a reload.
 
 ## Key decisions
 
-- **Driver-first UI.** One primary action per screen, 72 px main button, 56 px minimum tap targets, big mono times, high contrast, dark by default (cabs at night), light/system theme available. One tap on the home screen advances the next job; a toast offers Undo for 7 s, and the detail screen keeps an *Undo last step*.
-- **Distinct look.** Transit-signage language: Archivo (wide, heavy) for headings, IBM Plex Mono for times and plates, signal yellow on near-black, tactile hard-shadow button, route-line itinerary.
+- **Driver-first UI.** One primary action per screen, 64 px main button, 48-56 px tap targets, large tabular times, high contrast in both themes. One tap on the home screen advances the next job; a toast offers Undo for 7 s, and the detail screen keeps an *Undo last step*.
+- **Look.** Deep transit blue with a magenta highlight (plates, "next stop"), soft 24-32 px corners, Plus Jakarta Sans with tabular figures for times. Home is laid out like a journey planner: pickup/drop-off block with a round navigate button, three glanceable tiles, one big pill action, quick access row. A frosted-glass card sits on a gradient header and on the route map.
+- **Route map without a map SDK.** The detail screen draws a schematic SVG route (deterministic per job, works offline) with the bus position. Between stops the position is estimated from scheduled stop times (`src/domain/journey.ts`, tested) because there is no GPS in the prototype; the props are shaped so a real map can replace it.
+- **Theme follows the phone** (`system` by default): light by day, dark navy at night. Manual override in the menu.
 - **Operator time, not device time.** Times show in the offset written in the data (+01:00), so a driver's phone timezone cannot shift a pickup. "Today" is computed in that offset.
 - **Ownership split.** The driver owns `status`; the dispatcher owns everything else. A pending change is *derived* (current dispatcher fields vs. the last acknowledged snapshot), so it survives restarts and several updates collapse into one clear diff.
 - **Acknowledge before acting.** Status changes are blocked in the reducer (not only the UI) while a change is unacknowledged or the job is cancelled.

@@ -4,6 +4,9 @@ import { buildSeed } from '../data/seed';
 import { navigate } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { AssignmentCard } from '../ui/AssignmentCard';
+import { JourneyBlock, Tiles } from '../ui/Journey';
+import { RouteMap } from '../ui/RouteMap';
+import { BusIcon, ClockIcon, UsersIcon } from '../ui/Icons';
 import { Button } from '../ui/Button';
 import { ChangeBanner } from '../ui/ChangeBanner';
 import { Chip, Plate, PlusDay } from '../ui/Chip';
@@ -12,7 +15,7 @@ import { CheckIcon, NavIcon } from '../ui/Icons';
 import { Screen, Section } from '../ui/Screen';
 import { StatusStepper } from '../ui/StatusStepper';
 
-const SWATCHES = ['--accent', '--on-accent', '--ok', '--alert', '--info', '--bg', '--surface', '--surface-2', '--line', '--text', '--text-dim', '--text-faint'];
+const SWATCHES = ['--accent', '--accent-2', '--on-accent', '--ok', '--alert', '--info', '--bg', '--surface', '--surface-2', '--line', '--text', '--text-dim', '--text-faint'];
 
 /**
  * Living style guide at #/styleguide. Edit src/styles/tokens.css and watch
@@ -51,7 +54,7 @@ export function StyleguideScreen() {
       <Section title="Type">
         <div className="sg-type">
           <p className="display" style={{ fontSize: 'var(--text-xl)' }}>Display headline</p>
-          <p className="mono" style={{ fontSize: 'var(--text-hero)', lineHeight: 1 }}>05:20</p>
+          <p className="mono" style={{ fontSize: 40, fontWeight: 800, lineHeight: 1 }}>05:20</p>
           <p>Body text - Central Bus Station, Bay 4</p>
           <p className="eyebrow">Eyebrow label</p>
         </div>
@@ -86,7 +89,24 @@ export function StyleguideScreen() {
       </Section>
 
       <Section title="Card">
-        <AssignmentCard assignment={sample} />
+        <AssignmentCard assignment={sample} now={Date.parse('2026-12-02T04:50:00+01:00')} />
+      </Section>
+
+      <Section title="Journey + tiles">
+        <div className="stack">
+          <JourneyBlock assignment={sample} />
+          <Tiles
+            items={[
+              { icon: <ClockIcon />, label: 'Start', value: '05:20' },
+              { icon: <BusIcon />, label: 'Bus', value: <Plate>ABC-123</Plate> },
+              { icon: <UsersIcon />, label: 'Passengers', value: '42' },
+            ]}
+          />
+        </div>
+      </Section>
+
+      <Section title="Route map">
+        <RouteMap seed={sample.id} stops={sample.itinerary} position={0.5} nextIndex={1} />
       </Section>
 
       <Section title="Change banner">

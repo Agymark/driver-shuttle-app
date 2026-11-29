@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta name="theme-color" content="#0D0E0F" />
+    <meta name="theme-color" content="#F1F4F9" />
     <meta name="color-scheme" content="dark light" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -19,7 +19,7 @@
       // Apply the saved theme before first paint (no dark/light flash).
       try {
         var s = JSON.parse(localStorage.getItem('waybill-driver-app/v1') || 'null');
-        var t = (s && s.theme) || 'dark';
+        var t = (s && s.theme) || 'system';
         if (t === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         document.documentElement.dataset.theme = t;
       } catch (e) { document.documentElement.dataset.theme = 'dark'; }

@@ -1,8 +1,8 @@
 /*
  * DESIGN TOKENS - the one file to edit when you re-skin the app.
  *
- * Layer 1  BRAND     identity: accent colour, fonts, shape, headline style.
- * Layer 2  THEME     dark / light surfaces and text. Written once each.
+ * Layer 1  BRAND     identity: colours, fonts, shape, headline style.
+ * Layer 2  THEME     light / dark surfaces and text (may tweak brand colours).
  * Layer 3  SEMANTIC  what components use. Derived from 1 + 2; rarely edited.
  *
  * Components never use raw hex values - only the semantic tokens below.
@@ -12,54 +12,85 @@
 @layer tokens {
   /* ---------- 1. BRAND ---------- */
   :root {
-    --brand-accent: #ffc51f;          /* main action / highlight colour */
-    --brand-accent-ink: #15130a;      /* text on top of the accent */
-    --brand-ok: #4fd18b;
-    --brand-alert: #ff6b4a;
-    --brand-info: #6cb4ff;
+    --brand-accent: #0b4ea2;          /* primary: actions, route line, badges */
+    --brand-accent-ink: #ffffff;      /* text on the primary colour */
+    --brand-accent-2: #e0157f;        /* secondary highlight: plates, "next" */
+    --brand-accent-2-ink: #ffffff;
+    --brand-ok: #12a150;
+    --brand-alert: #e5484d;
+    --brand-info: #2f7bea;
 
-    --brand-font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
-    --brand-font-body: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
-    --brand-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+    /* Header gradient (the "sky" behind the home card) */
+    --brand-sky-from: #0a3a86;
+    --brand-sky-mid: #0b4ea2;
+    --brand-sky-to: #23a6c9;
 
-    --brand-display-stretch: 112%;    /* 100% = normal width, up to 125% wide */
+    --brand-font-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+    --brand-font-body: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+    --brand-font-mono: 'Plus Jakarta Sans Variable', system-ui, sans-serif; /* numbers use tabular figures */
+
+    --brand-display-stretch: 100%;
     --brand-display-weight: 800;
-    --brand-display-case: uppercase;  /* uppercase | none */
-    --brand-display-tracking: 0.02em;
+    --brand-display-case: none;       /* uppercase | none */
+    --brand-display-tracking: -0.02em;
 
-    --brand-radius: 14px;             /* base corner radius; others scale from it */
-    --brand-press-depth: 5px;         /* hard shadow under primary buttons, 0 = flat */
+    --brand-radius: 24px;             /* base corner radius; sm/lg scale from it */
+    --brand-press-depth: 0px;         /* hard shadow under primary buttons, 0 = flat */
+    --brand-glass-blur: 22px;         /* frosted cards; 0 = solid */
   }
 
   /* ---------- 2. THEME ---------- */
   :root,
-  :root[data-theme='dark'] {
-    --theme-bg: #0d0e0f;
-    --theme-surface: #17191b;
-    --theme-surface-2: #212427;
-    --theme-line: #30353a;
-    --theme-text: #f4f1e8;
-    --theme-text-dim: #a9aca4;
-    --theme-text-faint: #73776f;
-    --theme-press-shadow: #8a6a0b;
-    --theme-backdrop: rgb(0 0 0 / 0.66);
-    color-scheme: dark;
+  :root[data-theme='light'] {
+    --theme-bg: #f1f4f9;
+    --theme-surface: #ffffff;
+    --theme-surface-2: #eef2f7;
+    --theme-line: #e1e6ee;
+    --theme-text: #0d1b2e;
+    --theme-text-dim: #5a6778;
+    --theme-text-faint: #97a2b2;
+    --theme-press-shadow: #072f66;
+    --theme-backdrop: rgb(13 27 46 / 0.42);
+    --theme-shadow: 0 1px 2px rgb(13 27 46 / 0.04), 0 8px 24px rgb(13 27 46 / 0.06);
+    --theme-glass: rgb(255 255 255 / 0.74);
+    --theme-glass-line: rgb(255 255 255 / 0.7);
+
+    --theme-map-bg: #e9eef5;
+    --theme-map-block: #dfe6ef;
+    --theme-map-road: #ffffff;
+    --theme-map-park: #d5ecd9;
+    --theme-map-water: #cfe3f7;
+    color-scheme: light;
   }
 
-  :root[data-theme='light'] {
-    --theme-bg: #f2eee3;
-    --theme-surface: #fffdf7;
-    --theme-surface-2: #e9e4d3;
-    --theme-line: #d2cab3;
-    --theme-text: #17181a;
-    --theme-text-dim: #52554d;
-    --theme-text-faint: #85877c;
-    --theme-press-shadow: #17181a;
-    --theme-backdrop: rgb(23 24 26 / 0.45);
-    --brand-ok: #13804a;
-    --brand-alert: #c4361a;
-    --brand-info: #1d63b5;
-    color-scheme: light;
+  :root[data-theme='dark'] {
+    --theme-bg: #060e1a;
+    --theme-surface: #0d1a2c;
+    --theme-surface-2: #14243a;
+    --theme-line: #22344d;
+    --theme-text: #eef3fa;
+    --theme-text-dim: #9aa9bd;
+    --theme-text-faint: #62738a;
+    --theme-press-shadow: #000;
+    --theme-backdrop: rgb(0 0 0 / 0.6);
+    --theme-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.35);
+    --theme-glass: rgb(13 26 44 / 0.62);
+    --theme-glass-line: rgb(255 255 255 / 0.1);
+
+    --theme-map-bg: #0b1626;
+    --theme-map-block: #102035;
+    --theme-map-road: #1b2e47;
+    --theme-map-park: #10291f;
+    --theme-map-water: #0d2442;
+
+    --brand-accent: #2f6fd6;
+    --brand-accent-2: #ff3d9a;
+    --brand-ok: #34c472;
+    --brand-alert: #ff5c61;
+    --brand-sky-from: #071d42;
+    --brand-sky-mid: #0a2f6a;
+    --brand-sky-to: #0d5c75;
+    color-scheme: dark;
   }
 
   /* ---------- 3. SEMANTIC ---------- */
@@ -71,23 +102,40 @@
     --text: var(--theme-text);
     --text-dim: var(--theme-text-dim);
     --text-faint: var(--theme-text-faint);
+    --shadow: var(--theme-shadow);
 
     --accent: var(--brand-accent);
     --on-accent: var(--brand-accent-ink);
-    --accent-soft: color-mix(in srgb, var(--brand-accent) 13%, var(--surface));
+    --accent-soft: color-mix(in srgb, var(--brand-accent) 10%, var(--surface));
+    --accent-2: var(--brand-accent-2);
+    --on-accent-2: var(--brand-accent-2-ink);
     --ok: var(--brand-ok);
     --alert: var(--brand-alert);
     --on-alert: #fff;
-    --alert-soft: color-mix(in srgb, var(--brand-alert) 14%, var(--surface));
+    --alert-soft: color-mix(in srgb, var(--brand-alert) 10%, var(--surface));
     --info: var(--brand-info);
+
+    --sky: radial-gradient(120% 80% at 90% 0%, color-mix(in srgb, var(--brand-sky-to) 85%, transparent), transparent 60%),
+      radial-gradient(90% 70% at 0% 100%, color-mix(in srgb, var(--brand-accent-2) 22%, transparent), transparent 60%),
+      linear-gradient(160deg, var(--brand-sky-from), var(--brand-sky-mid) 55%, var(--brand-sky-to));
+
+    --glass: var(--theme-glass);
+    --glass-line: var(--theme-glass-line);
+    --glass-blur: blur(var(--brand-glass-blur)) saturate(1.5);
+
+    --map-bg: var(--theme-map-bg);
+    --map-block: var(--theme-map-block);
+    --map-road: var(--theme-map-road);
+    --map-park: var(--theme-map-park);
+    --map-water: var(--theme-map-water);
 
     --font-display: var(--brand-font-display);
     --font-body: var(--brand-font-body);
     --font-mono: var(--brand-font-mono);
 
-    --radius-sm: calc(var(--brand-radius) * 0.5);
-    --radius: var(--brand-radius);
-    --radius-lg: calc(var(--brand-radius) * 1.45);
+    --radius-sm: calc(var(--brand-radius) * 0.58);  /* 14 */
+    --radius: var(--brand-radius);                  /* 24 */
+    --radius-lg: calc(var(--brand-radius) * 1.34);  /* 32 */
     --radius-pill: 999px;
 
     --space-1: 4px;
@@ -99,14 +147,14 @@
 
     --text-xs: 12px;
     --text-sm: 14px;
-    --text-md: 17px;
-    --text-lg: 20px;
-    --text-xl: 26px;
-    --text-time: 30px;
-    --text-hero: 52px;
+    --text-md: 16px;
+    --text-lg: 19px;
+    --text-xl: 24px;
+    --text-time: 28px;
+    --text-hero: 30px;
 
-    --tap: 56px;            /* minimum tap target */
-    --tap-primary: 72px;    /* main action button */
+    --tap: 56px;
+    --tap-primary: 64px;
     --press-shadow: 0 var(--brand-press-depth) 0 var(--theme-press-shadow);
     --topbar-h: 64px;
   }
