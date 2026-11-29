@@ -19,10 +19,10 @@ export const STATUS_SHORT: Record<AssignmentStatus, string> = {
 
 /** The one big button: what tapping it will do. Null once completed. */
 export const ACTION_LABEL: Record<AssignmentStatus, string | null> = {
-  not_started: 'Start driving to pickup',
-  on_the_way: "I've arrived at pickup",
-  arrived_at_pickup: 'Passengers on board - go',
-  in_progress: 'Complete assignment',
+  not_started: 'Drive to pickup',
+  on_the_way: 'Arrived at pickup',
+  arrived_at_pickup: 'Start trip',
+  in_progress: 'Complete trip',
   completed: null,
 };
 

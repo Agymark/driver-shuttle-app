@@ -8,13 +8,15 @@ import { useMemo, useSyncExternalStore } from 'react';
 export type Route =
   | { name: 'login' }
   | { name: 'list' }
-  | { name: 'detail'; id: string };
+  | { name: 'detail'; id: string }
+  | { name: 'styleguide' };
 
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '');
   const detail = /^\/assignments\/([^/]+)$/.exec(path);
   if (detail?.[1]) return { name: 'detail', id: decodeURIComponent(detail[1]) };
   if (path === '/login') return { name: 'login' };
+  if (path === '/styleguide') return { name: 'styleguide' };
   return { name: 'list' };
 }
 
@@ -26,6 +28,8 @@ export function routeHref(route: Route): string {
       return '#/assignments';
     case 'detail':
       return `#/assignments/${encodeURIComponent(route.id)}`;
+    case 'styleguide':
+      return '#/styleguide';
   }
 }
 

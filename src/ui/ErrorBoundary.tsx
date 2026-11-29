@@ -26,7 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!this.state.failed) return this.props.children;
     return (
       <div className="fatal" role="alert">
-        <h1 className="section-title">Something went wrong</h1>
+        <h1 className="section-title display">Something went wrong</h1>
         <p>The app hit an unexpected error. Resetting local data gets you back to a clean start.</p>
         <button type="button" className="btn btn--primary" onClick={this.reset}>
           Reset local data

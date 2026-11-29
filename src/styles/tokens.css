@@ -1,60 +1,113 @@
-:root {
-  --font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
-  --font-body: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+/*
+ * DESIGN TOKENS - the one file to edit when you re-skin the app.
+ *
+ * Layer 1  BRAND     identity: accent colour, fonts, shape, headline style.
+ * Layer 2  THEME     dark / light surfaces and text. Written once each.
+ * Layer 3  SEMANTIC  what components use. Derived from 1 + 2; rarely edited.
+ *
+ * Components never use raw hex values - only the semantic tokens below.
+ * Preview every token and component at  #/styleguide
+ */
 
-  --signal: #ffc51f;
-  --signal-ink: #15130a;
-  --ok: #4fd18b;
-  --alert: #ff6b4a;
-  --info: #6cb4ff;
+@layer tokens {
+  /* ---------- 1. BRAND ---------- */
+  :root {
+    --brand-accent: #ffc51f;          /* main action / highlight colour */
+    --brand-accent-ink: #15130a;      /* text on top of the accent */
+    --brand-ok: #4fd18b;
+    --brand-alert: #ff6b4a;
+    --brand-info: #6cb4ff;
 
-  --bg: #0d0e0f;
-  --surface: #17191b;
-  --surface-2: #202326;
-  --line: #2d3135;
-  --text: #f4f1e8;
-  --text-dim: #a4a79f;
-  --text-faint: #6f736c;
-  --shadow-hard: #8a6a0b;
-  --on-alert: #1a0b06;
+    --brand-font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+    --brand-font-body: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+    --brand-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
 
-  --radius: 14px;
-  --tap: 56px;
-  --pad: 16px;
-  color-scheme: dark;
-}
+    --brand-display-stretch: 112%;    /* 100% = normal width, up to 125% wide */
+    --brand-display-weight: 800;
+    --brand-display-case: uppercase;  /* uppercase | none */
+    --brand-display-tracking: 0.02em;
 
-:root[data-theme='light'] {
-  --bg: #f2eee3;
-  --surface: #fffdf7;
-  --surface-2: #ebe6d6;
-  --line: #d4cdb8;
-  --text: #17181a;
-  --text-dim: #55584f;
-  --text-faint: #8a8c80;
-  --ok: #17884f;
-  --alert: #c9391a;
-  --info: #1d63b5;
-  --shadow-hard: #1a1a1a;
-  --on-alert: #fffdf7;
-  color-scheme: light;
-}
+    --brand-radius: 14px;             /* base corner radius; others scale from it */
+    --brand-press-depth: 5px;         /* hard shadow under primary buttons, 0 = flat */
+  }
 
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
-    --bg: #f2eee3;
-    --surface: #fffdf7;
-    --surface-2: #ebe6d6;
-    --line: #d4cdb8;
-    --text: #17181a;
-    --text-dim: #55584f;
-    --text-faint: #8a8c80;
-    --ok: #17884f;
-    --alert: #c9391a;
-    --info: #1d63b5;
-    --shadow-hard: #1a1a1a;
-    --on-alert: #fffdf7;
+  /* ---------- 2. THEME ---------- */
+  :root,
+  :root[data-theme='dark'] {
+    --theme-bg: #0d0e0f;
+    --theme-surface: #17191b;
+    --theme-surface-2: #212427;
+    --theme-line: #30353a;
+    --theme-text: #f4f1e8;
+    --theme-text-dim: #a9aca4;
+    --theme-text-faint: #73776f;
+    --theme-press-shadow: #8a6a0b;
+    --theme-backdrop: rgb(0 0 0 / 0.66);
+    color-scheme: dark;
+  }
+
+  :root[data-theme='light'] {
+    --theme-bg: #f2eee3;
+    --theme-surface: #fffdf7;
+    --theme-surface-2: #e9e4d3;
+    --theme-line: #d2cab3;
+    --theme-text: #17181a;
+    --theme-text-dim: #52554d;
+    --theme-text-faint: #85877c;
+    --theme-press-shadow: #17181a;
+    --theme-backdrop: rgb(23 24 26 / 0.45);
+    --brand-ok: #13804a;
+    --brand-alert: #c4361a;
+    --brand-info: #1d63b5;
     color-scheme: light;
+  }
+
+  /* ---------- 3. SEMANTIC ---------- */
+  :root {
+    --bg: var(--theme-bg);
+    --surface: var(--theme-surface);
+    --surface-2: var(--theme-surface-2);
+    --line: var(--theme-line);
+    --text: var(--theme-text);
+    --text-dim: var(--theme-text-dim);
+    --text-faint: var(--theme-text-faint);
+
+    --accent: var(--brand-accent);
+    --on-accent: var(--brand-accent-ink);
+    --accent-soft: color-mix(in srgb, var(--brand-accent) 13%, var(--surface));
+    --ok: var(--brand-ok);
+    --alert: var(--brand-alert);
+    --on-alert: #fff;
+    --alert-soft: color-mix(in srgb, var(--brand-alert) 14%, var(--surface));
+    --info: var(--brand-info);
+
+    --font-display: var(--brand-font-display);
+    --font-body: var(--brand-font-body);
+    --font-mono: var(--brand-font-mono);
+
+    --radius-sm: calc(var(--brand-radius) * 0.5);
+    --radius: var(--brand-radius);
+    --radius-lg: calc(var(--brand-radius) * 1.45);
+    --radius-pill: 999px;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+
+    --text-xs: 12px;
+    --text-sm: 14px;
+    --text-md: 17px;
+    --text-lg: 20px;
+    --text-xl: 26px;
+    --text-time: 30px;
+    --text-hero: 52px;
+
+    --tap: 56px;            /* minimum tap target */
+    --tap-primary: 72px;    /* main action button */
+    --press-shadow: 0 var(--brand-press-depth) 0 var(--theme-press-shadow);
+    --topbar-h: 64px;
   }
 }

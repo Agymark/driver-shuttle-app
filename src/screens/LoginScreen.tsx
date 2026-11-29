@@ -1,10 +1,15 @@
 import { useState, type FormEvent } from 'react';
+import { BRAND } from '../brand';
+import { COPY } from '../content/copy';
 import { DRIVER } from '../data/seed';
 import { navigate } from '../hooks/useRoute';
 import { useStore } from '../state/store';
+import { Button } from '../ui/Button';
+import { Field } from '../ui/Field';
 import { BusIcon } from '../ui/Icons';
 
 const IDENTIFIER_RE = /^(?:[^\s@]+@[^\s@]+\.[^\s@]+|\+?[0-9][0-9 ()-]{5,})$/;
+const t = COPY.login;
 
 export function LoginScreen() {
   const { dispatch } = useStore();
@@ -14,8 +19,8 @@ export function LoginScreen() {
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const idError = !IDENTIFIER_RE.test(identifier.trim()) ? 'Enter your email or phone number' : null;
-  const pwError = password.length < 4 ? 'Password needs at least 4 characters' : null;
+  const idError = IDENTIFIER_RE.test(identifier.trim()) ? null : t.identifierError;
+  const pwError = password.length >= 4 ? null : t.passwordError;
 
   const submit = (event: FormEvent): void => {
     event.preventDefault();
@@ -31,50 +36,42 @@ export function LoginScreen() {
 
   return (
     <form className="login" onSubmit={submit} noValidate>
-      <div className="brand">
-        <div className="brand__mark"><BusIcon /></div>
-        <h1 className="brand__name">Waybill</h1>
-        <p className="brand__tag">Your day on the road, at a glance.</p>
+      <div className="stack">
+        <div className="brand-mark"><BusIcon /></div>
+        <h1 className="login__name display">{BRAND.name}</h1>
+        <p className="login__tag">{BRAND.tagline}</p>
       </div>
 
-      <div className="form">
-        <label className="field">
-          <span className="field__label">Email or phone</span>
-          <span className="field__box" data-invalid={submitted && !!idError}>
-            <input
-              className="field__input"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              autoComplete="username"
-              inputMode="email"
-              autoCapitalize="none"
-              placeholder="driver@company.com"
-            />
-          </span>
-          {submitted && idError && <span className="field__error" role="alert">{idError}</span>}
-        </label>
-
-        <label className="field">
-          <span className="field__label">Password</span>
-          <span className="field__box" data-invalid={submitted && !!pwError}>
-            <input
-              className="field__input"
-              type={show ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-            />
-            <button type="button" className="field__toggle" onClick={() => setShow((s) => !s)}>
-              {show ? 'Hide' : 'Show'}
+      <div className="stack">
+        <Field
+          id="identifier"
+          label={t.identifier}
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          autoComplete="username"
+          inputMode="email"
+          autoCapitalize="none"
+          placeholder={t.identifierPlaceholder}
+          error={submitted ? idError : null}
+        />
+        <Field
+          id="password"
+          label={t.password}
+          type={show ? 'text' : 'password'}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
+          error={submitted ? pwError : null}
+          addon={
+            <button type="button" className="field__addon" onClick={() => setShow((s) => !s)}>
+              {show ? t.hide : t.show}
             </button>
-          </span>
-          {submitted && pwError && <span className="field__error" role="alert">{pwError}</span>}
-        </label>
-
-        <button type="submit" className="btn btn--primary" disabled={busy}>
-          {busy ? 'Signing in...' : 'Sign in'}
-        </button>
-        <p className="hint">Demo build: any email or phone and a 4+ character password works.</p>
+          }
+        />
+        <Button type="submit" variant="primary" disabled={busy}>
+          {busy ? t.submitting : t.submit}
+        </Button>
+        <p className="login__hint">{t.hint}</p>
       </div>
     </form>
   );

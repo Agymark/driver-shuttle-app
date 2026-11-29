@@ -11,6 +11,7 @@ import type { PersistedState } from '../domain/types';
 import { getPendingChange, type PendingChange } from '../domain/changes';
 import { buildSchedule, type Schedule } from '../domain/schedule';
 import { useNow } from '../hooks/useNow';
+import { BRAND } from '../brand';
 import { createInitialState, reducer, type Action } from './reducer';
 import { loadState, saveState } from './storage';
 
@@ -26,22 +27,16 @@ interface StoreValue {
 
 const StoreContext = createContext<StoreValue | null>(null);
 
-const THEME_COLOR = { dark: '#0D0E0F', light: '#F2EEE3' } as const;
+const LIGHT_QUERY = '(prefers-color-scheme: light)';
 
+/**
+ * Single source of truth for the theme: "system" is resolved here to dark or
+ * light, so the CSS only ever needs [data-theme='dark' | 'light'].
+ */
 function applyTheme(theme: PersistedState['theme']): void {
-  const root = document.documentElement;
-  if (theme === 'system') delete root.dataset['theme'];
-  else root.dataset['theme'] = theme;
-
-  const resolved =
-    theme === 'system'
-      ? window.matchMedia('(prefers-color-scheme: light)').matches
-        ? 'light'
-        : 'dark'
-      : theme;
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', THEME_COLOR[resolved]);
+  const resolved = theme === 'system' ? (window.matchMedia(LIGHT_QUERY).matches ? 'light' : 'dark') : theme;
+  document.documentElement.dataset['theme'] = resolved;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BRAND.themeColor[resolved]);
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -60,6 +55,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     applyTheme(state.theme);
+    if (state.theme !== 'system') return undefined;
+    const media = window.matchMedia(LIGHT_QUERY);
+    const onChange = (): void => applyTheme('system');
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
   }, [state.theme]);
 
   const schedule = useMemo(() => buildSchedule(state.assignments, now), [state.assignments, now]);

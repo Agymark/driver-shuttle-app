@@ -1,120 +1,120 @@
-import { STATUS_LABEL, ACTION_LABEL } from '../domain/status';
+import type { Assignment } from '../domain/types';
+import type { PendingChange } from '../domain/changes';
+import { ACTION_LABEL } from '../domain/status';
+import { dayLabel, wallParts } from '../domain/time';
+import { COPY } from '../content/copy';
 import { useAssignmentActions } from '../hooks/useAssignmentActions';
 import { useOnline } from '../hooks/useOnline';
 import { navigate } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { AssignmentCard } from '../ui/AssignmentCard';
-import { BusIcon } from '../ui/Icons';
+import { Button } from '../ui/Button';
+import { Plate, PlusDay, StatusChip } from '../ui/Chip';
+import { BusIcon, CheckIcon } from '../ui/Icons';
 import { MenuButton } from '../ui/MenuSheet';
+import { Screen } from '../ui/Screen';
 import { crossesMidnight, endClock, startClock, typeLabel } from '../ui/view';
 
-function greeting(now: number, offsetMin: number): string {
-  const hour = new Date(now + offsetMin * 60_000).getUTCHours();
-  if (hour < 5) return 'Night shift';
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
-}
+const t = COPY.list;
 
 export function AssignmentsScreen() {
   const { state, schedule, pending, now } = useStore();
-  const { advance } = useAssignmentActions();
   const online = useOnline();
   const hero = schedule.nextUp;
-  const heroPending = hero ? pending.get(hero.id) : undefined;
-  const action = hero ? ACTION_LABEL[hero.status] : null;
   const firstName = state.session?.driver.name.split(' ')[0] ?? 'Driver';
-  const changed = [...pending.values()].filter((c) => c.kind !== 'new').length;
-  const fresh = [...pending.values()].filter((c) => c.kind === 'new').length;
+  const attention = pending.size;
+  const hour = new Date(now + schedule.offset * 60_000).getUTCHours();
+
+  // The hero already shows the next job, so it is not repeated in the list.
+  const groups = schedule.groups
+    .map((g) => ({ ...g, assignments: g.assignments.filter((a) => a.id !== hero?.id) }))
+    .filter((g) => g.assignments.length > 0);
+
+  const summary = [
+    schedule.visibleCount === 0 ? t.nothing : t.openJobs(schedule.visibleCount),
+    schedule.completedToday > 0 && t.doneToday(schedule.completedToday),
+    attention > 0 && t.attention(attention),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    <>
-      <header className="topbar">
-        <h1 className="topbar__title">My assignments</h1>
-        <MenuButton />
-      </header>
-      {!online && <div className="offline" role="status">Offline - changes are saved on this device</div>}
-      <main className="scroll">
-        <div className="greet">
-          <p className="greet__hello">{greeting(now, schedule.offset)}, {firstName}</p>
-          <p className="greet__sub">
-            {schedule.visibleCount === 0
-              ? 'Nothing scheduled'
-              : `${schedule.visibleCount} open job${schedule.visibleCount === 1 ? '' : 's'}`}
-            {schedule.completedToday > 0 && ` · ${schedule.completedToday} done today`}
-            {changed + fresh > 0 && ` · ${changed + fresh} need${changed + fresh === 1 ? 's' : ''} your attention`}
-          </p>
-        </div>
+    <Screen
+      title={t.title}
+      actions={<MenuButton />}
+      banner={!online && <div className="offline" role="status">{t.offline}</div>}
+    >
+      <div>
+        <p className="greet__hello display">
+          {COPY.greeting(hour)}, {firstName}
+        </p>
+        <p className="dim">{summary}</p>
+      </div>
 
-        {hero && (
-          <section className="hero" data-live={hero.status !== 'not_started'} aria-label="Next up">
-            <div className="hero__kicker">
-              <span>{hero.status === 'not_started' ? 'Next up' : 'Now'}</span>
-              <span className="chip" data-tone={hero.status === 'not_started' ? undefined : 'signal'}>
-                {STATUS_LABEL[hero.status]}
-              </span>
-            </div>
-            <div className="hero__time">
-              {startClock(hero)}
-              <small>
-                - {endClock(hero)}
-                {crossesMidnight(hero) && <span className="badge-plus">+1</span>}
-              </small>
-            </div>
-            <div>
-              <p className="hero__place">{hero.start.place}</p>
-              <p className="card__sub">to {hero.end.place}</p>
-            </div>
-            <div className="hero__meta">
-              <span className="plate">{hero.bus.plate}</span>
-              <span>{hero.passengers} pax</span>
-              <span>· {typeLabel(hero)}</span>
-            </div>
-            {heroPending ? (
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => navigate({ name: 'detail', id: hero.id })}
-              >
-                Review change first
-              </button>
-            ) : (
-              action && (
-                <button type="button" className="btn btn--primary" onClick={() => advance(hero)}>
-                  {action}
-                </button>
-              )
-            )}
-            <button
-              type="button"
-              className="btn btn--ghost btn--block"
-              onClick={() => navigate({ name: 'detail', id: hero.id })}
-            >
-              Details
-            </button>
-          </section>
-        )}
+      {hero && <HeroCard assignment={hero} pending={pending.get(hero.id)} todayKey={schedule.todayKey} />}
 
-        {schedule.groups.length === 0 ? (
-          <div className="empty">
-            <BusIcon className="empty__icon" />
-            <h2>No assignments</h2>
-            <p>You're clear for now. New jobs from the dispatcher show up here automatically.</p>
+      {groups.map((group) => (
+        <section className="stack" key={group.key + group.kind} aria-label={group.label}>
+          <div className="day-head" data-tone={group.kind === 'carried' ? 'alert' : 'accent'}>
+            <h2 className="day-head__label display">{group.label}</h2>
+            <span className="day-head__sub">{group.sublabel}</span>
           </div>
+          {group.assignments.map((a) => (
+            <AssignmentCard key={a.id} assignment={a} pending={pending.get(a.id)} />
+          ))}
+        </section>
+      ))}
+
+      {!hero && groups.length === 0 && (
+        <div className="empty">
+          {schedule.completedToday > 0 ? <CheckIcon className="empty__icon" /> : <BusIcon className="empty__icon" />}
+          <h2 className="empty__title display">{schedule.completedToday > 0 ? t.allDoneTitle : t.emptyTitle}</h2>
+          <p>{schedule.completedToday > 0 ? t.allDoneBody : t.emptyBody}</p>
+        </div>
+      )}
+    </Screen>
+  );
+}
+
+function HeroCard({ assignment: a, pending, todayKey }: { assignment: Assignment; pending: PendingChange | undefined; todayKey: string }) {
+  const { advance } = useAssignmentActions();
+  const action = ACTION_LABEL[a.status];
+  const live = a.status !== 'not_started';
+  const open = (): void => navigate({ name: 'detail', id: a.id });
+  const day = dayLabel(wallParts(a.start.time).date, todayKey);
+
+  return (
+    <section className="hero" data-live={live} aria-label={t.nextUp}>
+      <div className="hero__kicker">
+        <span className="eyebrow">
+          {live ? t.now : t.nextUp} · {day}
+        </span>
+        <StatusChip status={a.status} />
+      </div>
+      <div className="hero__time">
+        {startClock(a)}
+        <span className="hero__end">
+          → {endClock(a)}
+          {crossesMidnight(a) && <PlusDay />}
+        </span>
+      </div>
+      <div>
+        <p className="hero__from">{a.start.place}</p>
+        <p className="dim">to {a.end.place}</p>
+      </div>
+      <div className="row dim">
+        <Plate>{a.bus.plate}</Plate>
+        <span>{a.passengers} pax</span>
+        <span>· {typeLabel(a)}</span>
+      </div>
+      <div className="hero__actions">
+        {pending ? (
+          <Button variant="primary" onClick={open}>{t.reviewFirst}</Button>
         ) : (
-          schedule.groups.map((group) => (
-            <section className="day" key={group.key + group.kind} aria-label={group.label}>
-              <div className="day__head" data-carried={group.kind === 'carried'}>
-                <h2 className="day__label">{group.label}</h2>
-                <span className="day__sub">{group.sublabel}</span>
-              </div>
-              {group.assignments.map((a) => (
-                <AssignmentCard key={a.id} assignment={a} pending={pending.get(a.id)} />
-              ))}
-            </section>
-          ))
+          action && <Button variant="primary" onClick={() => advance(a)}>{action}</Button>
         )}
-      </main>
-    </>
+        <Button variant="ghost" block onClick={open}>{t.details}</Button>
+      </div>
+    </section>
   );
 }

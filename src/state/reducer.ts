@@ -7,6 +7,7 @@ import type {
 import { advance, revert } from '../domain/status';
 import { dispatcherFields, getPendingChange, mergeDispatcherUpdate } from '../domain/changes';
 import { buildSeed } from '../data/seed';
+import { BRAND } from '../brand';
 import { DEFAULT_OFFSET_MIN, dateKeyAt } from '../domain/time';
 
 export type Action =
@@ -30,7 +31,7 @@ export function createInitialState(nowMs: number): PersistedState {
     session: null,
     assignments: seed.assignments,
     acknowledged: seed.acknowledged,
-    theme: 'dark',
+    theme: BRAND.defaultTheme,
     clockSkewMs: 0,
     simStep: 0,
     seedAnchor,

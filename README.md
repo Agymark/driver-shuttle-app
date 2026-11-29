@@ -11,6 +11,8 @@ npm install
 npm run dev        # http://localhost:5173
 npm test           # 46 unit tests (domain + state)
 npm run build      # typecheck + production build into dist/
+npm run lint       # oxlint (React hooks, a11y, correctness)
+npm run check      # everything above in one go - run before every push
 ```
 
 Sign in with any email/phone and a password of 4+ characters (mock).
@@ -54,14 +56,35 @@ Real auth and sync, push notifications, a service worker for true offline start,
 3. Port to React Native, reusing `src/domain` and `src/state` unchanged.
 4. Driver-side issue reporting (late, breakdown) with a one-tap message to dispatch.
 
+## Customise the look
+
+Everything visual is driven from three files, so a re-skin does not touch components:
+
+| What | Where |
+|---|---|
+| Colours, fonts, corner radius, headline style, button depth | `src/styles/tokens.css` -> **1. BRAND** block |
+| Dark / light surfaces and text | `src/styles/tokens.css` -> **2. THEME** block |
+| App name, tagline, dispatcher phone, default theme | `src/brand.ts` |
+| Every visible text (wording, translation) | `src/content/copy.ts` |
+
+Open **`#/styleguide`** (menu -> *Design system*) to see every token and component in both themes while you edit.
+
+Tokens are layered: *brand* -> *theme* -> *semantic*. Components only use semantic tokens (`--accent`, `--surface`, `--radius`...), never raw colours. CSS uses cascade layers (`tokens, reset, layout, components, screens, utilities`), so an override in a later layer always wins without `!important`.
+
+Quick examples: set `--brand-display-case: none` for sentence-case headings; `--brand-press-depth: 0` for flat buttons; change `--brand-accent` to re-colour every action, plate and highlight.
+
+UI primitives in `src/ui` (`Button`, `LinkButton`, `IconButton`, `Chip`, `StatusChip`, `Plate`, `Field`, `Screen`, `Section`, `Sheet`) are the only places that own markup + class names; screens compose them.
+
 ## Structure
 
 ```
 src/domain   pure logic: types, time, status, schedule, change diffing (unit tested)
 src/state    reducer, storage validation, store provider
 src/data     seed data and dispatcher simulator
-src/screens  Login, Assignments, Detail
-src/ui       cards, banners, stepper, menu, toast, icons
+src/screens  Login, Assignments, Detail, Styleguide
+src/ui       primitives (Button, Chip, Field, Screen, Sheet) + cards, banners, stepper, menu, toast
+src/styles   tokens.css, reset, layout, components, screens (cascade layers)
+src/brand.ts brand config      src/content/copy.ts  all UI text
 ```
 
 ## AI usage

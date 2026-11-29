@@ -63,6 +63,15 @@ function momentPair(from: string, to: string): [string, string] {
   return a.date === b.date ? [a.time, b.time] : [withDate(from), withDate(to)];
 }
 
+/** "05:20-06:10 · 3 stops" - readable even when only the times moved. */
+function summariseStops(stops: ItineraryStop[]): string {
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  const count = `${stops.length} stop${stops.length === 1 ? '' : 's'}`;
+  if (!first || !last) return count;
+  return `${first.time}-${last.time} · ${count}`;
+}
+
 function describeItinerary(
   from: ItineraryStop[],
   to: ItineraryStop[],
@@ -86,8 +95,8 @@ function describeItinerary(
   if (removed.length > 0) parts.push(`Removed: ${removed.map((s) => s.stop).join(', ')}`);
   if (retimed) parts.push('Stop times changed');
   return {
-    from: `${from.length} stops`,
-    to: `${to.length} stops`,
+    from: summariseStops(from),
+    to: summariseStops(to),
     detail: parts.join(' / '),
   };
 }

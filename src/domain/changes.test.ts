@@ -46,7 +46,8 @@ describe('diffFields', () => {
     const itinerary = diffFields(dispatcherFields(a), dispatcherFields(assignment)).find(
       (c) => c.field === 'itinerary',
     );
-    expect(itinerary).toMatchObject({ from: '3 stops', to: '4 stops' });
+    expect(itinerary?.from).toMatch(/· 3 stops$/);
+    expect(itinerary?.to).toMatch(/· 4 stops$/);
     expect(itinerary?.detail).toContain('Riverside Depot');
   });
 });
