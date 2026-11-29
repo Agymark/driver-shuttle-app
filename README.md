@@ -9,7 +9,7 @@ A mobile-first web app for shuttle/coach drivers: sign in, see today's and upcom
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 51 unit tests (domain + state)
+npm test           # 57 unit tests (domain + state)
 npm run build      # typecheck + production build into dist/
 npm run lint       # oxlint (React hooks, a11y, correctness)
 npm run check      # everything above in one go - run before every push
@@ -35,6 +35,9 @@ Status taps, acknowledgements, theme and the demo clock all survive a reload.
 - **Simple navigation.** Two tabs (Jobs, Profile) instead of a hamburger menu. Profile holds appearance, sign-out and the demo tools (collapsed). One status indicator per screen, one big action per screen.
 - **Photos** are hot-linked from Unsplash (free licence, credited in Profile). They are decorative; if they fail to load (offline) the cards fall back to a plain navy surface. Swap in your own via `src/content/photos.ts`.
 - **Route map without a map SDK.** The detail screen draws a schematic SVG route (deterministic per job, works offline) with the bus position. Between stops the position is estimated from scheduled stop times (`src/domain/journey.ts`, tested) because there is no GPS in the prototype; the props are shaped so a real map can replace it.
+- **Live trip view.** The detail screen is a full-screen map with two frosted panels: on top the status bar, job id and a notification bell, plus chips that change with the phase (before: leave-by time, stops and duration, traffic; during: on time / minutes late, stops left, arrival estimate). At the bottom a sheet with a dotted stop bar (the bus moves along it), the next stop and the one action; tap the handle for all stops and job details.
+- **Punctuality is real, traffic is not.** Delay and ETA come from the clock and the driver's own status taps (`src/domain/punctuality.ts`, tested). Traffic is a clearly marked placeholder (`src/data/traffic.ts`) derived from the start hour; it feeds the leave-by time so the slot for a real traffic API is obvious.
+- **Bell = in-app notifications**: leave-by reminder (blue within an hour, red when it is time), running late, dispatcher changes. Push notifications would need a server and service worker (next steps).
 - **Theme follows the phone** (`system` by default): light by day, dark navy at night. Manual override in the menu.
 - **Operator time, not device time.** Times show in the offset written in the data (+01:00), so a driver's phone timezone cannot shift a pickup. "Today" is computed in that offset.
 - **Ownership split.** The driver owns `status`; the dispatcher owns everything else. A pending change is *derived* (current dispatcher fields vs. the last acknowledged snapshot), so it survives restarts and several updates collapse into one clear diff.

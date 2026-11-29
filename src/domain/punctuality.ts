@@ -1,0 +1,56 @@
+import type { Assignment, AssignmentStatus } from './types';
+
+/** Minutes behind schedule before we call it "late". */
+export const LATE_AFTER_MIN = 3;
+
+export interface Punctuality {
+  kind: 'upcoming' | 'on_time' | 'late' | 'done';
+  /** upcoming: minutes until start. on_time / late: minutes behind schedule. */
+  minutes: number;
+  /** Estimated drop-off (epoch ms), shifted by the delay so far. */
+  etaMs: number | null;
+}
+
+function tappedAt(a: Assignment, status: AssignmentStatus): number | null {
+  const event = [...(a.statusHistory ?? [])].reverse().find((e) => e.status === status);
+  return event ? Date.parse(event.at) : null;
+}
+
+/**
+ * How the job stands against its schedule, from real data only: the clock and
+ * the moments the driver tapped each status. No GPS, no traffic feed.
+ */
+export function punctuality(a: Assignment, nowMs: number): Punctuality {
+  const start = Date.parse(a.start.time);
+  const end = Date.parse(a.end.time);
+  if (a.cancelled || a.status === 'completed') return { kind: 'done', minutes: 0, etaMs: null };
+
+  let delay = 0;
+  switch (a.status) {
+    case 'not_started':
+      if (nowMs < start) return { kind: 'upcoming', minutes: Math.ceil((start - nowMs) / 60_000), etaMs: end };
+      delay = nowMs - start;
+      break;
+    case 'on_the_way':
+      delay = nowMs - start;
+      break;
+    case 'arrived_at_pickup': {
+      const arrived = tappedAt(a, 'arrived_at_pickup');
+      delay = Math.max(arrived !== null ? arrived - start : 0, nowMs - start);
+      break;
+    }
+    case 'in_progress': {
+      const departed = tappedAt(a, 'in_progress');
+      delay = departed !== null ? departed - start : 0;
+      break;
+    }
+  }
+
+  const minutes = Math.max(0, Math.round(delay / 60_000));
+  return { kind: minutes >= LATE_AFTER_MIN ? 'late' : 'on_time', minutes, etaMs: end + Math.max(0, delay) };
+}
+
+/** When the driver should set off for the pickup. */
+export function leaveByMs(a: Assignment, leadMin: number, trafficMin: number): number {
+  return Date.parse(a.start.time) - (leadMin + trafficMin) * 60_000;
+}

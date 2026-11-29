@@ -14,11 +14,12 @@ interface Props {
   /** Position in stop space, see journeyProgress(). */
   position: number;
   nextIndex: number | null;
+  /** Fill the parent (full-screen trip view) instead of a 230px card. */
+  fill?: boolean;
   children?: ReactNode;
 }
 
 const W = 360;
-const H = 230;
 
 function hash(text: string): number {
   let h = 2166136261;
@@ -38,15 +39,20 @@ function rng(seed: number): () => number {
 
 type Pt = [number, number];
 
-export function RouteMap({ seed, stops, position, nextIndex, children }: Props) {
+export function RouteMap({ seed, stops, position, nextIndex, fill = false, children }: Props) {
+  const H = fill ? 680 : 230;
   const geo = useMemo(() => {
     const rand = rng(hash(seed));
     const n = Math.max(stops.length, 2);
     const points: Pt[] = Array.from({ length: n }, (_, i) => {
       const t = i / (n - 1);
-      const x = 46 + t * (W - 92) + (rand() - 0.5) * 30;
-      const y = 178 - t * 120 + (rand() - 0.5) * 34;
-      return [Math.round(x), Math.round(Math.min(190, Math.max(44, y)))];
+      // Full view crops the sides on narrow phones, so keep a wider margin.
+      const margin = fill ? 78 : 46;
+      const x = margin + t * (W - margin * 2) + (rand() - 0.5) * 24;
+      // Full view: keep the route in the band between the top panel and the sheet.
+      const [lo, hi] = fill ? [250, 420] : [44, 190];
+      const y = hi - 12 - t * (hi - lo - 24) + (rand() - 0.5) * 34;
+      return [Math.round(x), Math.round(Math.min(hi, Math.max(lo, y)))];
     });
     // Street-like legs: horizontal, then vertical, between consecutive stops.
     const legs: Pt[][] = points.slice(1).map((p, i) => {
@@ -54,11 +60,12 @@ export function RouteMap({ seed, stops, position, nextIndex, children }: Props) 
       return [a, [p[0], a[1]], p];
     });
     const path = legs.map((leg, i) => (i === 0 ? `M${leg[0]![0]} ${leg[0]![1]}` : '') + leg.slice(1).map((q) => `L${q[0]} ${q[1]}`).join('')).join('');
-    const roads = Array.from({ length: 7 }, (_, i) => ({ vertical: i % 2 === 0, at: 20 + rand() * (i % 2 === 0 ? W - 40 : H - 40), w: 6 + rand() * 8 }));
-    const park = { cx: 40 + rand() * 120, cy: 40 + rand() * 60, rx: 50 + rand() * 30, ry: 26 + rand() * 18 };
-    const water = { cx: W - 40 - rand() * 60, cy: H - 30 - rand() * 30, rx: 90, ry: 40 };
-    return { points, legs, path, roads, park, water };
-  }, [seed, stops.length]);
+    const roads = Array.from({ length: fill ? 13 : 7 }, (_, i) => ({ vertical: i % 2 === 0, at: 20 + rand() * (i % 2 === 0 ? W - 40 : H - 40), w: 6 + rand() * 8 }));
+    const park = { cx: 40 + rand() * 120, cy: (fill ? 230 : 40) + rand() * 60, rx: 50 + rand() * 30, ry: 26 + rand() * 18 };
+    const water = { cx: W - 40 - rand() * 60, cy: (fill ? 470 : H - 30) - rand() * 30, rx: 90, ry: 40 };
+    const blocks = fill ? Array.from({ length: 18 }, () => ({ x: rand() * W, y: rand() * H, w: 30 + rand() * 50, h: 22 + rand() * 40 })) : [];
+    return { points, legs, path, roads, park, water, blocks };
+  }, [seed, stops.length, fill, H]);
 
   const bus = pointAt(geo.legs, geo.points, position);
   const label = (i: number): string => {
@@ -68,9 +75,12 @@ export function RouteMap({ seed, stops, position, nextIndex, children }: Props) 
   const labelled = new Set([0, geo.points.length - 1, ...(nextIndex !== null ? [nextIndex] : [])]);
 
   return (
-    <div className="map">
+    <div className={fill ? 'map map--fill' : 'map'}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Route with ${stops.length} stops`}>
         <rect className="map__bg" width={W} height={H} />
+        {geo.blocks.map((b, i) => (
+          <rect key={`b${i}`} className="map__block" x={b.x} y={b.y} width={b.w} height={b.h} rx={6} />
+        ))}
         <ellipse className="map__park" {...geo.park} />
         <ellipse className="map__water" {...geo.water} />
         {geo.roads.map((r, i) =>
@@ -87,7 +97,7 @@ export function RouteMap({ seed, stops, position, nextIndex, children }: Props) 
         ))}
         {geo.points.map(([x, y], i) =>
           labelled.has(i) ? (
-            <g key={`l${i}`} transform={`translate(${Math.min(W - 128, Math.max(6, x - 60))} ${y > 60 ? y - 34 : y + 14})`}>
+            <g key={`l${i}`} transform={`translate(${Math.min(W - (fill ? 160 : 128), Math.max(fill ? 34 : 6, x - 60))} ${y > 60 ? y - 34 : y + 14})`}>
               <rect className="map__label" width={label(i).length * 6.4 + 16} height={22} rx={8} />
               <text className="map__label-text" x={8} y={15}>{label(i)}</text>
             </g>

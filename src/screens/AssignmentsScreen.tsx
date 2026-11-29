@@ -9,6 +9,7 @@ import { useOnline } from '../hooks/useOnline';
 import { navigate, useRoute } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { AssignmentCard } from '../ui/AssignmentCard';
+import { Bell } from '../ui/Bell';
 import { Button } from '../ui/Button';
 import { PlusDay } from '../ui/Chip';
 import { ArrowRightIcon, BusIcon, CheckIcon } from '../ui/Icons';
@@ -45,6 +46,7 @@ export function AssignmentsScreen() {
             <p className="dim">{COPY.greeting(hour)}</p>
             <h1 className="home-head__name display">{name}</h1>
           </div>
+          <Bell />
         </header>
       }
       banner={!online && <div className="offline" role="status">{t.offline}</div>}

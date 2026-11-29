@@ -32,6 +32,7 @@
 
     --brand-radius: 24px;             /* base corner radius; sm/lg scale from it */
     --brand-press-depth: 0px;         /* hard shadow under primary buttons, 0 = flat */
+    --brand-glass-blur: 20px;         /* frosted panels over the map; 0 = solid */
   }
 
   /* ---------- 2. THEME ---------- */
@@ -48,6 +49,8 @@
     --theme-backdrop: rgb(13 27 46 / 0.42);
     --theme-shadow: 0 1px 2px rgb(13 27 46 / 0.04), 0 8px 24px rgb(13 27 46 / 0.06);
 
+    --theme-glass: rgb(255 255 255 / 0.76);
+    --theme-glass-line: rgb(255 255 255 / 0.8);
     --theme-map-bg: #e9eef5;
     --theme-map-block: #dfe6ef;
     --theme-map-road: #ffffff;
@@ -68,6 +71,8 @@
     --theme-backdrop: rgb(0 0 0 / 0.6);
     --theme-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.35);
 
+    --theme-glass: rgb(13 26 44 / 0.7);
+    --theme-glass-line: rgb(255 255 255 / 0.08);
     --theme-map-bg: #0b1626;
     --theme-map-block: #102035;
     --theme-map-road: #1b2e47;
@@ -105,6 +110,9 @@
 
 
 
+    --glass: var(--theme-glass);
+    --glass-line: var(--theme-glass-line);
+    --glass-blur: blur(var(--brand-glass-blur)) saturate(1.6);
     --map-bg: var(--theme-map-bg);
     --map-block: var(--theme-map-block);
     --map-road: var(--theme-map-road);
