@@ -1,6 +1,7 @@
-import { useRef, useState, type PointerEvent } from 'react';
+import { useRef, useState } from 'react';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { HoldButton } from '../ui/HoldButton';
+import { SheetHandle } from '../ui/SheetHandle';
 import { isInFlight } from '../domain/status';
 import { locate } from '../data/places';
 import type { Assignment } from '../domain/types';
@@ -121,7 +122,7 @@ export function DetailScreen({ id }: { id: string }) {
       </div>
 
       <section className="trip__sheet glass" data-expanded={expanded} ref={sheetRef}>
-        <SheetHandle expanded={expanded} onChange={setExpanded} />
+        <SheetHandle expanded={expanded} onChange={setExpanded} labels={[tr.showMore, tr.showLess]} />
 
         <div className="trip__scroll">
           {change && <ChangeBanner change={change} onAcknowledge={() => acknowledge(a)} />}
@@ -375,52 +376,6 @@ function TripDetails({
         </div>
       )}
     </div>
-  );
-}
-
-/** Tap to toggle, or drag up/down to expand/collapse the sheet. */
-function SheetHandle({ expanded, onChange }: { expanded: boolean; onChange: (open: boolean) => void }) {
-  const startY = useRef<number | null>(null);
-  const moved = useRef(false);
-
-  const down = (e: PointerEvent<HTMLButtonElement>): void => {
-    startY.current = e.clientY;
-    moved.current = false;
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-  const move = (e: PointerEvent<HTMLButtonElement>): void => {
-    if (startY.current === null) return;
-    const dy = e.clientY - startY.current;
-    if (Math.abs(dy) < 30) return;
-    moved.current = true;
-    onChange(dy < 0);
-    startY.current = null;
-  };
-  const up = (): void => {
-    startY.current = null;
-  };
-  const cancelDrag = (): void => {
-    startY.current = null;
-    moved.current = false;
-  };
-
-  return (
-    <button
-      type="button"
-      className="trip__handle"
-      aria-expanded={expanded}
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={cancelDrag}
-      onClick={() => {
-        if (!moved.current) onChange(!expanded);
-        moved.current = false;
-      }}
-    >
-      <span className="trip__grip" />
-      {expanded ? tr.showLess : tr.showMore}
-    </button>
   );
 }
 

@@ -33,6 +33,8 @@ export const COPY = {
     doneToday: (n: number) => `${n} done today`,
     completedFold: (n: number) => `${n} completed`,
     tentative: 'Tentative',
+    showDay: 'Today and tomorrow',
+    hideDay: 'Show less',
     attention: (n: number) => `${n} need${n === 1 ? 's' : ''} your attention`,
     nextUp: 'Next up',
     now: 'Now',
