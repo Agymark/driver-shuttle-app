@@ -48,7 +48,7 @@ describe('diffFields', () => {
     );
     expect(itinerary?.from).toMatch(/· 3 stops$/);
     expect(itinerary?.to).toMatch(/· 4 stops$/);
-    expect(itinerary?.detail).toContain('Riverside Depot');
+    expect(itinerary?.detail).toContain('Kálvin tér');
   });
 });
 

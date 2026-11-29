@@ -2,7 +2,7 @@ import type React from 'react';
 import type { Assignment } from '../domain/types';
 import type { PendingChange } from '../domain/changes';
 import { ACTION_LABEL, STATUS_LABEL } from '../domain/status';
-import { dayLabel, durationMinutes, formatMinutes, wallParts } from '../domain/time';
+import { dayLabel, wallParts } from '../domain/time';
 import { COPY } from '../content/copy';
 import { journeyProgress } from '../domain/journey';
 import { useAssignmentActions } from '../hooks/useAssignmentActions';
@@ -15,7 +15,7 @@ import { Button } from '../ui/Button';
 import { PlusDay } from '../ui/Chip';
 import { ArrowRightIcon, BusIcon, CheckIcon } from '../ui/Icons';
 import { Places } from '../ui/Journey';
-import { RouteMap } from '../ui/RouteMap';
+import { MapView } from '../ui/map/MapView';
 import { Countdown } from '../ui/Countdown';
 import { Screen } from '../ui/Screen';
 import { TabBar } from '../ui/TabBar';
@@ -38,8 +38,7 @@ export function AssignmentsScreen() {
     .filter((g) => g.assignments.length > 0);
 
   const attention = pending.size;
-  const todayJobs = state.assignments.filter((a) => !a.cancelled && wallParts(a.start.time).date === schedule.todayKey);
-  const todayMinutes = todayJobs.reduce((sum, a) => sum + durationMinutes(a.start.time, a.end.time), 0);
+
 
   return (
     <Screen
@@ -56,7 +55,6 @@ export function AssignmentsScreen() {
       banner={!online && <div className="offline" role="status">{t.offline}</div>}
       footer={<TabBar route={route} />}
     >
-      {todayJobs.length > 0 && <p className="today-line">{COPY.countdown.today(todayJobs.length, formatMinutes(todayMinutes))}</p>}
       {attention > 0 && <p className="notice" role="status">{t.attention(attention)}</p>}
 
       {hero && <HeroCard assignment={hero} pending={pending.get(hero.id)} todayKey={schedule.todayKey} />}
@@ -65,7 +63,10 @@ export function AssignmentsScreen() {
         <section className="stack" key={group.key + group.kind} aria-label={group.label}>
           <div className="section-head" data-tone={group.kind === 'carried' ? 'alert' : undefined}>
             <h2 className="section-head__title">{group.label}</h2>
-            <span className="section-head__sub">{group.sublabel}</span>
+            <span className="section-head__sub">
+              {group.tentative && <span className="tentative">{t.tentative}</span>}
+              {group.sublabel}
+            </span>
           </div>
           {group.assignments
             .filter((a) => a.status !== 'completed')
@@ -101,7 +102,7 @@ function HeroCard({ assignment: a, pending, todayKey }: { assignment: Assignment
     <section className="hero enter" aria-label={t.nextUp}>
       {/* Route overview: the map sits underneath, the text floats on a frosted fade. */}
       <div className="hero__visual">
-        <RouteMap seed={a.id} stops={a.itinerary} position={progress.position} nextIndex={progress.nextIndex} passed={progress.passed} hero />
+        <MapView mode="hero" stops={a.itinerary} position={progress.position} nextIndex={progress.nextIndex} passed={progress.passed} padTop={40} padBottom={190} />
         <button type="button" className="hero__hit" onClick={open} aria-label={COPY.trip.openMap} />
         <span className="hero__pill">{a.status === 'not_started' ? t.nextUp : t.now} · {day}</span>
         <span className="hero__pill hero__pill--right">{a.cancelled ? COPY.detail.cancelled : STATUS_LABEL[a.status]}</span>

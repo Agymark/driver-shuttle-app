@@ -2,6 +2,7 @@ import type { Assignment } from './types';
 import { isInFlight } from './status';
 import {
   DEFAULT_OFFSET_MIN,
+  addDaysToKey,
   dateKeyAt,
   dateShort,
   dayLabel,
@@ -15,6 +16,8 @@ export interface DayGroup {
   kind: 'carried' | 'day';
   label: string;
   sublabel: string;
+  /** Tomorrow's plan: likely, but the dispatcher may still change it. */
+  tentative: boolean;
   assignments: Assignment[];
 }
 
@@ -38,6 +41,12 @@ export function getOperatorOffset(assignments: ReadonlyArray<Assignment>): numbe
   return DEFAULT_OFFSET_MIN;
 }
 
+/**
+ * Rosters change during the day, so the driver sees today and a provisional
+ * tomorrow only. Anything further out is planning, which is the dispatcher's job.
+ */
+export const HORIZON_DAYS = 1;
+
 const byStart = (a: Assignment, b: Assignment): number =>
   Date.parse(a.start.time) - Date.parse(b.start.time) || a.id.localeCompare(b.id);
 
@@ -46,16 +55,16 @@ const byStart = (a: Assignment, b: Assignment): number =>
  *
  * - Jobs are grouped by the day they START (operator wall-clock date), ordered
  *   by start time.
- * - Jobs from earlier days that are still open (not completed, not cancelled)
- *   are pulled into a "carried over" group at the top, so a job that crossed
- *   midnight, or one the driver never closed, cannot disappear.
- * - Finished jobs from earlier days are dropped.
+ * - Only today and tomorrow are shown (tomorrow is marked tentative).
+ * - A job from an earlier day stays only while the driver is on it (crossed
+ *   midnight); everything else from earlier days is dropped.
  */
 export function buildSchedule(all: ReadonlyArray<Assignment>, nowMs: number): Schedule {
   const offset = getOperatorOffset(all);
   const todayKey = dateKeyAt(nowMs, offset);
   const sorted = [...all].sort(byStart);
 
+  const horizon = addDaysToKey(todayKey, HORIZON_DAYS);
   const carried: Assignment[] = [];
   const byDay = new Map<string, Assignment[]>();
   let completedToday = 0;
@@ -63,9 +72,12 @@ export function buildSchedule(all: ReadonlyArray<Assignment>, nowMs: number): Sc
   for (const assignment of sorted) {
     const startKey = wallParts(assignment.start.time).date;
     if (startKey < todayKey) {
-      if (assignment.status !== 'completed' && !assignment.cancelled) carried.push(assignment);
+      // Only a job the driver is actually on survives the day change (e.g. 23:30 -> 00:40).
+      // Untouched old jobs are the dispatcher's to clean up, not the driver's to worry about.
+      if (isInFlight(assignment.status) && !assignment.cancelled) carried.push(assignment);
       continue;
     }
+    if (startKey > horizon) continue;
     if (startKey === todayKey && assignment.status === 'completed') completedToday += 1;
     const list = byDay.get(startKey) ?? [];
     list.push(assignment);
@@ -77,8 +89,9 @@ export function buildSchedule(all: ReadonlyArray<Assignment>, nowMs: number): Sc
     groups.push({
       key: 'carried',
       kind: 'carried',
-      label: 'Still open',
-      sublabel: 'Started on an earlier day',
+      label: 'Still driving',
+      sublabel: 'Started yesterday',
+      tentative: false,
       assignments: carried,
     });
   }
@@ -88,6 +101,7 @@ export function buildSchedule(all: ReadonlyArray<Assignment>, nowMs: number): Sc
       kind: 'day',
       label: dayLabel(key, todayKey),
       sublabel: dateShort(key),
+      tentative: key > todayKey,
       assignments: byDay.get(key) ?? [],
     });
   }

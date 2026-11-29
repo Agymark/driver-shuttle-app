@@ -32,6 +32,7 @@ export const COPY = {
     openJobs: (n: number) => `${n} open job${n === 1 ? '' : 's'}`,
     doneToday: (n: number) => `${n} done today`,
     completedFold: (n: number) => `${n} completed`,
+    tentative: 'Tentative',
     attention: (n: number) => `${n} need${n === 1 ? 's' : ''} your attention`,
     nextUp: 'Next up',
     now: 'Now',
@@ -89,7 +90,6 @@ export const COPY = {
     boardHint: 'Start the trip once passengers are on board',
     arriveAt: (t: string) => `Drop-off ${t}`,
     leaveAt: (t: string) => `Leave by ${t}`,
-    today: (jobs: number, time: string) => `Today: ${jobs} job${jobs === 1 ? '' : 's'} · ${time} driving`,
   },
   trip: {
     stops: (n: number) => `${n} stop${n === 1 ? '' : 's'}`,

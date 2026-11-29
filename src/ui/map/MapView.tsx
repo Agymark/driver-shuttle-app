@@ -1,0 +1,173 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import type { ItineraryStop } from '../../domain/types';
+import { NETWORK, locate, type LatLng } from '../../data/places';
+import { cachedRoute, fetchRoute, pointOnRoute } from './routing';
+
+/**
+ * Real map (OpenStreetMap data, CARTO basemap) with the job's route on real
+ * roads, its stops, the operator's other stops and the bus.
+ *
+ * - `hero`: static overview on the home card.
+ * - `fill`: full-screen, pannable trip map with a recenter button.
+ * `padTop` / `padBottom` keep the route clear of the panels drawn over it.
+ */
+interface Props {
+  stops: ItineraryStop[];
+  position: number;
+  nextIndex: number | null;
+  passed: number;
+  mode: 'hero' | 'fill' | 'card';
+  padTop?: number;
+  padBottom?: number;
+  children?: ReactNode;
+}
+
+const TILES = {
+  light: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+  dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+};
+const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+const BUS_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="14" rx="3"/><path d="M3 11h18M7 17.5V20M17 17.5V20"/></svg>';
+
+const themeOf = (): 'light' | 'dark' => (document.documentElement.dataset['theme'] === 'dark' ? 'dark' : 'light');
+
+export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, padBottom = 0, children }: Props) {
+  const el = useRef<HTMLDivElement>(null);
+  const map = useRef<L.Map | null>(null);
+  const routeLayer = useRef<L.LayerGroup | null>(null);
+  const bus = useRef<L.Marker | null>(null);
+  const interactive = mode === 'fill';
+
+  // Stops that we can place; unknown names are simply not drawn.
+  const placed = useMemo(
+    () => stops.map((s, i) => ({ i, name: s.stop, at: locate(s.stop) })).filter((p): p is { i: number; name: string; at: LatLng } => p.at !== null),
+    [stops],
+  );
+  const points = useMemo(() => placed.map((p) => p.at), [placed]);
+  const pointsKey = points.map((p) => p.join(',')).join(';');
+  // Road geometry; straight lines until (or unless) the router answers.
+  const [road, setRoad] = useState<{ key: string; line: LatLng[] } | null>(null);
+  const line = useMemo(
+    () => (road?.key === pointsKey ? road.line : (cachedRoute(points) ?? points)),
+    [road, pointsKey, points],
+  );
+  useEffect(() => {
+    const ctrl = new AbortController();
+    void fetchRoute(points, ctrl.signal).then((geometry) => {
+      if (geometry) setRoad({ key: pointsKey, line: geometry });
+    });
+    return () => ctrl.abort();
+  }, [points, pointsKey]);
+
+  // Map, tiles (follow the theme), network stops.
+  useEffect(() => {
+    if (!el.current) return undefined;
+    const m = L.map(el.current, {
+      zoomControl: false,
+      dragging: interactive,
+      scrollWheelZoom: interactive,
+      doubleClickZoom: interactive,
+      touchZoom: interactive,
+      keyboard: interactive,
+      boxZoom: false,
+      zoomSnap: 0.25,
+      attributionControl: true,
+    });
+    m.attributionControl.setPrefix(false);
+    map.current = m;
+
+    let tiles: L.TileLayer | null = null;
+    const applyTheme = (): void => {
+      tiles?.remove();
+      tiles = L.tileLayer(TILES[themeOf()], { attribution: ATTRIBUTION, subdomains: 'abcd', maxZoom: 19, detectRetina: true }).addTo(m);
+    };
+    applyTheme();
+    const watcher = new MutationObserver(applyTheme);
+    watcher.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    const network = L.layerGroup().addTo(m);
+    for (const s of NETWORK) {
+      const marker = L.circleMarker(s.at, { radius: 3.5, className: 'lm-net', interactive });
+      if (interactive) marker.bindTooltip(s.name, { direction: 'right', offset: [6, 0], className: 'lm-net-label' });
+      marker.addTo(network);
+    }
+    routeLayer.current = L.layerGroup().addTo(m);
+
+    return () => {
+      watcher.disconnect();
+      m.remove();
+      map.current = null;
+      bus.current = null;
+    };
+  }, [interactive]);
+
+  const fit = useCallback(
+    (animate: boolean): void => {
+      const m = map.current;
+      if (!m || line.length === 0) return;
+      m.fitBounds(L.latLngBounds(line), { paddingTopLeft: [28, padTop + 28], paddingBottomRight: [28, padBottom + 28], animate, maxZoom: 16 });
+    },
+    [line, padTop, padBottom],
+  );
+
+  // Fit the route whenever its geometry or the free space changes.
+  useEffect(() => fit(false), [fit]);
+
+  // Route and stops.
+  useEffect(() => {
+    const group = routeLayer.current;
+    if (!group) return;
+    group.clearLayers();
+    if (line.length > 1) {
+      L.polyline(line, { className: 'lm-route-casing', weight: 10, interactive: false }).addTo(group);
+      L.polyline(line, { className: 'lm-route', weight: 5.5, interactive: false }).addTo(group);
+    }
+    const last = stops.length - 1;
+    for (const p of placed) {
+      const state = p.i < passed ? 'done' : p.i === nextIndex ? 'next' : 'todo';
+      if (state === 'next') L.circleMarker(p.at, { radius: 9, className: 'lm-pulse', interactive: false }).addTo(group);
+      const marker = L.circleMarker(p.at, { radius: p.i === 0 || p.i === last ? 8 : 6.5, className: `lm-stop lm-stop--${state}`, interactive: false });
+      if (p.i === 0 || p.i === last || state === 'next') {
+        marker.bindTooltip(p.name, { permanent: true, direction: 'top', offset: [0, -10], className: `lm-label${state === 'next' ? ' lm-label--next' : ''}` });
+      }
+      marker.addTo(group);
+    }
+  }, [line, placed, passed, nextIndex, stops.length]);
+
+  // Bus marker glides along the road.
+  useEffect(() => {
+    const m = map.current;
+    if (!m || points.length === 0) return;
+    const at = pointOnRoute(line, points, Math.min(position, points.length - 1));
+    if (!bus.current) {
+      bus.current = L.marker(at, {
+        icon: L.divIcon({ className: 'lm-bus', html: `<span>${BUS_SVG}</span>`, iconSize: [36, 36] }),
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: 1000,
+      }).addTo(m);
+    } else {
+      bus.current.setLatLng(at);
+    }
+  }, [line, points, position]);
+
+  const style = { '--map-pad-bottom': `${padBottom}px`, '--map-pad-top': `${padTop}px` } as CSSProperties;
+
+  return (
+    <div className={`lmap lmap--${mode}`} style={style}>
+      <div ref={el} className="lmap__canvas" role="img" aria-label={`Map of the route with ${stops.length} stops`} />
+      {interactive && (
+        <button type="button" className="lmap__recenter" onClick={() => fit(true)} aria-label="Show the whole route">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.5" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+          </svg>
+        </button>
+      )}
+      {children}
+    </div>
+  );
+}

@@ -165,33 +165,6 @@
   .step[data-state='current'] { color: var(--text); }
   .step[data-state='current'] .step__bar { background: var(--accent); }
 
-  /* ---------- Route map (simplified Google-style) ---------- */
-  .map { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); background: var(--map-bg); }
-  .map svg { display: block; width: 100%; height: 240px; }
-  .map__bg { fill: var(--map-bg); }
-  .map__park { fill: var(--map-park); }
-  .map__water { fill: var(--map-water); }
-  .map__river { fill: none; stroke: var(--map-water); stroke-width: 12; stroke-linecap: round; }
-  .map__street { stroke: var(--map-street); stroke-width: 2.4; }
-  .map__avenue-casing { stroke: var(--map-avenue-casing); stroke-width: 8; }
-  .map__avenue { stroke: var(--map-avenue); stroke-width: 5.5; }
-  .map__highway-casing { fill: none; stroke: var(--map-highway-casing); stroke-width: 11; stroke-linecap: round; }
-  .map__highway { fill: none; stroke: var(--map-highway); stroke-width: 8; stroke-linecap: round; }
-  .map__street-label { fill: var(--map-label); font: 600 8.5px var(--font-body); paint-order: stroke; stroke: var(--map-bg); stroke-width: 3px; stroke-linejoin: round; }
-  .map__park-label { fill: var(--map-park-label); font: 700 9px var(--font-body); font-style: italic; paint-order: stroke; stroke: var(--map-park); stroke-width: 3px; }
-  .map__busstop { fill: var(--surface); stroke: var(--map-label); stroke-width: 1.5; }
-  .map__busstop-label { fill: var(--map-label); font: 600 8px var(--font-body); paint-order: stroke; stroke: var(--map-bg); stroke-width: 3px; stroke-linejoin: round; }
-  .map__route-casing { fill: none; stroke: color-mix(in srgb, var(--accent) 55%, #000); stroke-width: 10; stroke-linejoin: round; stroke-linecap: round; opacity: .35; }
-  .map__route { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
-  .map__stop { fill: var(--surface); stroke: var(--accent); stroke-width: 3; }
-  .map__stop[data-state='done'] { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; }
-  .map__stop[data-state='next'] { stroke: var(--accent-2); stroke-width: 4; }
-  .map__label { fill: var(--surface); stroke: var(--line); filter: drop-shadow(0 2px 4px rgb(0 0 0 / .12)); }
-  .map__label[data-next='true'] { stroke: var(--accent-2); stroke-width: 1.5; }
-  .map__label-text { fill: var(--text); font: 700 10.5px var(--font-body); }
-  .map__bus-halo { fill: var(--accent); opacity: .18; }
-  .map__bus { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; }
-  .map__bus-icon { color: var(--on-accent); }
 
   /* ---------- Stop list ---------- */
   .stops { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 16px; }
@@ -287,8 +260,6 @@
 
   /* ---------- Trip (live view) ---------- */
   .trip { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-  .map--fill { position: absolute; inset: 0; border: 0; border-radius: 0; }
-  .map--fill svg { height: 100%; }
 
   .trip__overlay { position: absolute; z-index: 5; left: 10px; right: 10px; top: calc(10px + env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 8px; }
   .trip__top {
@@ -424,17 +395,6 @@
   .late-help strong { color: var(--alert); font-size: 15px; }
   .late-help .btn { flex-shrink: 0; min-height: 48px; padding: 0 16px; }
 
-  /* Map motion */
-  .map__route, .map__route-casing { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s var(--ease-out) .25s forwards; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  .map__bus-g { transition: transform 1.2s var(--ease-out); }
-  .map__bus-halo { transform-box: fill-box; transform-origin: center; animation: halo 2.2s ease-out infinite; }
-  @keyframes halo { 0% { transform: scale(.6); opacity: .35; } 100% { transform: scale(1.6); opacity: 0; } }
-  .map__pulse { fill: none; stroke: var(--accent-2); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: ping 1.8s ease-out infinite; }
-  @keyframes ping { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.8); opacity: 0; } }
-  .map__label { animation: fade-up .4s var(--ease-out) both 1s; }
-  .map__label-text { animation: fade-up .4s var(--ease-out) both 1s; }
-  @keyframes fade-up { from { opacity: 0; } }
 
   /* Progress elements */
   .step__bar { transition: background .4s ease; }
@@ -467,8 +427,6 @@
 @layer components {
   /* ---------- Hero: route map with a frosted fade ---------- */
   .hero__visual { position: relative; height: 350px; overflow: hidden; isolation: isolate; }
-  .map--hero { position: absolute; inset: 0; border: 0; border-radius: 0; }
-  .map--hero svg { height: 100%; }
   .hero__hit { position: absolute; inset: 0; z-index: 1; cursor: pointer; }
   .hero__pill {
     position: absolute; z-index: 3; top: 12px; left: 12px; pointer-events: none;
@@ -503,4 +461,7 @@
   /* Next job after finishing */
   .nextjob { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--radius); background: var(--glass-fill); border: 1px solid var(--glass-line); animation: rise-in .45s var(--ease-out) both .2s; }
   .nextjob__route { font-weight: 700; }
+}
+@layer components {
+  .tentative { margin-right: 6px; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-2); font-size: 12px; font-weight: 700; color: var(--text-dim); }
 }

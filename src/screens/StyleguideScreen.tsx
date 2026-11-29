@@ -5,7 +5,7 @@ import { navigate } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { AssignmentCard } from '../ui/AssignmentCard';
 import { Places } from '../ui/Journey';
-import { RouteMap } from '../ui/RouteMap';
+import { MapView } from '../ui/map/MapView';
 import { Button } from '../ui/Button';
 import { ChangeBanner } from '../ui/ChangeBanner';
 import { Chip, Plate, PlusDay } from '../ui/Chip';
@@ -96,7 +96,7 @@ export function StyleguideScreen() {
       </Section>
 
       <Section title="Route map">
-        <RouteMap seed={sample.id} stops={sample.itinerary} position={0.5} nextIndex={1} />
+        <div style={{ height: 260, borderRadius: 24, overflow: 'hidden' }}><MapView mode="card" stops={sample.itinerary} position={0.5} nextIndex={1} passed={1} /></div>
       </Section>
 
       <Section title="Change banner">

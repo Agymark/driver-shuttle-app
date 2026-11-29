@@ -78,13 +78,13 @@ export function simulateChange(target: Assignment, step: number, nowMs: number):
   const last = stops.pop();
   const previous = stops[stops.length - 1];
   if (last && previous) {
-    stops.push({ time: shiftHhmm(previous.time, 10), stop: 'Riverside Depot' });
+    stops.push({ time: shiftHhmm(previous.time, 10), stop: 'Kálvin tér' });
     stops.push({ ...last, time: shiftHhmm(last.time, 10) });
   } else if (last) {
     stops.push(last);
   }
   return {
-    title: 'Extra stop added at Riverside Depot',
+    title: 'Extra stop added at Kálvin tér',
     assignment: {
       ...target,
       updatedAt,

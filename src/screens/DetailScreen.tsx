@@ -17,7 +17,8 @@ import { ChangeBanner } from '../ui/ChangeBanner';
 import { PlusDay } from '../ui/Chip';
 import { ArrowRightIcon, BackIcon, CheckIcon, NavIcon, PhoneIcon } from '../ui/Icons';
 import { Places } from '../ui/Journey';
-import { RouteMap } from '../ui/RouteMap';
+import { MapView } from '../ui/map/MapView';
+import { useHeight } from '../hooks/useHeight';
 import { Screen } from '../ui/Screen';
 import { StatusStepper } from '../ui/StatusStepper';
 import { StopProgress } from '../ui/StopProgress';
@@ -35,6 +36,11 @@ export function DetailScreen({ id }: { id: string }) {
   const { state, pending, schedule, now } = useStore();
   const { advance, undo, acknowledge } = useAssignmentActions();
   const [expanded, setExpanded] = useState(false);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLElement>(null);
+  const overlayH = useHeight(overlayRef);
+  // Fit the route above the collapsed sheet; expanding it does not re-zoom the map.
+  const sheetH = useHeight(sheetRef, expanded);
   const a = state.assignments.find((x) => x.id === id);
   const back = (): void => navigate({ name: 'list' });
 
@@ -65,16 +71,9 @@ export function DetailScreen({ id }: { id: string }) {
 
   return (
     <div className="trip">
-      <RouteMap
-        seed={a.id}
-        stops={a.itinerary}
-        position={progress.position}
-        nextIndex={progress.nextIndex}
-        passed={progress.passed}
-        fill
-      />
+      <MapView mode="fill" stops={a.itinerary} position={progress.position} nextIndex={progress.nextIndex} passed={progress.passed} padTop={overlayH + 10} padBottom={sheetH} />
 
-      <div className="trip__overlay">
+      <div className="trip__overlay" ref={overlayRef}>
         <header className="trip__top glass">
           <div className="trip__bar">
             <IconButton label={t.backToList} onClick={back}>
@@ -105,7 +104,7 @@ export function DetailScreen({ id }: { id: string }) {
         )}
       </div>
 
-      <section className="trip__sheet glass" data-expanded={expanded}>
+      <section className="trip__sheet glass" data-expanded={expanded} ref={sheetRef}>
         <SheetHandle expanded={expanded} onChange={setExpanded} />
 
         <div className="trip__scroll">
