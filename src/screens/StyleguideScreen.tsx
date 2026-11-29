@@ -5,7 +5,7 @@ import { navigate } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { AssignmentCard } from '../ui/AssignmentCard';
 import { Places } from '../ui/Journey';
-import { MapView } from '../ui/map/MapView';
+import { MapView } from '../ui/map';
 import { Button } from '../ui/Button';
 import { ChangeBanner } from '../ui/ChangeBanner';
 import { Chip, Plate, PlusDay } from '../ui/Chip';

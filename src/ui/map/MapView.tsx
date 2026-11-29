@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import L from 'leaflet';
+import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import type { ItineraryStop } from '../../domain/types';
 import { NETWORK, locate, type LatLng } from '../../data/places';
 import { cachedRoute, fetchRoute, pointOnRoute } from './routing';
 
 /**
- * Real map (OpenStreetMap data, CARTO basemap) with the job's route on real
+ * Real map (OpenStreetMap data, OpenFreeMap vector basemap, no API key) with the job's route on real
  * roads, its stops, the operator's other stops and the bus.
  *
  * - `hero`: static overview on the home card.
@@ -24,11 +26,23 @@ interface Props {
   children?: ReactNode;
 }
 
-const TILES = {
-  light: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-  dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+/** OpenFreeMap styles: free, no key. Raster OSM tiles are the fallback without WebGL. */
+const STYLES = {
+  light: 'https://tiles.openfreemap.org/styles/positron',
+  dark: 'https://tiles.openfreemap.org/styles/fiord',
 };
-const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+const OSM_RASTER = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const ATTRIBUTION =
+  '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+
+function hasWebGL(): boolean {
+  try {
+    const canvas = document.createElement('canvas');
+    return !!(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
 const BUS_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="14" rx="3"/><path d="M3 11h18M7 17.5V20M17 17.5V20"/></svg>';
 
@@ -39,6 +53,7 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
   const map = useRef<L.Map | null>(null);
   const routeLayer = useRef<L.LayerGroup | null>(null);
   const bus = useRef<L.Marker | null>(null);
+  const refit = useRef<(animate: boolean) => void>(() => undefined);
   const interactive = mode === 'fill';
 
   // Stops that we can place; unknown names are simply not drawn.
@@ -79,11 +94,15 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
     m.attributionControl.setPrefix(false);
     map.current = m;
 
-    let tiles: L.TileLayer | null = null;
+    const webgl = hasWebGL();
+    let base: L.Layer | null = null;
     const applyTheme = (): void => {
-      tiles?.remove();
-      tiles = L.tileLayer(TILES[themeOf()], { attribution: ATTRIBUTION, subdomains: 'abcd', maxZoom: 19, detectRetina: true }).addTo(m);
+      base?.remove();
+      base = webgl
+        ? maplibreGL({ style: STYLES[themeOf()], attributionControl: false }).addTo(m)
+        : L.tileLayer(OSM_RASTER, { maxZoom: 19 }).addTo(m);
     };
+    m.attributionControl.addAttribution(ATTRIBUTION);
     applyTheme();
     const watcher = new MutationObserver(applyTheme);
     watcher.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -96,7 +115,15 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
     }
     routeLayer.current = L.layerGroup().addTo(m);
 
+    // The map is created during a page transition; re-measure when the box settles.
+    const resize = new ResizeObserver(() => {
+      m.invalidateSize({ animate: false });
+      refit.current(false);
+    });
+    resize.observe(el.current);
+
     return () => {
+      resize.disconnect();
       watcher.disconnect();
       m.remove();
       map.current = null;
@@ -114,7 +141,10 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
   );
 
   // Fit the route whenever its geometry or the free space changes.
-  useEffect(() => fit(false), [fit]);
+  useEffect(() => {
+    refit.current = fit;
+    fit(false);
+  }, [fit]);
 
   // Route and stops.
   useEffect(() => {

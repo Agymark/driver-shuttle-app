@@ -15,7 +15,7 @@ import { Button } from '../ui/Button';
 import { PlusDay } from '../ui/Chip';
 import { ArrowRightIcon, BusIcon, CheckIcon } from '../ui/Icons';
 import { Places } from '../ui/Journey';
-import { MapView } from '../ui/map/MapView';
+import { MapView } from '../ui/map';
 import { Countdown } from '../ui/Countdown';
 import { Screen } from '../ui/Screen';
 import { TabBar } from '../ui/TabBar';

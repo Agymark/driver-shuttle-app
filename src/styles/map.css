@@ -1,11 +1,10 @@
-/* Real map (Leaflet + CARTO tiles). Route and stop colours come from tokens. */
+/* Real map (Leaflet + OpenFreeMap vector basemap). Route and stop colours come from tokens. */
 @layer components {
-  .lmap { position: relative; overflow: hidden; background: var(--map-bg); }
+  .lmap { position: relative; z-index: 0; isolation: isolate; overflow: hidden; background: var(--map-bg); }
   .lmap--fill, .lmap--hero { position: absolute; inset: 0; }
   .lmap--card { height: 100%; }
   .lmap__canvas { position: absolute; inset: 0; background: var(--map-bg); font-family: var(--font-body); }
   .lmap .leaflet-container { background: var(--map-bg); }
-  :root[data-theme='dark'] .lmap .leaflet-tile-pane { filter: saturate(1.1) brightness(1.05); }
 
   .lm-route-casing { stroke: color-mix(in srgb, var(--accent) 40%, #000); stroke-opacity: .35; stroke-linecap: round; stroke-linejoin: round; fill: none; }
   .lm-route { stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: lm-draw 1.6s var(--ease-out, ease-out) .2s forwards; }

@@ -17,7 +17,7 @@ import { ChangeBanner } from '../ui/ChangeBanner';
 import { PlusDay } from '../ui/Chip';
 import { ArrowRightIcon, BackIcon, CheckIcon, NavIcon, PhoneIcon } from '../ui/Icons';
 import { Places } from '../ui/Journey';
-import { MapView } from '../ui/map/MapView';
+import { MapView } from '../ui/map';
 import { useHeight } from '../hooks/useHeight';
 import { Screen } from '../ui/Screen';
 import { StatusStepper } from '../ui/StatusStepper';
