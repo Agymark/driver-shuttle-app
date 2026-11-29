@@ -76,13 +76,17 @@ export function Countdown({ assignment: a }: { assignment: Assignment }) {
     sub = t.in(rel(eta - now)) + (p.kind === 'late' ? t.lateSuffix(p.minutes) : '');
   }
 
+  // Long sentences (go / late) sit under the headline; short "in 25 min" is a pill on the right.
+  const long = phase === 'go' || phase === 'late';
+
   return (
     <div className="count" data-phase={phase} role="timer" aria-live="off" aria-label={`${label} ${big}, ${sub}`}>
       <div className="count__text">
         {label && <span className="count__label">{label}</span>}
         <span className="count__big">{big}</span>
-        <span className="count__sub">{sub}</span>
+        {long && <span className="count__sub">{sub}</span>}
       </div>
+      {!long && <span className="count__pill">{sub}</span>}
       {phase === 'late' && a.status !== 'in_progress' && (
         <a className="count__call" href={`tel:${BRAND.dispatcherPhone.replace(/\s/g, '')}`} aria-label={t.callHint}>
           <PhoneIcon />

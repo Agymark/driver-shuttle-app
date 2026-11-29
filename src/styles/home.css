@@ -35,14 +35,15 @@
     margin-bottom: 10px;
   }
 
-  /* Countdown: target time big, time left small, plain words */
+  /* Countdown: one slim banner - target time, then how long until it */
   .count {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 14px 16px;
-    border-radius: var(--radius);
+    padding: 10px 12px 10px 16px;
+    border-radius: 20px;
     background: var(--accent-soft);
+    border-left: 5px solid var(--accent);
   }
   .count__text {
     display: flex;
@@ -51,42 +52,52 @@
     min-width: 0;
   }
   .count__label {
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--text-dim);
+    line-height: 1.2;
   }
   .count__big {
-    font-size: 46px;
+    font-size: 26px;
     font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
   }
   .count__sub {
-    font-size: 17px;
-    font-weight: 700;
+    font-size: 15px;
+    font-weight: 600;
     color: var(--text-dim);
+  }
+  .count__pill {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
   }
   .count[data-phase='go'] {
     background: var(--alert);
+    border-left-color: rgb(0 0 0 / 0.22);
     color: var(--on-alert);
-    animation: urgent 1.4s ease-in-out infinite;
   }
-  .count[data-phase='go'] .count__sub,
-  .count[data-phase='go'] .count__label {
+  .count[data-phase='go'] :is(.count__sub, .count__label) {
     color: var(--on-alert);
-    opacity: 0.9;
+    opacity: 0.92;
   }
   .count[data-phase='late'] {
     background: var(--alert-soft);
+    border-left-color: var(--alert);
   }
   .count[data-phase='late'] .count__big {
     color: var(--alert);
-    font-size: 34px;
   }
   .count__call {
-    width: 56px;
-    height: 56px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     display: grid;
     place-items: center;
@@ -95,20 +106,21 @@
     flex-shrink: 0;
   }
   .count__call svg {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
   }
 
   /* Break phase: calm green */
   .count[data-phase='break'] {
     background: color-mix(in srgb, var(--ok) 14%, var(--surface));
+    border-left-color: var(--ok);
   }
   .count[data-phase='break'] .count__label {
     color: var(--ok);
     font-weight: 800;
   }
-  .hero__over .count[data-phase='break'] {
-    background: color-mix(in srgb, var(--ok) 16%, var(--glass));
+  .count[data-phase='break'] .count__pill {
+    background: var(--ok);
   }
 
   /* ---------- Places (pickup / drop-off) ---------- */
@@ -449,54 +461,13 @@
     gap: 2px;
     min-width: 0;
   }
-  .nextup__time {
-    font-size: 40px;
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-  }
-  .nextup__end {
-    margin-left: 8px;
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--text-dim);
-    letter-spacing: 0;
-  }
-  .nextup__open {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    min-height: 44px;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--accent);
-    white-space: nowrap;
-  }
-  .nextup__open svg {
-    width: 18px;
-    height: 18px;
-  }
-  :root[data-theme='dark'] .nextup__open {
-    color: #8db6ff;
-  }
-  .home__sheet .count:is([data-phase='wait'], [data-phase='drive']) {
-    background: var(--glass-fill);
-    border: 1px solid var(--glass-line);
-  }
-  .home__sheet .card {
-    background: var(--glass-fill);
-    border-color: var(--glass-line);
-  }
-
-  /* Where to go: one tappable row under the countdown */
   .nextup__where {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
+    gap: 8px;
+    padding: 14px 8px 12px 16px;
     text-align: left;
-    border-radius: var(--radius);
+    border-radius: 24px;
     background: var(--glass-fill);
     border: 1px solid var(--glass-line);
   }
@@ -505,24 +476,48 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 3px;
-  }
-  .nextup__place {
-    font-size: 19px;
-    font-weight: 800;
-    line-height: 1.2;
+    gap: 10px;
   }
   .nextup__meta {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--text-dim);
   }
-  .nextup__chev {
-    width: 22px;
-    height: 22px;
+  .nextup__open {
     color: var(--text-dim);
     flex-shrink: 0;
   }
+  .nextup__open svg {
+    width: 22px;
+    height: 22px;
+  }
+  .home__sheet .count:is([data-phase='wait'], [data-phase='drive']) {
+    background: var(--glass-fill);
+    border-top: 1px solid var(--glass-line);
+    border-right: 1px solid var(--glass-line);
+    border-bottom: 1px solid var(--glass-line);
+  }
+  .home__sheet .card {
+    background: var(--glass-fill);
+    border-color: var(--glass-line);
+  }
+  .home__sheet .places {
+    gap: 12px;
+    padding: 2px 0 2px 24px;
+  }
+  .home__sheet .places__row::before {
+    background: var(--glass-fill);
+  }
+  .home__sheet .places__row--end::before {
+    background: var(--accent);
+  }
+  .home__sheet .places__name {
+    font-size: 18px;
+  }
+  .home__sheet .places__label {
+    font-size: 13px;
+  }
+
   .next__planned {
     margin-left: 6px;
     font-size: 13px;
