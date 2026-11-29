@@ -1,0 +1,60 @@
+:root {
+  --font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-body: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  --signal: #ffc51f;
+  --signal-ink: #15130a;
+  --ok: #4fd18b;
+  --alert: #ff6b4a;
+  --info: #6cb4ff;
+
+  --bg: #0d0e0f;
+  --surface: #17191b;
+  --surface-2: #202326;
+  --line: #2d3135;
+  --text: #f4f1e8;
+  --text-dim: #a4a79f;
+  --text-faint: #6f736c;
+  --shadow-hard: #8a6a0b;
+  --on-alert: #1a0b06;
+
+  --radius: 14px;
+  --tap: 56px;
+  --pad: 16px;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #f2eee3;
+  --surface: #fffdf7;
+  --surface-2: #ebe6d6;
+  --line: #d4cdb8;
+  --text: #17181a;
+  --text-dim: #55584f;
+  --text-faint: #8a8c80;
+  --ok: #17884f;
+  --alert: #c9391a;
+  --info: #1d63b5;
+  --shadow-hard: #1a1a1a;
+  --on-alert: #fffdf7;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #f2eee3;
+    --surface: #fffdf7;
+    --surface-2: #ebe6d6;
+    --line: #d4cdb8;
+    --text: #17181a;
+    --text-dim: #55584f;
+    --text-faint: #8a8c80;
+    --ok: #17884f;
+    --alert: #c9391a;
+    --info: #1d63b5;
+    --shadow-hard: #1a1a1a;
+    --on-alert: #fffdf7;
+    color-scheme: light;
+  }
+}

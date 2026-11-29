@@ -1,0 +1,121 @@
+import type {
+  Assignment,
+  PersistedState,
+  Session,
+  ThemePreference,
+} from '../domain/types';
+import { advance, revert } from '../domain/status';
+import { dispatcherFields, getPendingChange, mergeDispatcherUpdate } from '../domain/changes';
+import { buildSeed } from '../data/seed';
+import { DEFAULT_OFFSET_MIN, dateKeyAt } from '../domain/time';
+
+export type Action =
+  | { type: 'LOGIN'; session: Session }
+  | { type: 'LOGOUT' }
+  | { type: 'ADVANCE'; id: string; at: string }
+  | { type: 'REVERT'; id: string }
+  | { type: 'ACKNOWLEDGE'; id: string }
+  | { type: 'DISPATCHER_UPDATE'; incoming: Assignment }
+  | { type: 'CLEAR_ASSIGNMENTS' }
+  | { type: 'RESET_DEMO'; seedAnchor: string; clockSkewMs: number }
+  | { type: 'SET_CLOCK_SKEW'; clockSkewMs: number }
+  | { type: 'SET_THEME'; theme: ThemePreference }
+  | { type: 'BUMP_SIM' };
+
+export function createInitialState(nowMs: number): PersistedState {
+  const seedAnchor = dateKeyAt(nowMs, DEFAULT_OFFSET_MIN);
+  const seed = buildSeed(seedAnchor);
+  return {
+    version: 1,
+    session: null,
+    assignments: seed.assignments,
+    acknowledged: seed.acknowledged,
+    theme: 'dark',
+    clockSkewMs: 0,
+    simStep: 0,
+    seedAnchor,
+  };
+}
+
+function replace(list: Assignment[], next: Assignment): Assignment[] {
+  return list.map((item) => (item.id === next.id ? next : item));
+}
+
+/**
+ * Status changes are refused for cancelled jobs and for jobs with an
+ * unacknowledged dispatcher change. The UI disables the button, but the rule
+ * lives here so no code path can skip it.
+ */
+function canChangeStatus(state: PersistedState, assignment: Assignment): boolean {
+  if (assignment.cancelled) return false;
+  return getPendingChange(assignment, state.acknowledged[assignment.id]) === null;
+}
+
+export function reducer(state: PersistedState, action: Action): PersistedState {
+  switch (action.type) {
+    case 'LOGIN':
+      return { ...state, session: action.session };
+
+    case 'LOGOUT':
+      return { ...state, session: null };
+
+    case 'ADVANCE': {
+      const target = state.assignments.find((a) => a.id === action.id);
+      if (!target || !canChangeStatus(state, target)) return state;
+      const next = advance(target, action.at);
+      return next === target ? state : { ...state, assignments: replace(state.assignments, next) };
+    }
+
+    case 'REVERT': {
+      const target = state.assignments.find((a) => a.id === action.id);
+      if (!target || !canChangeStatus(state, target)) return state;
+      const next = revert(target);
+      return next === target ? state : { ...state, assignments: replace(state.assignments, next) };
+    }
+
+    case 'ACKNOWLEDGE': {
+      const target = state.assignments.find((a) => a.id === action.id);
+      if (!target) return state;
+      return {
+        ...state,
+        acknowledged: { ...state.acknowledged, [target.id]: dispatcherFields(target) },
+      };
+    }
+
+    case 'DISPATCHER_UPDATE': {
+      const existing = state.assignments.find((a) => a.id === action.incoming.id);
+      const merged = mergeDispatcherUpdate(existing, action.incoming);
+      if (!merged) return state;
+      return {
+        ...state,
+        assignments: existing
+          ? replace(state.assignments, merged)
+          : [...state.assignments, merged],
+      };
+    }
+
+    case 'CLEAR_ASSIGNMENTS':
+      return { ...state, assignments: [], acknowledged: {} };
+
+    case 'RESET_DEMO': {
+      const seed = buildSeed(action.seedAnchor);
+      return {
+        ...state,
+        assignments: seed.assignments,
+        acknowledged: seed.acknowledged,
+        seedAnchor: action.seedAnchor,
+        clockSkewMs: action.clockSkewMs,
+        simStep: 0,
+      };
+    }
+
+    case 'SET_CLOCK_SKEW':
+      return { ...state, clockSkewMs: action.clockSkewMs };
+
+    case 'SET_THEME':
+      return { ...state, theme: action.theme };
+
+    case 'BUMP_SIM':
+      return { ...state, simStep: state.simStep + 1 };
+  }
+}

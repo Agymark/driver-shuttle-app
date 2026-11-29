@@ -1,0 +1,69 @@
+# Waybill - driver assignments app
+
+A mobile-first web app for shuttle/coach drivers: sign in, see today's and upcoming jobs, open a job, and move it through its live status. Built for the 49x.ai design/UX test task.
+
+**Stack:** Vite, React 19, TypeScript (strict), plain CSS with design tokens. No backend: data is local JSON seeded in code and persisted to `localStorage`.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # 46 unit tests (domain + state)
+npm run build      # typecheck + production build into dist/
+```
+
+Sign in with any email/phone and a password of 4+ characters (mock).
+
+## Try the interesting parts
+
+Open the menu (top right) -> **Demo - dispatcher simulator**:
+
+- **Change next job** - the dispatcher edits the next job (3 rotating variants). A banner shows before/after, and status buttons stay locked until the driver taps *Got it*.
+- **Cancel next job**, **Add job past midnight** (23:30 -> 00:40 +1 day), **Clear all** (empty state).
+- **Load brief sample** - the exact data from the brief (2 Dec 2026, clock set to 04:50).
+- **Demo clock** - jump to 23:50 or 00:10 to see day rollover. **Reset demo data** restores the seed.
+
+Status taps, acknowledgements, theme and the demo clock all survive a reload.
+
+## Key decisions
+
+- **Driver-first UI.** One primary action per screen, 72 px main button, 56 px minimum tap targets, big mono times, high contrast, dark by default (cabs at night), light/system theme available. One tap on the home screen advances the next job; a toast offers Undo for 7 s, and the detail screen keeps an *Undo last step*.
+- **Distinct look.** Transit-signage language: Archivo (wide, heavy) for headings, IBM Plex Mono for times and plates, signal yellow on near-black, tactile hard-shadow button, route-line itinerary.
+- **Operator time, not device time.** Times show in the offset written in the data (+01:00), so a driver's phone timezone cannot shift a pickup. "Today" is computed in that offset.
+- **Ownership split.** The driver owns `status`; the dispatcher owns everything else. A pending change is *derived* (current dispatcher fields vs. the last acknowledged snapshot), so it survives restarts and several updates collapse into one clear diff.
+- **Acknowledge before acting.** Status changes are blocked in the reducer (not only the UI) while a change is unacknowledged or the job is cancelled.
+- **Stale updates are ignored** (older `updatedAt`); a new unknown id appears as "New assignment".
+- **After midnight.** Itinerary stops are only `HH:mm`, so a stop earlier than the previous one is treated as the next day (+1). Jobs that started yesterday and are still open stay on top under "Still open" instead of vanishing.
+- **Defensive persistence.** Stored state is fully validated on load; corrupt or foreign data falls back to a fresh seed. An error boundary offers *Reset local data*.
+- **Hash routing** (`#/assignments/:id`): deep links and the back button work on any static host.
+- Per Gergo's email: browser-only, design/UX focus, no iOS/Android build.
+
+## Extensions beyond the brief
+
+Navigate (Google Maps link to pickup, then drop-off), call dispatcher (fictional number in `src/config.ts`), dispatcher notes, cancelled jobs, status history with times, undo, theme switch, offline notice, haptics where supported.
+
+## Left out (on purpose)
+
+Real auth and sync, push notifications, a service worker for true offline start, localisation, automated UI/e2e tests, map embedding.
+
+## Next steps
+
+1. Real API with WebSocket/push for dispatcher changes (the `DISPATCHER_UPDATE` action is already the single entry point).
+2. PWA install + service worker.
+3. Port to React Native, reusing `src/domain` and `src/state` unchanged.
+4. Driver-side issue reporting (late, breakdown) with a one-tap message to dispatch.
+
+## Structure
+
+```
+src/domain   pure logic: types, time, status, schedule, change diffing (unit tested)
+src/state    reducer, storage validation, store provider
+src/data     seed data and dispatcher simulator
+src/screens  Login, Assignments, Detail
+src/ui       cards, banners, stepper, menu, toast, icons
+```
+
+## AI usage
+
+Built with Claude (Anthropic) as pair-programmer; all decisions above are explained in this document.

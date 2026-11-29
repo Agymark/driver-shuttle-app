@@ -1,0 +1,36 @@
+{
+  "name": "waybill-driver-app",
+  "version": "1.0.0",
+  "description": "Waybill - mock driver app for a bus operator (React + TypeScript, browser-only)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Agymark/driver-shuttle-app.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Agymark/driver-shuttle-app/issues"
+  },
+  "homepage": "https://github.com/Agymark/driver-shuttle-app#readme",
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}

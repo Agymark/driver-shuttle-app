@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import { createInitialState } from './reducer';
+import {
+  STORAGE_KEY,
+  clearState,
+  loadState,
+  parsePersisted,
+  saveState,
+  type KeyValueStorage,
+} from './storage';
+
+function memoryStorage(initial: Record<string, string> = {}): KeyValueStorage & {
+  data: Record<string, string>;
+} {
+  const data = { ...initial };
+  return {
+    data,
+    getItem: (key) => data[key] ?? null,
+    setItem: (key, value) => {
+      data[key] = value;
+    },
+    removeItem: (key) => {
+      delete data[key];
+    },
+  };
+}
+
+const NOW = Date.parse('2026-12-02T04:50:00+01:00');
+
+describe('persistence', () => {
+  it('round-trips the full state', () => {
+    const storage = memoryStorage();
+    const state = createInitialState(NOW);
+    expect(saveState(state, storage)).toBe(true);
+    expect(loadState(storage)).toEqual(state);
+  });
+
+  it('returns null when nothing is stored', () => {
+    expect(loadState(memoryStorage())).toBeNull();
+    expect(loadState(null)).toBeNull();
+  });
+
+  it('rejects corrupt JSON', () => {
+    expect(loadState(memoryStorage({ [STORAGE_KEY]: '{not json' }))).toBeNull();
+  });
+
+  it('rejects another schema version', () => {
+    const raw = JSON.stringify({ ...createInitialState(NOW), version: 2 });
+    expect(parsePersisted(raw)).toBeNull();
+  });
+
+  it('rejects a state with an invalid assignment instead of half-loading it', () => {
+    const state = createInitialState(NOW);
+    const broken = {
+      ...state,
+      assignments: state.assignments.map((a, i) => (i === 0 ? { ...a, status: 'flying' } : a)),
+    };
+    expect(parsePersisted(JSON.stringify(broken))).toBeNull();
+  });
+
+  it('survives a failing storage (quota, private mode)', () => {
+    const failing: KeyValueStorage = {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('quota');
+      },
+      removeItem: () => {
+        throw new Error('blocked');
+      },
+    };
+    expect(saveState(createInitialState(NOW), failing)).toBe(false);
+    expect(loadState(failing)).toBeNull();
+    expect(() => clearState(failing)).not.toThrow();
+  });
+});

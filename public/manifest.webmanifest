@@ -1,0 +1,13 @@
+{
+  "name": "Waybill - Driver",
+  "short_name": "Waybill",
+  "description": "Assignments and live status for drivers.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D0E0F",
+  "theme_color": "#0D0E0F",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
