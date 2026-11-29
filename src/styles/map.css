@@ -66,7 +66,8 @@
     fill: none;
     stroke: var(--accent-2);
     stroke-width: 2;
-    animation: lm-pulse 1.8s ease-out infinite;
+    stroke-width: 10;
+    stroke-opacity: 0.25;
   }
   @keyframes lm-pulse {
     0% {
@@ -135,7 +136,6 @@
     background: var(--accent);
     opacity: 0.18;
     z-index: -1;
-    animation: lm-halo 2.2s ease-out infinite;
   }
   .lm-bus svg {
     width: 20px;

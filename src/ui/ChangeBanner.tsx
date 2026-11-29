@@ -3,7 +3,8 @@ import { COPY } from '../content/copy';
 import { Button } from './Button';
 import { CheckIcon } from './Icons';
 
-export function ChangeBanner({ change, onAcknowledge }: { change: PendingChange; onAcknowledge: () => void }) {
+/** Before/after of a dispatcher change. The acknowledge action lives where the main button is. */
+export function ChangeBanner({ change, onAcknowledge }: { change: PendingChange; onAcknowledge?: () => void }) {
   const title =
     change.kind === 'new'
       ? COPY.change.newTitle
@@ -33,9 +34,11 @@ export function ChangeBanner({ change, onAcknowledge }: { change: PendingChange;
           ))}
         </ul>
       )}
-      <Button variant="primary" icon={<CheckIcon />} onClick={onAcknowledge}>
-        {COPY.change.acknowledge}
-      </Button>
+      {onAcknowledge && (
+        <Button variant="primary" icon={<CheckIcon />} onClick={onAcknowledge}>
+          {COPY.change.acknowledge}
+        </Button>
+      )}
     </section>
   );
 }

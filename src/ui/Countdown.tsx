@@ -8,113 +8,82 @@ import { useStore } from '../state/store';
 import { PhoneIcon } from './Icons';
 
 const t = COPY.countdown;
-const WINDOW_MS = 60 * 60_000; // the ring shows the last hour before leaving
+const MIN = 60_000;
 
-function clock(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
+/** "25 min", "2 h 5 min", "1 min" - never seconds, never a clock-like 24:58. */
+const rel = (ms: number): string => formatMinutes(Math.max(1, Math.ceil(ms / MIN)));
 
 /**
- * Live countdown for the next job: time until the driver must leave
- * (lead time + traffic), then "time to leave", then how far behind schedule.
- * While driving it counts down to the drop-off.
+ * Answers the driver's one question in plain words: when do I go?
+ * The target time is the big number; how long until it is the small line.
+ *
+ *   not started  -> Leave by 05:05 / in 25 min   (Break · leave by … after a job)
+ *   leave time   -> Leave now / Pickup 05:20 · in 10 min
+ *   on the way   -> Pickup at 05:20 / in 6 min
+ *   at pickup    -> Depart at 05:20 / in 4 min
+ *   driving      -> Arrive at 06:16 / in 18 min · 6 min late
+ *   behind       -> 20 min late / call dispatch (with a call button)
  */
 export function Countdown({ assignment: a }: { assignment: Assignment }) {
   const { state, schedule } = useStore();
   const now = useSecondTick(state.clockSkewMs);
   const hhmm = (ms: number): string => clockTimeAt(new Date(ms).toISOString(), schedule.offset);
   const start = Date.parse(a.start.time);
+  const lateAt = start + LATE_AFTER_MIN * MIN;
+
+  if (a.status === 'completed' || a.cancelled) return null;
 
   let phase: 'wait' | 'break' | 'go' | 'late' | 'drive' = 'wait';
-  let big = '';
   let label = '';
+  let big = '';
   let sub = '';
-  let ring = 0;
 
-  if (a.status === 'not_started') {
+  if (now >= lateAt && a.status !== 'in_progress') {
+    phase = 'late';
+    big = t.late(formatMinutes(Math.floor((now - start) / MIN)));
+    sub = a.status === 'arrived_at_pickup' ? t.boardHint : t.pickupWas(hhmm(start));
+  } else if (a.status === 'not_started') {
     const leave = leaveByMs(a, BRAND.departureLeadMin, 0);
-    const lateAt = start + LATE_AFTER_MIN * 60_000;
-    // Most recent finished job: the time since then is the driver's break.
+    // The time since the last finished job is the driver's break.
     const lastDone = Math.max(
       0,
       ...state.assignments.flatMap((j) =>
         (j.statusHistory ?? []).filter((e) => e.status === 'completed').map((e) => Date.parse(e.at)),
       ),
     );
-    const onBreak = lastDone > 0 && lastDone <= now && now - lastDone < 12 * 60 * 60_000 && lastDone < leave;
-    if (now < leave && onBreak) {
-      phase = 'break';
-      label = t.breakLabel;
-      big = clock(leave - now);
-      sub = t.breakSub(hhmm(start), a.start.place);
-      ring = Math.min(1, (now - lastDone) / (leave - lastDone));
-    } else if (now < leave) {
-      phase = 'wait';
-      label = t.leaveIn;
-      big = clock(leave - now);
-      sub = t.leaveAt(hhmm(leave));
-      ring = 1 - Math.min(1, (leave - now) / WINDOW_MS);
-    } else if (now < lateAt) {
+    const onBreak = lastDone > 0 && lastDone <= now && now - lastDone < 12 * 60 * MIN && lastDone < leave;
+    if (now < leave) {
+      phase = onBreak ? 'break' : 'wait';
+      label = onBreak ? t.breakLeaveBy : t.leaveBy;
+      big = hhmm(leave);
+      sub = t.in(rel(leave - now));
+    } else {
       phase = 'go';
-      label = t.leaveNow;
-      big = now < start ? clock(start - now) : '';
-      sub = now < start ? t.pickupIn(formatMinutes(Math.ceil((start - now) / 60_000))) : t.pickupAt(hhmm(start));
-      ring = 1;
-    } else {
-      phase = 'late';
-      label = t.late(formatMinutes(Math.floor((now - start) / 60_000)));
-      big = '';
-      sub = t.callHint;
-      ring = 1;
+      big = t.leaveNow;
+      sub = now < start ? t.pickupIn(hhmm(start), rel(start - now)) : t.pickupIn(hhmm(start), '1 min');
     }
-  } else if (a.status === 'completed') {
-    return null;
   } else if (a.status === 'on_the_way' || a.status === 'arrived_at_pickup') {
-    // Before departure the only deadline that matters is the pickup time.
-    const waiting = a.status === 'arrived_at_pickup';
-    if (now < start) {
-      phase = waiting ? 'go' : 'wait';
-      label = waiting ? t.departIn : t.pickupCountdown;
-      big = clock(start - now);
-      sub = t.pickupAt(hhmm(start));
-      ring = 1 - Math.min(1, (start - now) / WINDOW_MS);
-    } else {
-      phase = 'late';
-      label = t.late(formatMinutes(Math.floor((now - start) / 60_000)));
-      sub = waiting ? t.boardHint : t.callHint;
-      ring = 1;
-    }
+    phase = a.status === 'arrived_at_pickup' ? 'go' : 'wait';
+    label = a.status === 'arrived_at_pickup' ? t.departAt : t.pickupAt;
+    big = hhmm(start);
+    sub = now < start ? t.in(rel(start - now)) : t.in('1 min');
   } else {
     const p = punctuality(a, now);
     const eta = p.etaMs ?? Date.parse(a.end.time);
     phase = p.kind === 'late' ? 'late' : 'drive';
-    label = t.arriveIn;
-    big = clock(eta - now);
-    sub = t.arriveAt(hhmm(eta));
-    const total = eta - start;
-    ring = total > 0 ? Math.min(1, Math.max(0, (now - start) / total)) : 0;
+    label = t.arriveAt;
+    big = hhmm(eta);
+    sub = t.in(rel(eta - now)) + (p.kind === 'late' ? t.lateSuffix(p.minutes) : '');
   }
 
-  const R = 22;
-  const C = 2 * Math.PI * R;
-
   return (
-    <div className="count" data-phase={phase} role="timer" aria-live="off" aria-label={`${label} ${big} ${sub}`}>
-      <svg className="count__ring" viewBox="0 0 56 56" aria-hidden="true">
-        <circle className="count__track" cx="28" cy="28" r={R} />
-        <circle className="count__fill" cx="28" cy="28" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - ring)} />
-      </svg>
+    <div className="count" data-phase={phase} role="timer" aria-live="off" aria-label={`${label} ${big}, ${sub}`}>
       <div className="count__text">
-        <span className="count__label">{label}</span>
-        {big && <span className="count__big mono">{big}</span>}
+        {label && <span className="count__label">{label}</span>}
+        <span className="count__big">{big}</span>
         <span className="count__sub">{sub}</span>
       </div>
-      {phase === 'late' && (
+      {phase === 'late' && a.status !== 'in_progress' && (
         <a className="count__call" href={`tel:${BRAND.dispatcherPhone.replace(/\s/g, '')}`} aria-label={t.callHint}>
           <PhoneIcon />
         </a>

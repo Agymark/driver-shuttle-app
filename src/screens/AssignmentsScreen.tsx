@@ -1,9 +1,9 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import type { Assignment } from '../domain/types';
 import type { PendingChange } from '../domain/changes';
-import { ACTION_LABEL, STATUS_LABEL } from '../domain/status';
+import { ACTION_LABEL } from '../domain/status';
 import { journeyProgress } from '../domain/journey';
-import { dayLabel, wallParts } from '../domain/time';
+import { dateShort } from '../domain/time';
 import { COPY } from '../content/copy';
 import { useAssignmentActions } from '../hooks/useAssignmentActions';
 import { useHeight } from '../hooks/useHeight';
@@ -18,10 +18,9 @@ import { Countdown } from '../ui/Countdown';
 import { HoldButton } from '../ui/HoldButton';
 import { ArrowRightIcon, BusIcon, CheckIcon, ChevronIcon } from '../ui/Icons';
 import { MapView } from '../ui/map';
-import { Places } from '../ui/Places';
 import { SheetHandle } from '../ui/SheetHandle';
 import { TabBar } from '../ui/TabBar';
-import { crossesMidnight, endClock, formatId, startClock } from '../ui/view';
+import { crossesMidnight, endClock, startClock } from '../ui/view';
 
 const t = COPY.list;
 
@@ -75,12 +74,13 @@ export function AssignmentsScreen() {
               {initials}
             </a>
             <div className="home__who">
-              <span className="dim">{COPY.greeting(hour)}</span>
               <h1 className="home__name display">{name}</h1>
+              <span className="dim">
+                {COPY.greeting(hour)} · {dateShort(schedule.todayKey)}
+              </span>
             </div>
             <Bell />
           </div>
-          {hero && <HeroChips assignment={hero} todayKey={schedule.todayKey} />}
           {!online && (
             <p className="home__offline" role="status">
               {t.offline}
@@ -143,26 +143,6 @@ export function AssignmentsScreen() {
   );
 }
 
-/** What and when, in the header: day, times, stops, status. */
-function HeroChips({ assignment: a, todayKey }: { assignment: Assignment; todayKey: string }) {
-  const day = dayLabel(wallParts(a.start.time).date, todayKey);
-  return (
-    <ul className="trip__chips" aria-label={t.nextUp}>
-      <li className="trip__chip trip__chip--strong">
-        {a.status === 'not_started' ? t.nextUp : t.now} · {day}
-      </li>
-      <li className="trip__chip">
-        {startClock(a)} → {endClock(a)}
-        {crossesMidnight(a) && <PlusDay />}
-      </li>
-      <li className="trip__chip">{COPY.trip.stops(a.itinerary.length)}</li>
-      {(a.cancelled || a.status !== 'not_started') && (
-        <li className="trip__chip">{a.cancelled ? COPY.detail.cancelled : STATUS_LABEL[a.status]}</li>
-      )}
-    </ul>
-  );
-}
-
 function NextJob({ assignment: a, pending }: { assignment: Assignment; pending: PendingChange | undefined }) {
   const { advance } = useAssignmentActions();
   const action = ACTION_LABEL[a.status];
@@ -170,26 +150,28 @@ function NextJob({ assignment: a, pending }: { assignment: Assignment; pending: 
 
   return (
     <section className="nextup enter" aria-label={t.nextUp}>
-      <button type="button" className="nextup__head" onClick={open}>
-        <span>
-          <span className="eyebrow">
-            {formatId(a.id)} · {a.bus.plate} · {a.passengers} pax
-          </span>
-          <span className="nextup__time">
-            {startClock(a)}
-            <span className="nextup__end">
-              → {endClock(a)}
-              {crossesMidnight(a) && <PlusDay />}
-            </span>
-          </span>
-        </span>
-        <span className="nextup__open">
-          {COPY.trip.openMap}
-          <ChevronIcon />
-        </span>
-      </button>
+      {/* 1. When: the one answer the driver needs first. */}
       <Countdown assignment={a} />
-      <Places assignment={a} />
+
+      {/* 2. Where: one tappable row, opens the live map. */}
+      <button
+        type="button"
+        className="nextup__where"
+        onClick={open}
+        aria-label={`${COPY.trip.openMap}: ${a.start.place}`}
+      >
+        <span className="nextup__text">
+          <span className="nextup__place">{a.start.place}</span>
+          <span className="nextup__meta">→ {a.end.place}</span>
+          <span className="nextup__meta">
+            {startClock(a)}–{endClock(a)}
+            {crossesMidnight(a) && <PlusDay />} · {a.bus.plate} · {COPY.list.passengers(a.passengers)}
+          </span>
+        </span>
+        <ChevronIcon className="nextup__chev" />
+      </button>
+
+      {/* 3. Do: one button. */}
       {pending ? (
         <Button variant="primary" onClick={open} iconEnd={<ArrowRightIcon />}>
           {t.reviewFirst}

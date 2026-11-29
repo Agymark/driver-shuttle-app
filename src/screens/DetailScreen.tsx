@@ -8,7 +8,16 @@ import type { Assignment } from '../domain/types';
 import { ACTION_LABEL, STATUS_LABEL, nextStatus } from '../domain/status';
 import { journeyProgress, type JourneyProgress } from '../domain/journey';
 import { leaveByMs, punctuality } from '../domain/punctuality';
-import { clockTimeAt, dateShort, durationMinutes, formatMinutes, itineraryDayOffsets, wallParts } from '../domain/time';
+import {
+  hhmmToMinutes,
+  minutesToHhmm,
+  clockTimeAt,
+  dateShort,
+  durationMinutes,
+  formatMinutes,
+  itineraryDayOffsets,
+  wallParts,
+} from '../domain/time';
 import { BRAND } from '../brand';
 import { COPY } from '../content/copy';
 import { trafficFor } from '../data/traffic';
@@ -98,9 +107,9 @@ export function DetailScreen({ id }: { id: string }) {
               <BackIcon />
             </IconButton>
             <div className="trip__title">
-              <span className="trip__id display">{formatId(a.id)}</span>
+              <span className="trip__id display">{a.bus.plate}</span>
               <span className="trip__sub">
-                {a.bus.plate} · {a.passengers} pax · {dateShort(wallParts(a.start.time).date)}
+                {formatId(a.id)} · {COPY.list.passengers(a.passengers)} · {dateShort(wallParts(a.start.time).date)}
               </span>
             </div>
             <Bell />
@@ -125,7 +134,7 @@ export function DetailScreen({ id }: { id: string }) {
         <SheetHandle expanded={expanded} onChange={setExpanded} labels={[tr.showMore, tr.showLess]} />
 
         <div className="trip__scroll">
-          {change && <ChangeBanner change={change} onAcknowledge={() => acknowledge(a)} />}
+          {change && <ChangeBanner change={change} />}
           {veryLate && (
             <div className="late-help" role="alert">
               <div>
@@ -142,12 +151,20 @@ export function DetailScreen({ id }: { id: string }) {
             </div>
           )}
           <StopProgress stops={a.itinerary} progress={progress} />
-          <NextStop assignment={a} progress={progress} />
+          <NextStop assignment={a} progress={progress} delayMin={p.kind === 'late' ? p.minutes : 0} />
           {a.status === 'completed' && <NextJob current={a} next={schedule.nextUp} />}
           {expanded && <TripDetails assignment={a} progress={progress} offset={schedule.offset} />}
         </div>
 
-        {(canAct || canUndo) && (
+        {change && (
+          <div className="trip__actions">
+            {/* A pending change replaces the main action: acknowledge first, then carry on. */}
+            <Button variant="primary" icon={<CheckIcon />} onClick={() => acknowledge(a)}>
+              {COPY.change.acknowledge}
+            </Button>
+          </div>
+        )}
+        {!change && (canAct || canUndo) && (
           <div className="trip__actions">
             {canAct && a.status === 'in_progress' && (
               <HoldButton hint={tr.holdHint} onConfirm={() => advance(a)}>
@@ -235,7 +252,15 @@ function TripFacts({
   );
 }
 
-function NextStop({ assignment: a, progress }: { assignment: Assignment; progress: JourneyProgress }) {
+function NextStop({
+  assignment: a,
+  progress,
+  delayMin,
+}: {
+  assignment: Assignment;
+  progress: JourneyProgress;
+  delayMin: number;
+}) {
   const next = progress.nextIndex !== null ? a.itinerary[progress.nextIndex] : undefined;
   if (!next) {
     if (a.status !== 'completed') {
@@ -261,7 +286,15 @@ function NextStop({ assignment: a, progress }: { assignment: Assignment; progres
       <span className="eyebrow">{label}</span>
       <div className="next__row">
         <span className="next__name">{a.status === 'arrived_at_pickup' ? a.start.place : place}</span>
-        <span className="next__time mono">{a.status === 'arrived_at_pickup' ? a.itinerary[0]?.time : next.time}</span>
+        {a.status === 'in_progress' && delayMin > 0 ? (
+          // Expected time at the next stop = timetable + the delay so far.
+          <span className="next__time mono">
+            {minutesToHhmm(hhmmToMinutes(next.time) + delayMin)}
+            <small className="next__planned">{next.time}</small>
+          </span>
+        ) : (
+          <span className="next__time mono">{a.status === 'arrived_at_pickup' ? a.itinerary[0]?.time : next.time}</span>
+        )}
       </div>
     </div>
   );

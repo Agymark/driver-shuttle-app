@@ -666,3 +666,9 @@
     background: linear-gradient(to bottom, transparent 40%, var(--surface) 70%);
   }
 }
+
+@layer components {
+  .stepper-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .stepper-wrap .step { gap: 0; }
+  .stepper__label { font-size: 15px; font-weight: 800; }
+}

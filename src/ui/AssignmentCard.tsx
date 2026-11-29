@@ -52,7 +52,7 @@ export function AssignmentCard({ assignment: a, pending, now }: Props) {
         <span className="card__from">{a.start.place}</span>
         <span className="card__to">{a.end.place}</span>
         <span className="card__bus">
-          {a.bus.plate} · {a.passengers} pax
+          {a.bus.plate} · {COPY.list.passengers(a.passengers)}
         </span>
       </span>
       <span className="card__status" data-state={state}>

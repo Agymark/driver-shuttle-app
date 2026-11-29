@@ -54,11 +54,6 @@
   .bell__badge {
     animation: pop 0.4s var(--ease-spring);
   }
-  .bell__badge[data-tone='alert'] {
-    animation:
-      pop 0.4s var(--ease-spring),
-      badge-pulse 2s ease-in-out 1s infinite;
-  }
   @keyframes pop {
     from {
       transform: scale(0);
@@ -93,16 +88,6 @@
   .step__bar {
     transition: background 0.4s ease;
   }
-  .step[data-state='current'] .step__bar {
-    background-image: linear-gradient(
-      90deg,
-      var(--accent) 0%,
-      color-mix(in srgb, var(--accent) 55%, #fff) 50%,
-      var(--accent) 100%
-    );
-    background-size: 200% 100%;
-    animation: shimmer 2s linear infinite;
-  }
   @keyframes shimmer {
     to {
       background-position: -200% 0;
@@ -112,12 +97,6 @@
   .sprog__bus {
     transition-duration: 1.2s;
     transition-timing-function: var(--ease-out);
-  }
-  .sprog__dot[data-state='next'] {
-    animation: urgent 1.6s ease-in-out infinite;
-  }
-  .stop[data-state='next'] .stop__dot {
-    animation: urgent 1.6s ease-in-out infinite;
   }
 
   /* Buttons feel */

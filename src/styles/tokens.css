@@ -48,7 +48,7 @@
     --theme-backdrop: rgb(13 27 46 / 0.42);
     --theme-shadow: 0 1px 2px rgb(13 27 46 / 0.04), 0 8px 24px rgb(13 27 46 / 0.06);
 
-    --theme-glass: rgb(255 255 255 / 0.55);
+    --theme-glass: rgb(255 255 255 / 0.72);
     --theme-glass-line: rgb(255 255 255 / 0.65);
     --theme-map-bg: #f5f5f3;
     --theme-map-street: #dde3ec;
@@ -69,13 +69,13 @@
     --theme-surface-2: #14243a;
     --theme-line: #22344d;
     --theme-text: #eef3fa;
-    --theme-text-dim: #9aa9bd;
+    --theme-text-dim: #b6c2d2;
     --theme-text-faint: #62738a;
     --theme-press-shadow: #000;
     --theme-backdrop: rgb(0 0 0 / 0.6);
     --theme-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.35);
 
-    --theme-glass: rgb(14 22 36 / 0.52);
+    --theme-glass: rgb(12 20 34 / 0.86);
     --theme-glass-line: rgb(255 255 255 / 0.12);
     --theme-map-bg: #161d29;
     --theme-map-street: #242e3f;

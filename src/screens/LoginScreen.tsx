@@ -129,9 +129,6 @@ export function LoginScreen() {
           <span className="splash__go-label">
             {busy ? (registering ? t.registering : t.submitting) : registering ? t.register : t.submit}
           </span>
-          <span className="splash__go-chev" aria-hidden="true">
-            ›››
-          </span>
         </button>
 
         <p className="splash__switch">

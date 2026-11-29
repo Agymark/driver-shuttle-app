@@ -10,11 +10,11 @@ export const STATUS_LABEL: Record<AssignmentStatus, string> = {
 
 /** Short labels for the progress stepper. */
 export const STATUS_SHORT: Record<AssignmentStatus, string> = {
-  not_started: 'Ready',
-  on_the_way: 'En route',
-  arrived_at_pickup: 'At pickup',
-  in_progress: 'Driving',
-  completed: 'Done',
+  not_started: 'Not started',
+  on_the_way: 'On the way',
+  arrived_at_pickup: 'Arrived',
+  in_progress: 'In progress',
+  completed: 'Completed',
 };
 
 /** The one big button: what tapping it will do. Null once completed. */
