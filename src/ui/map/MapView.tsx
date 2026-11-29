@@ -3,6 +3,11 @@ import L from 'leaflet';
 import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { setWorkerUrl } from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+
+// Vite bundles MapLibre's web worker as a separate module; tell MapLibre where it is.
+setWorkerUrl(workerUrl);
 import type { ItineraryStop } from '../../domain/types';
 import { NETWORK, locate, type LatLng } from '../../data/places';
 import { cachedRoute, fetchRoute, pointOnRoute } from './routing';
@@ -135,7 +140,7 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
     (animate: boolean): void => {
       const m = map.current;
       if (!m || line.length === 0) return;
-      m.fitBounds(L.latLngBounds(line), { paddingTopLeft: [28, padTop + 28], paddingBottomRight: [28, padBottom + 28], animate, maxZoom: 16 });
+      m.fitBounds(L.latLngBounds(line), { paddingTopLeft: [20, padTop + 16], paddingBottomRight: [20, padBottom + 16], animate, maxZoom: 16 });
     },
     [line, padTop, padBottom],
   );

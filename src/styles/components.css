@@ -426,7 +426,7 @@
 
 @layer components {
   /* ---------- Hero: route map with a frosted fade ---------- */
-  .hero__visual { position: relative; height: 350px; overflow: hidden; isolation: isolate; }
+  .hero__visual { position: relative; height: 390px; overflow: hidden; isolation: isolate; }
   .hero__hit { position: absolute; inset: 0; z-index: 1; cursor: pointer; }
   .hero__pill {
     position: absolute; z-index: 3; top: 12px; left: 12px; pointer-events: none;

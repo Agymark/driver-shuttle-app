@@ -102,7 +102,7 @@ function HeroCard({ assignment: a, pending, todayKey }: { assignment: Assignment
     <section className="hero enter" aria-label={t.nextUp}>
       {/* Route overview: the map sits underneath, the text floats on a frosted fade. */}
       <div className="hero__visual">
-        <MapView mode="hero" stops={a.itinerary} position={progress.position} nextIndex={progress.nextIndex} passed={progress.passed} padTop={40} padBottom={190} />
+        <MapView mode="hero" stops={a.itinerary} position={progress.position} nextIndex={progress.nextIndex} passed={progress.passed} padTop={44} padBottom={170} />
         <button type="button" className="hero__hit" onClick={open} aria-label={COPY.trip.openMap} />
         <span className="hero__pill">{a.status === 'not_started' ? t.nextUp : t.now} · {day}</span>
         <span className="hero__pill hero__pill--right">{a.cancelled ? COPY.detail.cancelled : STATUS_LABEL[a.status]}</span>
