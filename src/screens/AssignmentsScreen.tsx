@@ -1,9 +1,9 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import type { Assignment } from '../domain/types';
 import type { PendingChange } from '../domain/changes';
-import { ACTION_LABEL, STATUS_LABEL } from '../domain/status';
+import { ACTION_LABEL, STATUS_SHORT } from '../domain/status';
+import { BRAND } from '../brand';
 import { journeyProgress } from '../domain/journey';
-import { dayLabel, wallParts } from '../domain/time';
 import { COPY } from '../content/copy';
 import { useAssignmentActions } from '../hooks/useAssignmentActions';
 import { useHeight } from '../hooks/useHeight';
@@ -16,12 +16,21 @@ import { Button } from '../ui/Button';
 import { PlusDay } from '../ui/Chip';
 import { Countdown } from '../ui/Countdown';
 import { HoldButton } from '../ui/HoldButton';
-import { ArrowRightIcon, BusIcon, CheckIcon, ChevronIcon } from '../ui/Icons';
-import { Places } from '../ui/Places';
+import {
+  ArrowRightIcon,
+  BusIcon,
+  CheckIcon,
+  FlagIcon,
+  NavIcon,
+  PhoneIcon,
+  PinIcon,
+  RouteIcon,
+  UsersIcon,
+} from '../ui/Icons';
 import { MapView } from '../ui/map';
 import { SheetHandle } from '../ui/SheetHandle';
 import { TabBar } from '../ui/TabBar';
-import { crossesMidnight, endClock, formatId, startClock } from '../ui/view';
+import { crossesMidnight, endClock, mapsUrl, navTarget, startClock } from '../ui/view';
 
 const t = COPY.list;
 
@@ -78,9 +87,15 @@ export function AssignmentsScreen() {
               <span className="dim">{COPY.greeting(hour)}</span>
               <h1 className="home__name display">{name}</h1>
             </div>
+            <a
+              className="icon-btn"
+              href={`tel:${BRAND.dispatcherPhone.replace(/\s/g, '')}`}
+              aria-label={t.callDispatch}
+            >
+              <PhoneIcon />
+            </a>
             <Bell />
           </div>
-          {hero && <HeroChips assignment={hero} todayKey={schedule.todayKey} />}
           {!online && (
             <p className="home__offline" role="status">
               {t.offline}
@@ -143,55 +158,80 @@ export function AssignmentsScreen() {
   );
 }
 
-/** What and when, in the header: day, times, stops, status. */
-function HeroChips({ assignment: a, todayKey }: { assignment: Assignment; todayKey: string }) {
-  const day = dayLabel(wallParts(a.start.time).date, todayKey);
-  return (
-    <ul className="trip__chips" aria-label={t.nextUp}>
-      <li className="trip__chip trip__chip--strong">
-        {a.status === 'not_started' ? t.nextUp : t.now} · {day}
-      </li>
-      <li className="trip__chip">
-        {startClock(a)} → {endClock(a)}
-        {crossesMidnight(a) && <PlusDay />}
-      </li>
-      <li className="trip__chip">{COPY.trip.stops(a.itinerary.length)}</li>
-      {(a.cancelled || a.status !== 'not_started') && (
-        <li className="trip__chip">{a.cancelled ? COPY.detail.cancelled : STATUS_LABEL[a.status]}</li>
-      )}
-    </ul>
-  );
-}
-
 function NextJob({ assignment: a, pending }: { assignment: Assignment; pending: PendingChange | undefined }) {
   const { advance } = useAssignmentActions();
   const action = ACTION_LABEL[a.status];
   const open = (): void => navigate({ name: 'detail', id: a.id });
+  const live = a.status !== 'not_started';
 
   return (
     <section className="nextup enter" aria-label={t.nextUp}>
-      {/* 1. When: one slim banner. */}
+      {/* 1. When */}
       <Countdown assignment={a} />
 
-      {/* 2. Where: pickup and drop-off with their times; tap opens the live map. */}
-      <button
-        type="button"
-        className="nextup__where"
-        onClick={open}
-        aria-label={`${COPY.trip.openMap}: ${a.start.place}`}
-      >
-        <span className="nextup__text">
-          <Places assignment={a} withTimes />
-          <span className="nextup__meta">
-            {formatId(a.id)} · {a.bus.plate} · {COPY.list.passengers(a.passengers)}
+      {/* 2. Where: From / To (tap opens the live map) + round navigate button */}
+      <div className="route-card">
+        <button
+          type="button"
+          className="route-card__open"
+          onClick={open}
+          aria-label={`${COPY.trip.openMap}: ${a.start.place}`}
+        >
+          <span className="route-card__row">
+            <PinIcon className="route-card__pin" />
+            <span className="route-card__text">
+              <span className="route-card__label">
+                {t.from} · <b>{startClock(a)}</b>
+              </span>
+              <span className="route-card__place">{a.start.place}</span>
+            </span>
           </span>
-        </span>
-        <span className="nextup__open">
-          <ChevronIcon />
-        </span>
-      </button>
+          <span className="route-card__rule" aria-hidden="true" />
+          <span className="route-card__row">
+            <FlagIcon className="route-card__pin" />
+            <span className="route-card__text">
+              <span className="route-card__label">
+                {t.to} · <b>{endClock(a)}</b>
+                {crossesMidnight(a) && <PlusDay />}
+              </span>
+              <span className="route-card__place">{a.end.place}</span>
+            </span>
+          </span>
+        </button>
+        <a
+          className="route-card__nav"
+          href={mapsUrl(navTarget(a))}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${t.navigate}: ${navTarget(a)}`}
+        >
+          <NavIcon />
+        </a>
+      </div>
 
-      {/* 3. Do: one button. */}
+      {/* 3. Three facts, like date / class / passengers on a ticket */}
+      <ul className="tiles">
+        <li className="tile">
+          <span className="tile__label">
+            <BusIcon /> {t.tileBus}
+          </span>
+          <span className="tile__value">{a.bus.plate}</span>
+        </li>
+        <li className="tile">
+          <span className="tile__label">
+            <UsersIcon /> {t.tilePax}
+          </span>
+          <span className="tile__value">{a.passengers}</span>
+        </li>
+        <li className="tile">
+          <span className="tile__label">
+            <RouteIcon /> {t.tileStops}
+          </span>
+          <span className="tile__value">{live ? STATUS_SHORT[a.status] : a.itinerary.length}</span>
+        </li>
+      </ul>
+
+      {/* 4. Do: one main button */}
       {pending ? (
         <Button variant="primary" onClick={open} iconEnd={<ArrowRightIcon />}>
           {t.reviewFirst}

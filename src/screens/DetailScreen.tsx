@@ -20,7 +20,6 @@ import {
 } from '../domain/time';
 import { BRAND } from '../brand';
 import { COPY } from '../content/copy';
-import { trafficFor } from '../data/traffic';
 import { useAssignmentActions } from '../hooks/useAssignmentActions';
 import { navigate } from '../hooks/useRoute';
 import { useStore } from '../state/store';
@@ -44,7 +43,7 @@ const tr = COPY.trip;
 
 /**
  * Live trip view: the map fills the screen; a glass panel on top says where
- * the driver stands (status, stops left, delay, traffic); a glass sheet at the
+ * the driver stands (status, stops left, delay); a glass sheet at the
  * bottom holds the next stop and the one action. Tap the handle for details.
  */
 export function DetailScreen({ id }: { id: string }) {
@@ -201,7 +200,6 @@ function TripFacts({
   offset: number;
 }) {
   const p = punctuality(a, now);
-  const traffic = trafficFor(a);
   const hhmm = (ms: number): string => clockTimeAt(new Date(ms).toISOString(), offset);
   const chips: { key: string; text: string; tone?: 'alert' | 'ok' }[] = [];
 
@@ -226,10 +224,6 @@ function TripFacts({
     chips.push({
       key: 'stops',
       text: `${tr.stops(progress.total)} · ${formatMinutes(durationMinutes(a.start.time, a.end.time))}`,
-    });
-    chips.push({
-      key: 'traffic',
-      text: `${tr.traffic[traffic.level]} ${traffic.extraMin > 0 ? tr.trafficExtra(traffic.extraMin) : ''}`.trim(),
     });
   } else {
     chips.push({

@@ -1,4 +1,4 @@
-import '@fontsource-variable/plus-jakarta-sans/wght.css';
+import '@fontsource-variable/inter/wght.css';
 import './styles/index.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -6,6 +6,9 @@ import { App } from './App';
 import { StoreProvider } from './state/store';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { ToastProvider } from './ui/Toast';
+import { applySavedTextSize } from './ui/DemoControls';
+
+applySavedTextSize();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root');

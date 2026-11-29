@@ -19,13 +19,16 @@
     --brand-ok: #12a150;
     --brand-alert: #e5484d;
     --brand-info: #2f7bea;
+    --brand-warn: #ffb020; /* time to leave: amber, not error red */
+    --brand-warn-ink: #1f1400;
 
-    --brand-font-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
-    --brand-font-body: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
-    --brand-font-mono: 'Plus Jakarta Sans Variable', system-ui, sans-serif; /* numbers use tabular figures */
+    /* Inter: the neutral transit grotesk used in the reference designs */
+    --brand-font-display: 'Inter Variable', 'Inter', system-ui, sans-serif;
+    --brand-font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+    --brand-font-mono: 'Inter Variable', system-ui, sans-serif; /* numbers use tabular figures */
 
     --brand-display-stretch: 100%;
-    --brand-display-weight: 800;
+    --brand-display-weight: 700;
     --brand-display-case: none; /* uppercase | none */
     --brand-display-tracking: -0.02em;
 
@@ -115,6 +118,8 @@
     --alert: var(--brand-alert);
     --on-alert: #fff;
     --alert-soft: color-mix(in srgb, var(--brand-alert) 10%, var(--surface));
+    --warn: var(--brand-warn);
+    --on-warn: var(--brand-warn-ink);
     --info: var(--brand-info);
 
     --glass: var(--theme-glass);

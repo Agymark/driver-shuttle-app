@@ -163,6 +163,6 @@
     border-radius: var(--radius-pill);
     background: var(--alert);
     color: var(--on-alert);
-    font-weight: 800;
+    font-weight: 700;
   }
 }

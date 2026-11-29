@@ -4,7 +4,7 @@ import { BRAND } from '../brand';
 import { navigate, useRoute } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { Button } from '../ui/Button';
-import { DemoControls, ThemePicker } from '../ui/DemoControls';
+import { DemoControls, TextSizePicker, ThemePicker } from '../ui/DemoControls';
 import { Screen } from '../ui/Screen';
 import { AUTOPLAY_EVENT } from '../demo/Autoplay';
 import { TabBar } from '../ui/TabBar';
@@ -37,6 +37,11 @@ export function ProfileScreen() {
       <section className="stack" aria-label={t.theme}>
         <h2 className="section-title display">{t.theme}</h2>
         <ThemePicker />
+      </section>
+
+      <section className="stack" aria-label={t.textSize}>
+        <h2 className="section-title display">{t.textSize}</h2>
+        <TextSizePicker />
       </section>
 
       <details className="fold">

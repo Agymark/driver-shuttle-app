@@ -12,40 +12,30 @@ const t = COPY.login;
 
 /**
  * Splash-style sign-in: full-bleed photo, headline on top, frosted fields and
- * one big button at the bottom. Mock auth: any valid-looking input works;
- * "Register" also asks for a name, which becomes the driver's display name.
+ * one big button at the bottom. Mock auth: any valid-looking input works.
+ * No self sign-up: drivers get their account from the operator.
  */
 export function LoginScreen() {
   const { dispatch } = useStore();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [name, setName] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const registering = mode === 'register';
-  const nameError = registering && name.trim().length < 2 ? t.nameError : null;
   const idError = IDENTIFIER_RE.test(identifier.trim()) ? null : t.identifierError;
   const pwError = password.length >= 4 ? null : t.passwordError;
-  const firstError = submitted ? (nameError ?? idError ?? pwError) : null;
+  const firstError = submitted ? (idError ?? pwError) : null;
 
   const submit = (event: FormEvent): void => {
     event.preventDefault();
     setSubmitted(true);
-    if (nameError || idError || pwError) return;
+    if (idError || pwError) return;
     setBusy(true);
     window.setTimeout(() => {
-      const driver = registering ? { id: 'drv-new', name: name.trim() } : DRIVER;
-      dispatch({ type: 'LOGIN', session: { identifier: identifier.trim(), driver } });
+      dispatch({ type: 'LOGIN', session: { identifier: identifier.trim(), driver: DRIVER } });
       navigate(takeReturn(), { replace: true });
     }, 650);
-  };
-
-  const switchMode = (): void => {
-    setMode(registering ? 'login' : 'register');
-    setSubmitted(false);
   };
 
   return (
@@ -66,19 +56,6 @@ export function LoginScreen() {
       </div>
 
       <div className="splash__form">
-        {registering && (
-          <label className="gfield">
-            <span className="sr-only">{t.name}</span>
-            <input
-              className="gfield__input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={t.namePlaceholder}
-              autoComplete="name"
-              aria-invalid={submitted && !!nameError}
-            />
-          </label>
-        )}
         <label className="gfield">
           <span className="sr-only">{t.identifier}</span>
           <input
@@ -104,7 +81,7 @@ export function LoginScreen() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder={t.password}
-            autoComplete={registering ? 'new-password' : 'current-password'}
+            autoComplete="current-password"
             aria-invalid={submitted && !!pwError}
           />
           <button
@@ -126,17 +103,9 @@ export function LoginScreen() {
 
         <button type="submit" className="splash__go" disabled={busy}>
           <span className="splash__go-circle">{busy ? <span className="spinner" /> : <ArrowRightIcon />}</span>
-          <span className="splash__go-label">
-            {busy ? (registering ? t.registering : t.submitting) : registering ? t.register : t.submit}
-          </span>
+          <span className="splash__go-label">{busy ? t.submitting : t.submit}</span>
         </button>
 
-        <p className="splash__switch">
-          {registering ? t.haveAccount : t.noAccount}{' '}
-          <button type="button" onClick={switchMode}>
-            {registering ? t.toLogin : t.toRegister}
-          </button>
-        </p>
         <p className="splash__hint">{t.hint}</p>
       </div>
     </form>

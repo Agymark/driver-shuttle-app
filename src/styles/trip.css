@@ -165,14 +165,14 @@
   }
   .next__name {
     font-size: 22px;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.01em;
     overflow-wrap: anywhere;
   }
   .next__time {
     font-size: 22px;
-    font-weight: 800;
+    font-weight: 700;
     flex-shrink: 0;
   }
 
@@ -298,7 +298,7 @@
     font-size: 15px;
   }
   .trip__strip-cta {
-    font-weight: 800;
+    font-weight: 700;
     padding: 8px 14px;
     border-radius: var(--radius-pill);
     background: rgb(255 255 255 / 0.22);
@@ -364,7 +364,7 @@
     margin-right: var(--space-2);
   }
   .diff__to {
-    font-weight: 800;
+    font-weight: 700;
   }
   .diff__detail {
     display: block;
@@ -421,7 +421,7 @@
     min-height: 56px;
   }
   .stop__time {
-    font-weight: 800;
+    font-weight: 700;
     font-size: 16px;
     align-self: center;
     white-space: nowrap;
@@ -490,7 +490,7 @@
   .stop__tag {
     margin-left: 8px;
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--on-accent-2);
     background: var(--accent-2);
     border-radius: var(--radius-pill);
@@ -668,7 +668,16 @@
 }
 
 @layer components {
-  .stepper-wrap { display: flex; flex-direction: column; gap: 6px; }
-  .stepper-wrap .step { gap: 0; }
-  .stepper__label { font-size: 15px; font-weight: 800; }
+  .stepper-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stepper-wrap .step {
+    gap: 0;
+  }
+  .stepper__label {
+    font-size: 15px;
+    font-weight: 700;
+  }
 }

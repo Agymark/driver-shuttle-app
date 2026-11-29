@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { BRIEF_SAMPLE_DAY } from '../data/seed';
 import { makeLateNightJob, simulateCancel, simulateChange } from '../data/simulate';
 import { addDaysToKey, dateKeyAt, formatOffset } from '../domain/time';
@@ -21,6 +22,44 @@ export function ThemePicker() {
           onClick={() => dispatch({ type: 'SET_THEME', theme: t })}
         >
           {COPY.profile.themes[t]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const TEXT_KEY = 'waybill-driver-app/text-size';
+type TextSize = 'normal' | 'large';
+
+/** Applies the saved text size before first paint (called from main.tsx). */
+export function applySavedTextSize(): void {
+  try {
+    if (localStorage.getItem(TEXT_KEY) === 'large') document.documentElement.dataset.text = 'large';
+  } catch {
+    /* storage blocked: stay at normal size */
+  }
+}
+
+/** Larger text for drivers who read the phone from the cradle at arm's length. */
+export function TextSizePicker() {
+  const [size, setSize] = useState<TextSize>(() =>
+    document.documentElement.dataset.text === 'large' ? 'large' : 'normal',
+  );
+  const pick = (next: TextSize): void => {
+    setSize(next);
+    if (next === 'large') document.documentElement.dataset.text = 'large';
+    else delete document.documentElement.dataset.text;
+    try {
+      localStorage.setItem(TEXT_KEY, next);
+    } catch {
+      /* not saved, still applied for this session */
+    }
+  };
+  return (
+    <div className="seg" role="group" aria-label={COPY.profile.textSize}>
+      {(['normal', 'large'] as const).map((s) => (
+        <button key={s} type="button" aria-pressed={size === s} onClick={() => pick(s)}>
+          {COPY.profile.textSizes[s]}
         </button>
       ))}
     </div>

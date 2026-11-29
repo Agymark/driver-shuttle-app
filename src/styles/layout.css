@@ -94,3 +94,10 @@
     font-size: var(--text-sm);
   }
 }
+
+/* Large text: scale the reading surfaces, never the map (Leaflet measures pixels). */
+@layer utilities {
+  :root[data-text='large'] :is(.trip__scroll, .home__top, .trip__top, .screen__body, .topbar, .tabbar) {
+    zoom: 1.15;
+  }
+}

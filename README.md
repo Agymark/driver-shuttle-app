@@ -47,8 +47,8 @@ Status taps, acknowledgements, theme and the demo clock all survive a reload.
 - **Simple navigation.** Two tabs (Jobs, Profile) instead of a hamburger menu. Profile holds appearance, sign-out and the demo tools (collapsed). One status indicator per screen, one big action per screen.
 - **Photos** are hot-linked from Unsplash (free licence, credited in Profile). They are decorative; if they fail to load (offline) the cards fall back to a plain navy surface. Swap in your own via `src/content/photos.ts`.
 - **Real map, no API key.** Leaflet + MapLibre with OpenFreeMap vector tiles (Positron by day, Fiord at night; OSM raster fallback without WebGL). Stops are real Budapest places (`src/data/places.ts`: the brief's names are mapped onto real locations); the route follows real roads via the public OSRM router (cached, straight-line fallback offline). Other stops of the network are drawn for context. The map code is lazy-loaded so sign-in stays fast.
-- **Live trip view.** The detail screen is a full-screen map with two frosted panels: on top the status bar, job id and a notification bell, plus chips that change with the phase (before: leave-by time, stops and duration, traffic; during: on time / minutes late, stops left, arrival estimate). At the bottom a sheet with a dotted stop bar (the bus moves along it), the next stop and the one action; tap the handle for all stops and job details.
-- **Punctuality is real, traffic is not.** Delay and ETA come from the clock and the driver's own status taps (`src/domain/punctuality.ts`, tested). Traffic is a clearly marked estimate (`src/data/traffic.ts`, labelled "(est.)" in the UI) derived from the start hour. It is shown as information only and deliberately does not move the leave-by time: a guessed number should not drive a real deadline.
+- **Live trip view.** The detail screen is a full-screen map with two frosted panels: on top the status bar, job id and a notification bell, plus chips that change with the phase (before: leave-by time, stops and duration; during: on time / minutes late, stops left, arrival estimate). At the bottom a sheet with a dotted stop bar (the bus moves along it), the next stop and the one action; tap the handle for all stops and job details.
+- **Punctuality is real, no guessed traffic.** Delay and ETA come from the clock and the driver's own status taps (`src/domain/punctuality.ts`, tested). An earlier hour-based traffic estimate was removed: a guessed number on a driver's screen does more harm than good.
 - **Bell = in-app notifications**: leave-by reminder (blue within an hour, red when it is time), running late, dispatcher changes. Push notifications would need a server and service worker (next steps).
 - **Theme follows the phone** (`system` by default): light by day, dark navy at night. Manual override in the menu.
 - **Operator time, not device time.** Times show in the offset written in the data (+01:00), so a driver's phone timezone cannot shift a pickup. "Today" is computed in that offset.
@@ -68,6 +68,14 @@ Navigate (Google Maps, to the next point or any stop), call dispatcher and one-t
 
 - **Horizon: today + tomorrow (tentative), configurable.** The brief says "today and the coming days". Shuttle rosters change during the day, so a driver who plans around Thursday is often wrong; the app shows today in full and tomorrow marked *Tentative*. Set `HORIZON_DAYS` in `src/domain/schedule.ts` to show more (the demo data already has days 2-3). A real build would let the operator choose.
 - **A pending dispatcher change blocks the next step, except finishing a trip already under way** (never force phone handling mid-drive just to end a trip); the change stays flagged until acknowledged.
+
+## Design notes (latest round)
+
+- Home follows the reference transit designs: a slim leave-by banner (amber "Leave now", red only when actually late), a From / To card with a round navigate button (opens Google Maps), three fact tiles (bus, passengers, stops), one main action. Call dispatch sits next to the bell on every home screen.
+- Typeface: Inter, the neutral grotesk the references use; weights capped at 700 for a calmer look.
+- Job rows carry the start time in a blue badge, like route numbers on a transit board.
+- Profile has a Large text option for drivers reading from the cradle; it scales the panels, not the map.
+- No self-registration: drivers get accounts from the operator.
 
 ## Left out (on purpose)
 
