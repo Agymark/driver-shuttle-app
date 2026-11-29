@@ -9,6 +9,7 @@ export type Route =
   | { name: 'login' }
   | { name: 'list' }
   | { name: 'detail'; id: string }
+  | { name: 'profile' }
   | { name: 'styleguide' };
 
 export function parseHash(hash: string): Route {
@@ -16,6 +17,7 @@ export function parseHash(hash: string): Route {
   const detail = /^\/assignments\/([^/]+)$/.exec(path);
   if (detail?.[1]) return { name: 'detail', id: decodeURIComponent(detail[1]) };
   if (path === '/login') return { name: 'login' };
+  if (path === '/profile') return { name: 'profile' };
   if (path === '/styleguide') return { name: 'styleguide' };
   return { name: 'list' };
 }
@@ -28,6 +30,8 @@ export function routeHref(route: Route): string {
       return '#/assignments';
     case 'detail':
       return `#/assignments/${encodeURIComponent(route.id)}`;
+    case 'profile':
+      return '#/profile';
     case 'styleguide':
       return '#/styleguide';
   }

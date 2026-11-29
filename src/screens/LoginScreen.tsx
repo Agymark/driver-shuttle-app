@@ -6,7 +6,7 @@ import { navigate } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
-import { BusIcon } from '../ui/Icons';
+import { Photo } from '../ui/Photo';
 
 const IDENTIFIER_RE = /^(?:[^\s@]+@[^\s@]+\.[^\s@]+|\+?[0-9][0-9 ()-]{5,})$/;
 const t = COPY.login;
@@ -36,13 +36,14 @@ export function LoginScreen() {
 
   return (
     <form className="login" onSubmit={submit} noValidate>
-      <div className="stack">
-        <div className="brand-mark"><BusIcon /></div>
-        <h1 className="login__name display">{BRAND.name}</h1>
-        <p className="login__tag">{BRAND.tagline}</p>
-      </div>
+      <Photo name="city" className="login__photo" shade="strong">
+        <span className="login__brand">
+          <span className="login__name display">{BRAND.name}</span>
+          <span className="login__tag">{BRAND.tagline}</span>
+        </span>
+      </Photo>
 
-      <div className="stack">
+      <div className="login__form stack">
         <Field
           id="identifier"
           label={t.identifier}

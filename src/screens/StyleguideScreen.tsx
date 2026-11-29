@@ -4,9 +4,8 @@ import { buildSeed } from '../data/seed';
 import { navigate } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { AssignmentCard } from '../ui/AssignmentCard';
-import { JourneyBlock, Tiles } from '../ui/Journey';
+import { Places } from '../ui/Journey';
 import { RouteMap } from '../ui/RouteMap';
-import { BusIcon, ClockIcon, UsersIcon } from '../ui/Icons';
 import { Button } from '../ui/Button';
 import { ChangeBanner } from '../ui/ChangeBanner';
 import { Chip, Plate, PlusDay } from '../ui/Chip';
@@ -92,17 +91,8 @@ export function StyleguideScreen() {
         <AssignmentCard assignment={sample} now={Date.parse('2026-12-02T04:50:00+01:00')} />
       </Section>
 
-      <Section title="Journey + tiles">
-        <div className="stack">
-          <JourneyBlock assignment={sample} />
-          <Tiles
-            items={[
-              { icon: <ClockIcon />, label: 'Start', value: '05:20' },
-              { icon: <BusIcon />, label: 'Bus', value: <Plate>ABC-123</Plate> },
-              { icon: <UsersIcon />, label: 'Passengers', value: '42' },
-            ]}
-          />
-        </div>
+      <Section title="Places">
+        <Places assignment={sample} withTimes />
       </Section>
 
       <Section title="Route map">

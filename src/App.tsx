@@ -3,6 +3,7 @@ import { navigate, useRoute } from './hooks/useRoute';
 import { AssignmentsScreen } from './screens/AssignmentsScreen';
 import { DetailScreen } from './screens/DetailScreen';
 import { LoginScreen } from './screens/LoginScreen';
+import { ProfileScreen } from './screens/ProfileScreen';
 import { StyleguideScreen } from './screens/StyleguideScreen';
 import { useStore } from './state/store';
 
@@ -22,5 +23,6 @@ export function App() {
   if (!signedIn) return <LoginScreen />;
   if (route.name === 'detail') return <DetailScreen id={route.id} key={route.id} />;
   if (route.name === 'login') return null;
+  if (route.name === 'profile') return <ProfileScreen />;
   return <AssignmentsScreen />;
 }

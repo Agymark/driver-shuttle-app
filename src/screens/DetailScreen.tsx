@@ -1,22 +1,23 @@
 import type { Assignment } from '../domain/types';
 import { ACTION_LABEL, STATUS_LABEL, nextStatus } from '../domain/status';
 import { journeyProgress, type JourneyProgress } from '../domain/journey';
-import { clockTimeAt, dateShort, durationMinutes, formatMinutes, itineraryDayOffsets, wallParts } from '../domain/time';
+import { clockTimeAt, dateShort, itineraryDayOffsets, wallParts } from '../domain/time';
 import { BRAND } from '../brand';
 import { COPY } from '../content/copy';
+import { photoFor } from '../content/photos';
 import { useAssignmentActions } from '../hooks/useAssignmentActions';
 import { navigate } from '../hooks/useRoute';
 import { useStore } from '../state/store';
-import { Button, LinkButton } from '../ui/Button';
+import { Button, IconButton, LinkButton } from '../ui/Button';
 import { ChangeBanner } from '../ui/ChangeBanner';
-import { Chip, Plate, PlusDay, StatusChip } from '../ui/Chip';
-import { ArrowRightIcon, BusIcon, CheckIcon, NavIcon, PhoneIcon, UsersIcon } from '../ui/Icons';
-import { JourneyBlock, Tiles } from '../ui/Journey';
-import { MenuButton } from '../ui/MenuSheet';
+import { PlusDay } from '../ui/Chip';
+import { ArrowRightIcon, BackIcon, CheckIcon, NavIcon, PhoneIcon } from '../ui/Icons';
+import { Places } from '../ui/Journey';
+import { Photo } from '../ui/Photo';
 import { RouteMap } from '../ui/RouteMap';
 import { Screen, Section } from '../ui/Screen';
 import { StatusStepper } from '../ui/StatusStepper';
-import { endClock, formatId, mapsUrl, navTarget, startClock, typeLabel } from '../ui/view';
+import { formatId, mapsUrl, navTarget, typeLabel } from '../ui/view';
 
 const t = COPY.detail;
 const j = COPY.journey;
@@ -46,7 +47,6 @@ export function DetailScreen({ id }: { id: string }) {
   const history = a.statusHistory ?? [];
   const canUndo = !locked && history.length > 0;
   const progress = journeyProgress(a, now);
-  const startDate = wallParts(a.start.time).date;
 
   const bottomBar =
     canAct || canUndo ? (
@@ -56,36 +56,38 @@ export function DetailScreen({ id }: { id: string }) {
       </>
     ) : undefined;
 
+  const header = (
+    <Photo name={photoFor(a)} className="detail-head" shade="strong">
+      <IconButton label={t.backToList} onClick={back}>
+        <BackIcon />
+      </IconButton>
+      <span className="detail-head__text">
+        <span className="detail-head__sub">{typeLabel(a)} · {dateShort(wallParts(a.start.time).date)}</span>
+        <span className="detail-head__title display">{formatId(a.id)}</span>
+      </span>
+      <span className="hero__status">{a.cancelled ? t.cancelled : STATUS_LABEL[a.status]}</span>
+    </Photo>
+  );
+
   return (
-    <Screen title={formatId(a.id)} onBack={back} backLabel={t.backToList} actions={<MenuButton />} bottomBar={bottomBar}>
+    <Screen header={header} bottomBar={bottomBar}>
       {change && <ChangeBanner change={change} onAcknowledge={() => acknowledge(a)} />}
-
-      <div className="row">
-        <StatusChip status={a.status} cancelled={a.cancelled} large />
-        <Chip>{typeLabel(a)}</Chip>
-        <Chip>{dateShort(startDate)}</Chip>
-      </div>
-
-      <RouteMap seed={a.id} stops={a.itinerary} position={progress.position} nextIndex={progress.nextIndex}>
-        <ProgressCard assignment={a} progress={progress} />
-      </RouteMap>
 
       {!a.cancelled && <StatusStepper status={a.status} />}
 
-      <JourneyBlock assignment={a} />
+      <Places assignment={a} withTimes />
 
-      <Tiles
-        items={[
-          { icon: <BusIcon />, label: j.bus, value: <Plate>{a.bus.plate}</Plate> },
-          { icon: <UsersIcon />, label: j.pax, value: <span className="mono">{a.passengers}</span> },
-          { icon: <UsersIcon />, label: j.seats, value: <span className="mono">{a.bus.seats}</span> },
-        ]}
-      />
+      <RouteMap seed={a.id} stops={a.itinerary} position={progress.position} nextIndex={progress.nextIndex} />
 
-      <div className="panel">
-        <span className="eyebrow">{t.client}</span>
-        <span className="panel__value">{a.client}</span>
-      </div>
+      <Section title={t.itinerary}>
+        <StopList assignment={a} progress={progress} />
+      </Section>
+
+      <dl className="facts">
+        <div><dt>{t.client}</dt><dd>{a.client}</dd></div>
+        <div><dt>{j.bus}</dt><dd>{a.bus.plate} · {t.seats(a.bus.seats)}</dd></div>
+        <div><dt>{j.pax}</dt><dd>{a.passengers}</dd></div>
+      </dl>
 
       {a.notes && (
         <div className="note">
@@ -94,15 +96,11 @@ export function DetailScreen({ id }: { id: string }) {
         </div>
       )}
 
-      <Section title={t.itinerary}>
-        <StopList assignment={a} progress={progress} />
-      </Section>
-
       <div className="grid-2">
-        <LinkButton variant="dark" href={mapsUrl(navTarget(a))} target="_blank" rel="noreferrer" icon={<NavIcon />}>
+        <LinkButton href={mapsUrl(navTarget(a))} target="_blank" rel="noreferrer" icon={<NavIcon />}>
           {t.navigate}
         </LinkButton>
-        <LinkButton variant="dark" href={`tel:${BRAND.dispatcherPhone.replace(/\s/g, '')}`} icon={<PhoneIcon />}>
+        <LinkButton href={`tel:${BRAND.dispatcherPhone.replace(/\s/g, '')}`} icon={<PhoneIcon />}>
           {t.call}
         </LinkButton>
       </div>
@@ -123,40 +121,12 @@ export function DetailScreen({ id }: { id: string }) {
   );
 }
 
-function ProgressCard({ assignment: a, progress }: { assignment: Assignment; progress: JourneyProgress }) {
-  const pct = progress.total > 1 ? Math.round((progress.position / (progress.total - 1)) * 100) : 0;
-  const next = progress.nextIndex !== null ? a.itinerary[progress.nextIndex] : undefined;
-  return (
-    <div className="progress glass">
-      <div className="progress__head">
-        <span className="progress__title">{j.progress}</span>
-        <span className="dim">{j.stopsOf(progress.passed, progress.total)}</span>
-      </div>
-      <div className="progress__bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={j.progress}>
-        <span style={{ width: `${pct}%` }} />
-      </div>
-      <div className="progress__foot">
-        <div>
-          <span className="eyebrow">{next ? `${j.next} · ${next.stop}` : j.done}</span>
-          <span className="progress__big mono">{next ? next.time : endClock(a)}</span>
-        </div>
-        <div className="progress__right">
-          <span className="eyebrow">{startClock(a)} → {endClock(a)}</span>
-          <span className="progress__big mono">{formatMinutes(durationMinutes(a.start.time, a.end.time))}</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function StopList({ assignment: a, progress }: { assignment: Assignment; progress: JourneyProgress }) {
   const days = itineraryDayOffsets(a.itinerary);
-  const last = a.itinerary.length - 1;
   return (
     <ol className="stops">
       {a.itinerary.map((stop, i) => {
         const state = i < progress.passed ? 'done' : i === progress.nextIndex ? 'next' : 'todo';
-        const tag = i === 0 ? j.pickup : i === last ? j.dropoff : null;
         return (
           <li className="stop" data-state={state} key={`${stop.time}-${stop.stop}-${i}`}>
             <span className="stop__time mono">
@@ -166,14 +136,9 @@ function StopList({ assignment: a, progress }: { assignment: Assignment; progres
             <span className="stop__rail">
               <span className="stop__dot">{state === 'done' && <CheckIcon />}</span>
             </span>
-            <span className="stop__body">
-              <span className="stop__name">{stop.stop}</span>
-              {(tag || state === 'next') && (
-                <span className="stop__tags">
-                  {state === 'next' && <span className="stop__tag stop__tag--next">{j.next}</span>}
-                  {tag && <span className="stop__tag">{tag}</span>}
-                </span>
-              )}
+            <span className="stop__name">
+              {stop.stop}
+              {state === 'next' && <span className="stop__tag">{j.next}</span>}
             </span>
           </li>
         );

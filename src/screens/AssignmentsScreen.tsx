@@ -1,71 +1,58 @@
 import type { Assignment } from '../domain/types';
 import type { PendingChange } from '../domain/changes';
-import { ACTION_LABEL } from '../domain/status';
-import { dateShort, dayLabel, wallParts } from '../domain/time';
-import { BRAND } from '../brand';
+import { ACTION_LABEL, STATUS_LABEL } from '../domain/status';
+import { dayLabel, wallParts } from '../domain/time';
 import { COPY } from '../content/copy';
+import { photoFor } from '../content/photos';
 import { useAssignmentActions } from '../hooks/useAssignmentActions';
 import { useOnline } from '../hooks/useOnline';
-import { navigate, routeHref } from '../hooks/useRoute';
+import { navigate, useRoute } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { AssignmentCard } from '../ui/AssignmentCard';
 import { Button } from '../ui/Button';
-import { Plate, StatusChip } from '../ui/Chip';
-import { ArrowRightIcon, BusIcon, CalendarIcon, CheckIcon, ClockIcon, NavIcon, PhoneIcon, RouteIcon, UsersIcon } from '../ui/Icons';
-import { JourneyBlock, QuickActions, Tiles } from '../ui/Journey';
-import { MenuButton } from '../ui/MenuSheet';
+import { PlusDay } from '../ui/Chip';
+import { ArrowRightIcon, BusIcon, CheckIcon } from '../ui/Icons';
+import { Places } from '../ui/Journey';
+import { Photo } from '../ui/Photo';
 import { Screen } from '../ui/Screen';
-import { mapsUrl, navTarget, startClock } from '../ui/view';
+import { TabBar } from '../ui/TabBar';
+import { crossesMidnight, endClock, startClock } from '../ui/view';
 
 const t = COPY.list;
 
 export function AssignmentsScreen() {
   const { state, schedule, pending, now } = useStore();
+  const route = useRoute();
   const online = useOnline();
   const hero = schedule.nextUp;
-  const firstName = state.session?.driver.name.split(' ')[0] ?? 'Driver';
+  const name = state.session?.driver.name ?? 'Driver';
+  const initials = name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
   const hour = new Date(now + schedule.offset * 60_000).getUTCHours();
 
-  // The hero already shows the next job, so it is not repeated in the list.
+  // The hero shows the next job, so it is not repeated in the list.
   const groups = schedule.groups
     .map((g) => ({ ...g, assignments: g.assignments.filter((a) => a.id !== hero?.id) }))
     .filter((g) => g.assignments.length > 0);
 
-  const summary = [
-    schedule.visibleCount === 0 ? t.nothing : t.openJobs(schedule.visibleCount),
-    schedule.completedToday > 0 && t.doneToday(schedule.completedToday),
-    pending.size > 0 && t.attention(pending.size),
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const attention = pending.size;
 
   return (
-    <Screen title={t.title} actions={<MenuButton />} banner={!online && <div className="offline" role="status">{t.offline}</div>}>
-      <div className="sky">
-        <p className="sky__greet">
-          {COPY.greeting(hour)}, {firstName}
-        </p>
-        <h2 className="sky__headline display">
-          {hero ? COPY.headline[hero.status](startClock(hero)) : schedule.completedToday > 0 ? t.allDoneTitle : t.emptyTitle}
-        </h2>
-        <p className="sky__summary">{summary}</p>
-        {hero && <HeroCard assignment={hero} pending={pending.get(hero.id)} todayKey={schedule.todayKey} />}
-      </div>
-
-      {hero && (
-        <section aria-label={COPY.journey.quickTitle}>
-          <div className="section-head">
-            <h2 className="section-head__title">{COPY.journey.quickTitle}</h2>
+    <Screen
+      header={
+        <header className="home-head">
+          <a className="avatar" href="#/profile" aria-label={COPY.tabs.profile}>{initials}</a>
+          <div className="home-head__text">
+            <p className="dim">{COPY.greeting(hour)}</p>
+            <h1 className="home-head__name display">{name}</h1>
           </div>
-          <QuickActions
-            items={[
-              { icon: <NavIcon />, label: COPY.detail.navigate, href: mapsUrl(navTarget(hero)), external: true },
-              { icon: <PhoneIcon />, label: COPY.detail.call, href: `tel:${BRAND.dispatcherPhone.replace(/\s/g, '')}` },
-              { icon: <RouteIcon />, label: COPY.journey.route, href: routeHref({ name: 'detail', id: hero.id }) },
-            ]}
-          />
-        </section>
-      )}
+        </header>
+      }
+      banner={!online && <div className="offline" role="status">{t.offline}</div>}
+      footer={<TabBar route={route} />}
+    >
+      {attention > 0 && <p className="notice" role="status">{t.attention(attention)}</p>}
+
+      {hero && <HeroCard assignment={hero} pending={pending.get(hero.id)} todayKey={schedule.todayKey} />}
 
       {groups.map((group) => (
         <section className="stack" key={group.key + group.kind} aria-label={group.label}>
@@ -82,6 +69,7 @@ export function AssignmentsScreen() {
       {!hero && groups.length === 0 && (
         <div className="empty">
           {schedule.completedToday > 0 ? <CheckIcon className="empty__icon" /> : <BusIcon className="empty__icon" />}
+          <h2 className="empty__title display">{schedule.completedToday > 0 ? t.allDoneTitle : t.emptyTitle}</h2>
           <p>{schedule.completedToday > 0 ? t.allDoneBody : t.emptyBody}</p>
         </div>
       )}
@@ -93,44 +81,38 @@ function HeroCard({ assignment: a, pending, todayKey }: { assignment: Assignment
   const { advance } = useAssignmentActions();
   const action = ACTION_LABEL[a.status];
   const open = (): void => navigate({ name: 'detail', id: a.id });
-  const date = wallParts(a.start.time).date;
+  const day = dayLabel(wallParts(a.start.time).date, todayKey);
 
   return (
-    <section className="hero glass" aria-label={t.nextUp}>
-      <div className="hero__kicker">
-        <span className="eyebrow">
-          {a.status === 'not_started' ? t.nextUp : t.now} · {dayLabel(date, todayKey)}
-        </span>
-        <StatusChip status={a.status} />
-      </div>
+    <section className="hero" aria-label={t.nextUp}>
+      <button type="button" className="hero__open" onClick={open} aria-label={`${t.details}: ${a.start.place}`}>
+        <Photo name={photoFor(a)} className="hero__photo" shade="strong">
+          <span className="hero__tag">{a.status === 'not_started' ? t.nextUp : t.now} · {day}</span>
+          <span className="hero__status">{a.cancelled ? COPY.detail.cancelled : STATUS_LABEL[a.status]}</span>
+          <span className="hero__time">
+            {startClock(a)}
+            <span className="hero__end">
+              → {endClock(a)}
+              {crossesMidnight(a) && <PlusDay />}
+            </span>
+          </span>
+        </Photo>
+      </button>
 
-      <JourneyBlock assignment={a} />
-
-      <Tiles
-        items={[
-          { icon: <ClockIcon />, label: COPY.journey.start, value: <span className="mono">{startClock(a)}</span> },
-          { icon: <BusIcon />, label: COPY.journey.bus, value: <Plate>{a.bus.plate}</Plate> },
-          { icon: <UsersIcon />, label: COPY.journey.pax, value: <span className="mono">{a.passengers}</span> },
-        ]}
-      />
-      <p className="hero__date dim">
-        <CalendarIcon /> {dateShort(date)} · {COPY.types[a.type]}
-      </p>
-
-      {pending ? (
-        <Button variant="primary" onClick={open} iconEnd={<ArrowRightIcon />}>
-          {t.reviewFirst}
-        </Button>
-      ) : (
-        action && (
-          <Button variant="primary" onClick={() => advance(a)} iconEnd={<ArrowRightIcon />}>
-            {action}
+      <div className="hero__body">
+        <Places assignment={a} />
+        {pending ? (
+          <Button variant="primary" onClick={open} iconEnd={<ArrowRightIcon />}>
+            {t.reviewFirst}
           </Button>
-        )
-      )}
-      <Button variant="quiet" onClick={open}>
-        {t.details}
-      </Button>
+        ) : (
+          action && (
+            <Button variant="primary" onClick={() => advance(a)} iconEnd={<ArrowRightIcon />}>
+              {action}
+            </Button>
+          )
+        )}
+      </div>
     </section>
   );
 }

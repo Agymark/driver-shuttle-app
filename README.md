@@ -19,7 +19,7 @@ Sign in with any email/phone and a password of 4+ characters (mock).
 
 ## Try the interesting parts
 
-Open the menu (top right) -> **Demo - dispatcher simulator**:
+Open **Profile -> Demo tools**:
 
 - **Change next job** - the dispatcher edits the next job (3 rotating variants). A banner shows before/after, and status buttons stay locked until the driver taps *Got it*.
 - **Cancel next job**, **Add job past midnight** (23:30 -> 00:40 +1 day), **Clear all** (empty state).
@@ -31,7 +31,9 @@ Status taps, acknowledgements, theme and the demo clock all survive a reload.
 ## Key decisions
 
 - **Driver-first UI.** One primary action per screen, 64 px main button, 48-56 px tap targets, large tabular times, high contrast in both themes. One tap on the home screen advances the next job; a toast offers Undo for 7 s, and the detail screen keeps an *Undo last step*.
-- **Look.** Deep transit blue with a magenta highlight (plates, "next stop"), soft 24-32 px corners, Plus Jakarta Sans with tabular figures for times. Home is laid out like a journey planner: pickup/drop-off block with a round navigate button, three glanceable tiles, one big pill action, quick access row. A frosted-glass card sits on a gradient header and on the route map.
+- **Look.** Real photography carries the mood (login, next-job card, detail header); everything else is plain white cards. Deep transit blue, magenta only for "next stop" and +1 day, 24-32 px corners, Plus Jakarta Sans with tabular figures for times.
+- **Simple navigation.** Two tabs (Jobs, Profile) instead of a hamburger menu. Profile holds appearance, sign-out and the demo tools (collapsed). One status indicator per screen, one big action per screen.
+- **Photos** are hot-linked from Unsplash (free licence, credited in Profile). They are decorative; if they fail to load (offline) the cards fall back to a plain navy surface. Swap in your own via `src/content/photos.ts`.
 - **Route map without a map SDK.** The detail screen draws a schematic SVG route (deterministic per job, works offline) with the bus position. Between stops the position is estimated from scheduled stop times (`src/domain/journey.ts`, tested) because there is no GPS in the prototype; the props are shaped so a real map can replace it.
 - **Theme follows the phone** (`system` by default): light by day, dark navy at night. Manual override in the menu.
 - **Operator time, not device time.** Times show in the offset written in the data (+01:00), so a driver's phone timezone cannot shift a pickup. "Today" is computed in that offset.
@@ -69,13 +71,13 @@ Everything visual is driven from three files, so a re-skin does not touch compon
 | App name, tagline, dispatcher phone, default theme | `src/brand.ts` |
 | Every visible text (wording, translation) | `src/content/copy.ts` |
 
-Open **`#/styleguide`** (menu -> *Design system*) to see every token and component in both themes while you edit.
+Open **`#/styleguide`** (Profile -> *Design system* link at the bottom) to see every token and component in both themes while you edit.
 
 Tokens are layered: *brand* -> *theme* -> *semantic*. Components only use semantic tokens (`--accent`, `--surface`, `--radius`...), never raw colours. CSS uses cascade layers (`tokens, reset, layout, components, screens, utilities`), so an override in a later layer always wins without `!important`.
 
 Quick examples: set `--brand-display-case: none` for sentence-case headings; `--brand-press-depth: 0` for flat buttons; change `--brand-accent` to re-colour every action, plate and highlight.
 
-UI primitives in `src/ui` (`Button`, `LinkButton`, `IconButton`, `Chip`, `StatusChip`, `Plate`, `Field`, `Screen`, `Section`, `Sheet`) are the only places that own markup + class names; screens compose them.
+UI primitives in `src/ui` (`Button`, `LinkButton`, `IconButton`, `Chip`, `StatusChip`, `Plate`, `Field`, `Photo`, `Screen`, `Section`, `TabBar`) are the only places that own markup + class names; screens compose them.
 
 ## Structure
 
@@ -83,8 +85,8 @@ UI primitives in `src/ui` (`Button`, `LinkButton`, `IconButton`, `Chip`, `Status
 src/domain   pure logic: types, time, status, schedule, change diffing (unit tested)
 src/state    reducer, storage validation, store provider
 src/data     seed data and dispatcher simulator
-src/screens  Login, Assignments, Detail, Styleguide
-src/ui       primitives (Button, Chip, Field, Screen, Sheet) + cards, banners, stepper, menu, toast
+src/screens  Login, Assignments, Detail, Profile, Styleguide
+src/ui       primitives (Button, Chip, Field, Photo, Screen, TabBar) + cards, banners, stepper, toast
 src/styles   tokens.css, reset, layout, components, screens (cascade layers)
 src/brand.ts brand config      src/content/copy.ts  all UI text
 ```

@@ -18,7 +18,7 @@ interface Props {
 }
 
 const W = 360;
-const H = 300;
+const H = 230;
 
 function hash(text: string): number {
   let h = 2166136261;
@@ -45,9 +45,8 @@ export function RouteMap({ seed, stops, position, nextIndex, children }: Props) 
     const points: Pt[] = Array.from({ length: n }, (_, i) => {
       const t = i / (n - 1);
       const x = 46 + t * (W - 92) + (rand() - 0.5) * 30;
-      // Keep the route in the upper part: the progress card covers the bottom.
-      const y = 140 - t * 96 + (rand() - 0.5) * 36;
-      return [Math.round(x), Math.round(Math.min(150, Math.max(34, y)))];
+      const y = 178 - t * 120 + (rand() - 0.5) * 34;
+      return [Math.round(x), Math.round(Math.min(190, Math.max(44, y)))];
     });
     // Street-like legs: horizontal, then vertical, between consecutive stops.
     const legs: Pt[][] = points.slice(1).map((p, i) => {
