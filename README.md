@@ -6,6 +6,13 @@ A mobile-first web app for shuttle/coach drivers: sign in, see today's and upcom
 
 **Stack:** Vite, React 19, TypeScript (strict), plain CSS with design tokens. No backend: data is local JSON seeded in code and persisted to `localStorage`.
 
+<p align="center">
+  <img src="docs/screens/today-light.jpg" width="200" alt="Today: next trip, leave-by time, pinned main action">
+  <img src="docs/screens/driving-light.jpg" width="200" alt="Driving view: next turn, next and following stop">
+  <img src="docs/screens/trips-light.jpg" width="200" alt="Trips: today, upcoming, past">
+  <img src="docs/screens/driving-dark.jpg" width="200" alt="Driving view in dark mode">
+</p>
+
 ## Run it
 
 ```bash
