@@ -154,7 +154,6 @@ export const COPY = {
   },
   gate: {
     opensAt: (time: string) => `Available from ${time}`,
-    why: (min: number) => `Trips unlock ${min} min before pickup.`,
     busy: 'Finish your current trip first',
   },
   today: {

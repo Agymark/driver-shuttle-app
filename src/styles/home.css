@@ -616,16 +616,11 @@
     vertical-align: -3px;
     color: var(--ok);
   }
-  /* Start button before the start window: locked, with the reason under it */
+  /* Start button before the start window: locked, saying from when */
   .gate {
     display: flex;
     flex-direction: column;
     gap: 6px;
-  }
-  .gate__why {
-    font-size: 13px;
-    color: var(--text-dim);
-    text-align: center;
   }
 
   /* Dispatcher change waiting: one amber, tappable card */
@@ -698,13 +693,6 @@
   .cta-bar .btn--primary:disabled {
     /* Opaque so content scrolling underneath never shows through */
     background: var(--surface-2);
-  }
-  .cta-bar .gate__why {
-    align-self: center;
-    padding: 4px 12px;
-    border-radius: var(--radius-pill);
-    background: var(--surface);
-    box-shadow: var(--shadow);
   }
 
   /* Profile: the same page as Today / Trips, settings as flat rows */
