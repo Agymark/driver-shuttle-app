@@ -6,7 +6,12 @@ import { useMemo, useSyncExternalStore } from 'react';
  * without server rewrites, and gives the browser back button for free.
  */
 export type Route =
-  { name: 'login' } | { name: 'list' } | { name: 'detail'; id: string } | { name: 'profile' } | { name: 'styleguide' };
+  | { name: 'login' }
+  | { name: 'list' }
+  | { name: 'trips' }
+  | { name: 'detail'; id: string }
+  | { name: 'profile' }
+  | { name: 'styleguide' };
 
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '');
@@ -14,6 +19,7 @@ export function parseHash(hash: string): Route {
   if (detail?.[1]) return { name: 'detail', id: decodeURIComponent(detail[1]) };
   if (path === '/login') return { name: 'login' };
   if (path === '/profile') return { name: 'profile' };
+  if (path === '/trips') return { name: 'trips' };
   if (path === '/styleguide') return { name: 'styleguide' };
   return { name: 'list' };
 }
@@ -26,6 +32,8 @@ export function routeHref(route: Route): string {
       return '#/assignments';
     case 'detail':
       return `#/assignments/${encodeURIComponent(route.id)}`;
+    case 'trips':
+      return '#/trips';
     case 'profile':
       return '#/profile';
     case 'styleguide':
@@ -61,7 +69,7 @@ const RETURN_KEY = 'waybill-return';
 
 /** Remember a deep link opened while signed out, to continue there after sign-in. */
 export function rememberReturn(route: Route): void {
-  if (route.name !== 'detail' && route.name !== 'profile') return;
+  if (route.name !== 'detail' && route.name !== 'profile' && route.name !== 'trips') return;
   try {
     sessionStorage.setItem(RETURN_KEY, routeHref(route));
   } catch {

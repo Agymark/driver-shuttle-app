@@ -10,7 +10,8 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 setWorkerUrl(workerUrl);
 import type { ItineraryStop } from '../../domain/types';
 import { NETWORK, locate, type LatLng } from '../../data/places';
-import { cachedRoute, fetchRoute, pointOnRoute, toPlacedPosition } from './routing';
+import { cachedRoute, fetchRoute, pointOnRoute, toPlacedPosition, type RoadRoute } from './routing';
+import { guide, type Guidance } from './guidance';
 
 /**
  * Real map (OpenStreetMap data, OpenFreeMap vector basemap, no API key) with the job's route on real
@@ -18,6 +19,8 @@ import { cachedRoute, fetchRoute, pointOnRoute, toPlacedPosition } from './routi
  *
  * - `hero`: static overview on the home card.
  * - `fill`: full-screen, pannable trip map with a recenter button.
+ * - `nav`: driving view; follows the bus (an arrow facing the direction of travel) and
+ *   reports turn-by-turn guidance through `onGuide`.
  * `padTop` / `padBottom` keep the route clear of the panels drawn over it.
  */
 interface Props {
@@ -25,9 +28,10 @@ interface Props {
   position: number;
   nextIndex: number | null;
   passed: number;
-  mode: 'hero' | 'fill' | 'card';
+  mode: 'hero' | 'fill' | 'card' | 'nav';
   padTop?: number;
   padBottom?: number;
+  onGuide?: (g: Guidance | null) => void;
   children?: ReactNode;
 }
 
@@ -48,6 +52,8 @@ function hasWebGL(): boolean {
     return false;
   }
 }
+const ARROW_SVG =
+  '<svg viewBox="0 0 24 24"><path d="M12 2.5 20 21l-8-4.2L4 21z" fill="currentColor" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const BUS_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="14" rx="3"/><path d="M3 11h18M7 17.5V20M17 17.5V20"/></svg>';
 
@@ -55,7 +61,17 @@ const CITY_CENTER: LatLng = [47.4979, 19.0402];
 
 const themeOf = (): 'light' | 'dark' => (document.documentElement.dataset['theme'] === 'dark' ? 'dark' : 'light');
 
-export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, padBottom = 0, children }: Props) {
+export function MapView({
+  stops,
+  position,
+  nextIndex,
+  passed,
+  mode,
+  padTop = 0,
+  padBottom = 0,
+  onGuide,
+  children,
+}: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const routeLayer = useRef<L.LayerGroup | null>(null);
@@ -63,7 +79,8 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
   const refit = useRef<(animate: boolean) => void>(() => undefined);
   /** Once the driver pans or zooms, stop auto-fitting until they tap recenter. */
   const userMoved = useRef(false);
-  const interactive = mode === 'fill';
+  const interactive = mode === 'fill' || mode === 'nav';
+  const nav = mode === 'nav';
 
   // Stops that we can place; unknown names are simply not drawn.
   const placed = useMemo(
@@ -76,15 +93,16 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
   const points = useMemo(() => placed.map((p) => p.at), [placed]);
   const pointsKey = points.map((p) => p.join(',')).join(';');
   // Road geometry; straight lines until (or unless) the router answers.
-  const [road, setRoad] = useState<{ key: string; line: LatLng[] } | null>(null);
-  const line = useMemo(
-    () => (road?.key === pointsKey ? road.line : (cachedRoute(points) ?? points)),
+  const [road, setRoad] = useState<{ key: string; route: RoadRoute } | null>(null);
+  const route = useMemo<RoadRoute>(
+    () => (road?.key === pointsKey ? road.route : (cachedRoute(points) ?? { line: points, steps: [] })),
     [road, pointsKey, points],
   );
+  const line = route.line;
   useEffect(() => {
     const ctrl = new AbortController();
-    void fetchRoute(points, ctrl.signal).then((geometry) => {
-      if (geometry) setRoad({ key: pointsKey, line: geometry });
+    void fetchRoute(points, ctrl.signal).then((r) => {
+      if (r) setRoad({ key: pointsKey, route: r });
     });
     return () => ctrl.abort();
   }, [points, pointsKey]);
@@ -159,7 +177,7 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
   const fit = useCallback(
     (animate: boolean): void => {
       const m = map.current;
-      if (!m || line.length === 0 || userMoved.current) return;
+      if (!m || line.length === 0 || userMoved.current || nav) return;
       m.fitBounds(L.latLngBounds(line), {
         paddingTopLeft: [20, padTop + 16],
         paddingBottomRight: [20, padBottom + 16],
@@ -167,12 +185,11 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
         maxZoom: 16,
       });
     },
-    [line, padTop, padBottom],
+    [line, padTop, padBottom, nav],
   );
 
   // Fit the route whenever its geometry or the free space changes.
   useEffect(() => {
-    refit.current = fit;
     fit(false);
   }, [fit]);
 
@@ -206,21 +223,44 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
     }
   }, [line, placed, passed, nextIndex, stops.length]);
 
-  // Bus marker glides along the road.
+  const placedPos = toPlacedPosition(
+    position,
+    placed.map((p) => p.i),
+  );
+  const guidance = useMemo(
+    () => (nav ? guide(line, route.steps, points, placedPos) : null),
+    [nav, line, route.steps, points, placedPos],
+  );
+  useEffect(() => {
+    onGuide?.(guidance);
+  }, [guidance, onGuide]);
+
+  /** Driving view: keep the bus in the lower part of the free area, like a sat-nav. */
+  const follow = useCallback(
+    (at: LatLng, animate: boolean): void => {
+      const m = map.current;
+      if (!m || userMoved.current) return;
+      const zoom = 16.5;
+      const h = m.getSize().y;
+      const target = padTop + (h - padTop - padBottom) * 0.68;
+      const center = m.unproject(m.project(at, zoom).add(L.point(0, h / 2 - target)), zoom);
+      m.setView(center, zoom, { animate, duration: 0.8 });
+    },
+    [padTop, padBottom],
+  );
+
+  // Bus marker glides along the road; in the driving view it is an arrow facing the travel direction.
   useEffect(() => {
     const m = map.current;
     if (!m || points.length === 0) return;
-    const at = pointOnRoute(
-      line,
-      points,
-      toPlacedPosition(
-        position,
-        placed.map((p) => p.i),
-      ),
-    );
+    const at = guidance?.at ?? pointOnRoute(line, points, placedPos);
     if (!bus.current) {
       bus.current = L.marker(at, {
-        icon: L.divIcon({ className: 'lm-bus', html: `<span>${BUS_SVG}</span>`, iconSize: [36, 36] }),
+        icon: L.divIcon({
+          className: nav ? 'lm-arrow' : 'lm-bus',
+          html: `<span>${nav ? ARROW_SVG : BUS_SVG}</span>`,
+          iconSize: nav ? [44, 44] : [36, 36],
+        }),
         interactive: false,
         keyboard: false,
         zIndexOffset: 1000,
@@ -228,7 +268,20 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
     } else {
       bus.current.setLatLng(at);
     }
-  }, [line, points, position, placed]);
+    if (nav) {
+      const inner = bus.current.getElement()?.querySelector('span');
+      if (inner) inner.style.transform = `rotate(${guidance?.heading ?? 0}deg)`;
+      follow(at, true);
+    }
+  }, [line, points, placedPos, guidance, nav, follow]);
+
+  useEffect(() => {
+    refit.current = nav
+      ? () => {
+          if (guidance) follow(guidance.at, false);
+        }
+      : fit;
+  }, [nav, guidance, follow, fit]);
 
   const style = { '--map-pad-bottom': `${padBottom}px`, '--map-pad-top': `${padTop}px` } as CSSProperties;
 
@@ -246,9 +299,10 @@ export function MapView({ stops, position, nextIndex, passed, mode, padTop = 0, 
           className="lmap__recenter"
           onClick={() => {
             userMoved.current = false;
-            fit(true);
+            if (nav && guidance) follow(guidance.at, true);
+            else fit(true);
           }}
-          aria-label="Show the whole route"
+          aria-label={nav ? 'Follow the bus' : 'Show the whole route'}
         >
           <svg
             viewBox="0 0 24 24"

@@ -58,8 +58,8 @@
     min-height: var(--tap-primary);
     width: 100%;
     padding: 0 8px 0 var(--space-5);
-    background: var(--accent);
-    color: var(--on-accent);
+    background: var(--primary);
+    color: var(--on-primary);
     border: 0;
     font-family: var(--font-display);
     font-weight: var(--brand-display-weight);
@@ -83,7 +83,7 @@
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: rgb(255 255 255 / 0.18);
+    background: color-mix(in srgb, var(--on-primary) 18%, transparent);
   }
   .btn__end svg {
     width: 24px;
@@ -157,7 +157,7 @@
     min-height: 34px;
   }
   :root[data-theme='dark'] .chip[data-tone='accent'] {
-    color: #8db6ff;
+    color: var(--accent);
   }
 
   .plate {
@@ -337,7 +337,7 @@
   .tabbar {
     flex-shrink: 0;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     background: var(--surface);
     border-top: 1px solid var(--line);
     padding-bottom: env(safe-area-inset-bottom);
@@ -358,10 +358,7 @@
     height: 24px;
   }
   .tabbar__item[aria-current='page'] {
-    color: var(--accent);
-  }
-  :root[data-theme='dark'] .tabbar__item[aria-current='page'] {
-    color: #8db6ff;
+    color: var(--text);
   }
 
   /* ---------- Toast ---------- */

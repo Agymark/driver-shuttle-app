@@ -12,12 +12,12 @@
 @layer tokens {
   /* ---------- 1. BRAND ---------- */
   :root {
-    --brand-accent: #0b4ea2; /* primary: actions, route line, badges */
+    --brand-accent: #9a1ff0; /* signal purple (app icon): route line, current trip, links */
     --brand-accent-ink: #ffffff; /* text on the primary colour */
-    --brand-accent-2: #e0157f; /* secondary highlight: plates, "next" */
+    --brand-accent-2: #9a1ff0; /* "next" highlights share the one signal colour */
     --brand-accent-2-ink: #ffffff;
-    --brand-ok: #12a150;
-    --brand-alert: #e5484d;
+    --brand-ok: #05a357;
+    --brand-alert: #e11900;
     --brand-info: #2f7bea;
     --brand-warn: #ffb020; /* time to leave: amber, not error red */
     --brand-warn-ink: #1f1400;
@@ -30,7 +30,7 @@
     --brand-display-stretch: 100%;
     --brand-display-weight: 700;
     --brand-display-case: none; /* uppercase | none */
-    --brand-display-tracking: -0.02em;
+    --brand-display-tracking: -0.03em; /* tight like Uber Move Display */
 
     --brand-radius: 24px; /* base corner radius; sm/lg scale from it */
     --brand-press-depth: 0px; /* hard shadow under primary buttons, 0 = flat */
@@ -40,18 +40,18 @@
   /* ---------- 2. THEME ---------- */
   :root,
   :root[data-theme='light'] {
-    --theme-bg: #f1f4f9;
+    --theme-bg: #f3f3f3;
     --theme-surface: #ffffff;
-    --theme-surface-2: #eef2f7;
-    --theme-line: #e1e6ee;
-    --theme-text: #0d1b2e;
-    --theme-text-dim: #5a6778;
-    --theme-text-faint: #97a2b2;
-    --theme-press-shadow: #072f66;
-    --theme-backdrop: rgb(13 27 46 / 0.42);
-    --theme-shadow: 0 1px 2px rgb(13 27 46 / 0.04), 0 8px 24px rgb(13 27 46 / 0.06);
+    --theme-surface-2: #eeeeee;
+    --theme-line: #e8e8e8;
+    --theme-text: #000000;
+    --theme-text-dim: #5e5e5e;
+    --theme-text-faint: #a6a6a6;
+    --theme-press-shadow: #000;
+    --theme-backdrop: rgb(0 0 0 / 0.42);
+    --theme-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px rgb(0 0 0 / 0.07);
 
-    --theme-glass: rgb(255 255 255 / 0.72);
+    --theme-glass: rgb(255 255 255 / 0.9);
     --theme-glass-line: rgb(255 255 255 / 0.65);
     --theme-map-bg: #f5f5f3;
     --theme-map-street: #dde3ec;
@@ -67,18 +67,18 @@
   }
 
   :root[data-theme='dark'] {
-    --theme-bg: #060e1a;
-    --theme-surface: #0d1a2c;
-    --theme-surface-2: #14243a;
-    --theme-line: #22344d;
-    --theme-text: #eef3fa;
-    --theme-text-dim: #b6c2d2;
-    --theme-text-faint: #62738a;
+    --theme-bg: #000000;
+    --theme-surface: #141414;
+    --theme-surface-2: #222222;
+    --theme-line: #2e2e2e;
+    --theme-text: #ffffff;
+    --theme-text-dim: #b3b3b3;
+    --theme-text-faint: #6b6b6b;
     --theme-press-shadow: #000;
     --theme-backdrop: rgb(0 0 0 / 0.6);
     --theme-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.35);
 
-    --theme-glass: rgb(12 20 34 / 0.86);
+    --theme-glass: rgb(20 20 20 / 0.92);
     --theme-glass-line: rgb(255 255 255 / 0.12);
     --theme-map-bg: #161d29;
     --theme-map-street: #242e3f;
@@ -91,10 +91,10 @@
     --theme-map-water: #173552;
     --theme-map-label: #8f9bb0;
 
-    --brand-accent: #2f6fd6;
-    --brand-accent-2: #ff3d9a;
-    --brand-ok: #34c472;
-    --brand-alert: #ff5c61;
+    --brand-accent: #b45cff;
+    --brand-accent-2: #b45cff;
+    --brand-ok: #2fd47a;
+    --brand-alert: #ff5c4d;
     color-scheme: dark;
   }
 
@@ -112,6 +112,9 @@
     --accent: var(--brand-accent);
     --on-accent: var(--brand-accent-ink);
     --accent-soft: color-mix(in srgb, var(--brand-accent) 10%, var(--surface));
+    /* Main actions are black (white in dark mode), like Uber; purple is kept for signals. */
+    --primary: var(--text);
+    --on-primary: var(--surface);
     --accent-2: var(--brand-accent-2);
     --on-accent-2: var(--brand-accent-2-ink);
     --ok: var(--brand-ok);

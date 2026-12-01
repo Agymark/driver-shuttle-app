@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { DriveView } from './DriveView';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { HoldButton } from '../ui/HoldButton';
 import { SheetHandle } from '../ui/SheetHandle';
@@ -7,7 +8,7 @@ import { locate } from '../data/places';
 import type { Assignment } from '../domain/types';
 import { ACTION_LABEL, STATUS_LABEL, nextStatus } from '../domain/status';
 import { journeyProgress, type JourneyProgress } from '../domain/journey';
-import { leaveByMs, punctuality } from '../domain/punctuality';
+import { punctuality } from '../domain/punctuality';
 import {
   hhmmToMinutes,
   minutesToHhmm,
@@ -50,6 +51,8 @@ export function DetailScreen({ id }: { id: string }) {
   const { state, pending, schedule, now } = useStore();
   const { advance, undo, acknowledge } = useAssignmentActions();
   const [expanded, setExpanded] = useState(false);
+  /** The driver's choice of view for the current status; resets when the status moves on. */
+  const [view, setView] = useState<{ status: string; mode: 'drive' | 'overview' } | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
   const overlayH = useHeight(overlayRef);
@@ -84,8 +87,16 @@ export function DetailScreen({ id }: { id: string }) {
   const canUndo = !a.cancelled && !change && history.length > 0 && now - lastTap < UNDO_WINDOW_MS;
   const progress = journeyProgress(a, now);
   const p = punctuality(a, now);
+  const driving = !a.cancelled && (a.status === 'on_the_way' || a.status === 'in_progress');
+  const mode = view?.status === a.status ? view.mode : driving ? 'drive' : 'overview';
   const veryLate =
     !a.cancelled && p.kind === 'late' && p.minutes >= 30 && (a.status === 'not_started' || a.status === 'on_the_way');
+
+  if (mode === 'drive') {
+    return (
+      <DriveView assignment={a} change={change} onOverview={() => setView({ status: a.status, mode: 'overview' })} />
+    );
+  }
 
   return (
     <div className="trip">
@@ -106,9 +117,12 @@ export function DetailScreen({ id }: { id: string }) {
               <BackIcon />
             </IconButton>
             <div className="trip__title">
-              <span className="trip__id display">{a.bus.plate}</span>
+              <span className="trip__id display">
+                {a.itinerary[0]?.stop ?? a.start.place} <span className="trip__word">{COPY.today.to}</span>{' '}
+                {a.itinerary[a.itinerary.length - 1]?.stop ?? a.end.place}
+              </span>
               <span className="trip__sub">
-                {formatId(a.id)} · {COPY.list.passengers(a.passengers)} · {dateShort(wallParts(a.start.time).date)}
+                {a.bus.plate} · {COPY.list.passengers(a.passengers)} · {dateShort(wallParts(a.start.time).date)}
               </span>
             </div>
             <Bell />
@@ -149,6 +163,7 @@ export function DetailScreen({ id }: { id: string }) {
               </LinkButton>
             </div>
           )}
+          {a.status === 'not_started' && !a.cancelled && <Countdown assignment={a} />}
           <StopProgress stops={a.itinerary} progress={progress} />
           <NextStop assignment={a} progress={progress} delayMin={p.kind === 'late' ? p.minutes : 0} />
           {a.status === 'completed' && <NextJob current={a} next={schedule.nextUp} />}
@@ -163,8 +178,13 @@ export function DetailScreen({ id }: { id: string }) {
             </Button>
           </div>
         )}
-        {!change && (canAct || canUndo) && (
+        {!change && (canAct || canUndo || driving) && (
           <div className="trip__actions">
+            {driving && (
+              <Button variant="dark" icon={<NavIcon />} onClick={() => setView({ status: a.status, mode: 'drive' })}>
+                {COPY.nav.drive}
+              </Button>
+            )}
             {canAct && a.status === 'in_progress' && (
               <HoldButton hint={tr.holdHint} onConfirm={() => advance(a)}>
                 {action}
@@ -208,19 +228,8 @@ function TripFacts({
   } else if (a.status === 'completed') {
     chips.push({ key: 'done', text: tr.finished, tone: 'ok' });
   } else if (a.status === 'not_started') {
-    const leave = leaveByMs(a, BRAND.departureLeadMin, 0);
-    if (p.kind === 'late')
-      chips.push({
-        key: 'late',
-        text: tr.late(p.minutes >= 60 ? formatMinutes(p.minutes).replace(' min', 'm') : p.minutes),
-        tone: 'alert',
-      });
-    else
-      chips.push({
-        key: 'leave',
-        text: now >= leave ? tr.leaveNow : tr.leaveBy(hhmm(leave)),
-        ...(now >= leave ? { tone: 'alert' as const } : {}),
-      });
+    // When to leave is the countdown in the sheet; here only the shape of the job.
+    chips.push({ key: 'id', text: formatId(a.id) });
     chips.push({
       key: 'stops',
       text: `${tr.stops(progress.total)} · ${formatMinutes(durationMinutes(a.start.time, a.end.time))}`,

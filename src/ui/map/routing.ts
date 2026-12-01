@@ -1,35 +1,58 @@
 import type { LatLng } from '../../data/places';
 
+/** One manoeuvre from the router: where it happens and what to do there. */
+export interface RouteStep {
+  at: LatLng;
+  type: string;
+  modifier?: string;
+  name: string;
+  exit?: number;
+}
+export interface RoadRoute {
+  line: LatLng[];
+  steps: RouteStep[];
+}
+
 /**
  * Road geometry for a list of stops, from the public OSRM demo router.
  * Results are cached in memory and localStorage; if the router cannot be
  * reached (offline, rate limit) the caller falls back to straight lines.
  */
-const CACHE_KEY = 'waybill-routes/v1';
-const memory = new Map<string, LatLng[]>();
+const CACHE_KEY = 'waybill-routes/v2';
+const memory = new Map<string, RoadRoute>();
 /** Recent failures: don't hammer the router while offline or rate-limited. */
 const failedAt = new Map<string, number>();
 const RETRY_MS = 60_000;
 const MAX_CACHED = 30;
 
-function readCache(): Record<string, LatLng[]> {
+function readCache(): Record<string, RoadRoute> {
   try {
-    return JSON.parse(localStorage.getItem(CACHE_KEY) ?? '{}') as Record<string, LatLng[]>;
+    return JSON.parse(localStorage.getItem(CACHE_KEY) ?? '{}') as Record<string, RoadRoute>;
   } catch {
     return {};
   }
+}
+
+interface OsrmRoute {
+  geometry: { coordinates: [number, number][] };
+  legs: {
+    steps: {
+      name: string;
+      maneuver: { type: string; modifier?: string; exit?: number; location: [number, number] };
+    }[];
+  }[];
 }
 
 function keyOf(points: LatLng[]): string {
   return points.map(([lat, lng]) => `${lat.toFixed(4)},${lng.toFixed(4)}`).join(';');
 }
 
-export function cachedRoute(points: LatLng[]): LatLng[] | null {
+export function cachedRoute(points: LatLng[]): RoadRoute | null {
   const key = keyOf(points);
   return memory.get(key) ?? readCache()[key] ?? null;
 }
 
-export async function fetchRoute(points: LatLng[], signal?: AbortSignal): Promise<LatLng[] | null> {
+export async function fetchRoute(points: LatLng[], signal?: AbortSignal): Promise<RoadRoute | null> {
   if (points.length < 2) return null;
   const hit = cachedRoute(points);
   if (hit) return hit;
@@ -38,24 +61,35 @@ export async function fetchRoute(points: LatLng[], signal?: AbortSignal): Promis
   const coords = points.map(([lat, lng]) => `${lng},${lat}`).join(';');
   try {
     const res = await fetch(
-      `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`,
+      `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=true`,
       signal ? { signal } : {},
     );
     if (!res.ok) {
       failedAt.set(key, Date.now());
       return null;
     }
-    const data = (await res.json()) as { routes?: { geometry: { coordinates: [number, number][] } }[] };
-    const line = data.routes?.[0]?.geometry.coordinates.map(([lng, lat]): LatLng => [lat, lng]);
-    if (!line || line.length < 2) return null;
-    memory.set(key, line);
+    const data = (await res.json()) as { routes?: OsrmRoute[] };
+    const route = data.routes?.[0];
+    const line = route?.geometry.coordinates.map(([lng, lat]): LatLng => [lat, lng]);
+    if (!route || !line || line.length < 2) return null;
+    const steps: RouteStep[] = route.legs.flatMap((leg) =>
+      leg.steps.map(({ maneuver: m, name }) => ({
+        at: [m.location[1], m.location[0]] as LatLng,
+        type: m.type,
+        name,
+        ...(m.modifier ? { modifier: m.modifier } : {}),
+        ...(m.exit ? { exit: m.exit } : {}),
+      })),
+    );
+    const result = { line, steps };
+    memory.set(key, result);
     try {
-      const entries = Object.entries({ ...readCache(), [key]: line }).slice(-MAX_CACHED);
+      const entries = Object.entries({ ...readCache(), [key]: result }).slice(-MAX_CACHED);
       localStorage.setItem(CACHE_KEY, JSON.stringify(Object.fromEntries(entries)));
     } catch {
       /* storage full: memory cache is enough */
     }
-    return line;
+    return result;
   } catch (error) {
     if (!(error instanceof DOMException && error.name === 'AbortError')) failedAt.set(key, Date.now());
     return null;

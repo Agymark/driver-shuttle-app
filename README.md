@@ -44,7 +44,8 @@ Status taps, acknowledgements, theme and the demo clock all survive a reload.
 - **Today + a tentative tomorrow.** Rosters change during the day (substitutions, delays), so the driver sees today and tomorrow marked *Tentative*; anything further out is planning, which belongs to the dispatcher. This covers the brief's "coming days" without promising a schedule that will change. Untouched jobs from earlier days are dropped; a job the driver is still on after midnight stays.
 - **Sign-in** is a splash screen: full-bleed photo, headline, frosted fields, one button.
 - **Finished jobs fold away** under "N completed" in each day so open work is always on top.
-- **Simple navigation.** Two tabs (Jobs, Profile) instead of a hamburger menu. Profile holds appearance, sign-out and the demo tools (collapsed). One status indicator per screen, one big action per screen.
+- **Simple navigation.** Three tabs: *Today* (the one trip that matters now, then the rest of today as short rows), *Trips* (Today / Upcoming / Past) and *Profile* (appearance, text size, sign-out, collapsed demo tools). One status indicator and one big action per screen.
+- **Driving view.** Tapping *Drive to pickup* or *Start trip* opens a sat-nav style screen: the map follows an arrow pointing the way, a black banner gives the next turn with its distance ("1.2 km - Turn right onto Üllői út"), the strip below names the next stop ("Stop 4/6 · 14:40"), and the bottom card shows minutes and distance to it, the expected arrival and the one action. Stops advance on their own as the bus passes them. Turns come from the OSRM router's steps (`src/ui/map/guidance.ts`, unit tested); the drive to the first pickup is routed from the depot. *Overview* switches back to the whole route and details.
 - **Photos** are hot-linked from Unsplash (free licence, credited in Profile). They are decorative; if they fail to load (offline) the cards fall back to a plain navy surface. Swap in your own via `src/content/photos.ts`.
 - **Real map, no API key.** Leaflet + MapLibre with OpenFreeMap vector tiles (Positron by day, Fiord at night; OSM raster fallback without WebGL). Stops are real Budapest places (`src/data/places.ts`: the brief's names are mapped onto real locations); the route follows real roads via the public OSRM router (cached, straight-line fallback offline). Other stops of the network are drawn for context. The map code is lazy-loaded so sign-in stays fast.
 - **Live trip view.** The detail screen is a full-screen map with two frosted panels: on top the status bar, job id and a notification bell, plus chips that change with the phase (before: leave-by time, stops and duration; during: on time / minutes late, stops left, arrival estimate). At the bottom a sheet with a dotted stop bar (the bus moves along it), the next stop and the one action; tap the handle for all stops and job details.
@@ -71,23 +72,23 @@ Navigate (Google Maps, to the next point or any stop), call dispatcher and one-t
 
 ## Design notes (latest round)
 
-- Home follows the reference transit designs: a slim leave-by banner (amber "Leave now", red only when actually late), a From / To card with a round navigate button (opens Google Maps), three fact tiles (bus, passengers, stops), one main action. Call dispatch sits next to the bell on every home screen.
-- Typeface: Inter, the neutral grotesk the references use; weights capped at 700 for a calmer look.
-- Job rows carry the start time in a blue badge, like route numbers on a transit board.
+- Direction taken from real driver apps (shuttle/charter driver apps for the structure, Uber Driver for the look): black and white, big tight headlines, grey secondary text, black main buttons, one signal colour (purple, from the app icon) for the route, the current trip and links. Amber means "leave now", red only means late, green means break or on time.
+- Typeface: Uber's own Uber Move is proprietary, so the app uses Inter, the usual free stand-in for its text cut, with tighter tracking on headlines.
+- Places are emphasised the Uber way: "**Central Bus Station** to **Northfield Plant**", with the connecting word in grey.
 - Profile has a Large text option for drivers reading from the cradle; it scales the panels, not the map.
 - No self-registration: drivers get accounts from the operator.
 
 ## Left out (on purpose)
 
-Real auth and sync, push notifications and a service worker, localisation (all copy is already in one file), GPS position (the bus is placed by schedule), passenger count / no-show flow, driving-hours tracking, automated UI/e2e tests.
+Real auth and sync, push notifications and a service worker, localisation (all copy is already in one file), GPS position (the bus is placed by the timetable and the driver's taps, so the driving view is a faithful demo of the flow, not real navigation), a heading-up rotating map (the map stays north-up; the arrow turns), passenger count / no-show flow, driving-hours tracking, automated UI/e2e tests.
 
 ## Next steps
 
 1. Event outbox to dispatch: every status tap and acknowledgement sent with timestamp (and GPS), shown as sent/pending.
 2. Push notifications (service worker + Web Push) for dispatcher changes and leave-by, with sound and vibration.
 3. Passenger count and no-show flow at boarding; problem reports to dispatch (today a prefilled SMS from the trip screen).
-4. GPS-based bus position and ETA; a real traffic source.
-5. Localisation (HU / RO / DE) and a text-size setting; landscape layout for mounted phones.
+4. GPS-based bus position, heading-up map and live ETA; a real traffic source; voice prompts for turns.
+5. Localisation (HU / RO / DE); landscape layout for mounted phones.
 6. Port to React Native, reusing `src/domain` and `src/state` unchanged.
 
 Findings from a review with ten driver personas and a dispatcher are reflected in the list above.
@@ -117,8 +118,9 @@ UI primitives in `src/ui` (`Button`, `LinkButton`, `IconButton`, `Chip`, `Status
 src/domain   pure logic: types, time, status, schedule, change diffing (unit tested)
 src/state    reducer, storage validation, store provider
 src/data     seed data and dispatcher simulator
-src/screens  Login, Assignments, Detail, Profile, Styleguide
+src/screens  Login, Today (Assignments), Trips, Detail + DriveView, Profile, Styleguide
 src/ui       primitives (Button, Chip, Field, Photo, Screen, TabBar) + cards, banners, stepper, toast
+src/ui/map   map view, OSRM routing, turn-by-turn guidance (unit tested)
 src/styles   tokens.css, reset, layout, components, screens (cascade layers)
 src/brand.ts brand config      src/content/copy.ts  all UI text
 ```

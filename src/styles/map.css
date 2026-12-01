@@ -8,6 +8,7 @@
     background: var(--map-bg);
   }
   .lmap--fill,
+  .lmap--nav,
   .lmap--hero {
     position: absolute;
     inset: 0;
@@ -113,6 +114,25 @@
     box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
   }
 
+  /* Driving view: sat-nav arrow facing the direction of travel */
+  .lm-arrow span {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    transition: transform 0.6s ease-out;
+  }
+  .lm-arrow svg {
+    width: 28px;
+    height: 28px;
+    filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35));
+  }
+  .lmap--nav .lm-label:not(.lm-label--next) {
+    display: none;
+  }
   .lm-bus {
     transition: transform 1.2s var(--ease-out, ease-out);
   }
@@ -166,6 +186,7 @@
     color: var(--text-dim);
   }
   .lmap--fill .leaflet-bottom,
+  .lmap--nav .leaflet-bottom,
   .lmap--hero .leaflet-bottom {
     bottom: var(--map-pad-bottom);
   }

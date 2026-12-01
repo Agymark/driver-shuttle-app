@@ -144,7 +144,7 @@
   .trip__sheet .note {
     background: color-mix(in srgb, var(--accent) 12%, transparent);
   }
-  .trip__sheet .btn:not(.btn--primary):not(.btn--quiet):not(.btn--danger) {
+  .trip__sheet .btn:not(.btn--primary):not(.btn--quiet):not(.btn--danger):not(.btn--dark) {
     background: var(--glass-fill);
   }
   .sprog__dot {
@@ -679,5 +679,211 @@
   .stepper__label {
     font-size: 15px;
     font-weight: 700;
+  }
+}
+
+/* ---------- Driving view (sat-nav) ---------- */
+@layer screens {
+  .trip--nav .lmap__recenter {
+    bottom: calc(var(--map-pad-bottom) + 14px);
+  }
+  .nav__top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    padding: calc(10px + env(safe-area-inset-top)) 10px 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .nav__banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 22px 22px 0 0;
+    background: #000;
+    color: #fff;
+  }
+  :root[data-theme='dark'] .nav__banner {
+    background: #1f1f1f;
+  }
+  .nav__turn {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .nav__say {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .nav__dist {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .nav__text {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .nav__stop {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border-radius: 0 0 22px 22px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .nav__stop-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+    flex-shrink: 0;
+  }
+  .nav__stop-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .nav__stop-text b {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .nav__stop-text small {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .nav__sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 16px calc(12px + env(safe-area-inset-bottom));
+    border-radius: 28px 28px 0 0;
+    background: var(--surface);
+    box-shadow: 0 -8px 30px rgb(0 0 0 / 0.12);
+  }
+  .nav__eta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .nav__eta-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .nav__eta-main b {
+    font-family: var(--font-display);
+    font-size: 26px;
+    letter-spacing: -0.03em;
+  }
+  .nav__eta-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+  .nav__eta-dot[data-late] {
+    background: var(--alert);
+  }
+  .nav__eta-sub {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+  .nav__late {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--alert);
+    color: var(--on-alert);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .nav__change {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--warn);
+    color: var(--on-warn);
+    font-size: 14px;
+  }
+  .nav__tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav__tool {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav__tool svg {
+    width: 18px;
+    height: 18px;
+  }
+  .trip__title .trip__id {
+    font-size: 19px;
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
+
+@layer screens {
+  /* In the driving view the bottom card is tall: undo toasts go under the banner instead. */
+  :root:has(.trip--nav) .toast-layer {
+    top: calc(190px + env(safe-area-inset-top));
+    bottom: auto;
+  }
+}
+
+@layer screens {
+  .next__planned {
+    margin-left: 6px;
+    font-size: 13px;
+    color: var(--text-dim);
+    text-decoration: line-through;
+    font-weight: 600;
+  }
+}
+
+@layer screens {
+  /* "Drive" in the overview: the way back to the sat-nav, in the signal colour */
+  .trip__actions .btn--dark {
+    background: var(--accent);
+    color: #fff;
   }
 }

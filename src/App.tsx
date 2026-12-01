@@ -4,6 +4,7 @@ import { AssignmentsScreen } from './screens/AssignmentsScreen';
 import { DetailScreen } from './screens/DetailScreen';
 import { LoginScreen } from './screens/LoginScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
+import { TripsScreen } from './screens/TripsScreen';
 import { StyleguideScreen } from './screens/StyleguideScreen';
 import { useStore } from './state/store';
 import { DemoAutoplay } from './demo/Autoplay';
@@ -29,6 +30,7 @@ export function App() {
     if (route.name === 'detail') return <DetailScreen id={route.id} />;
     if (route.name === 'login') return null;
     if (route.name === 'profile') return <ProfileScreen />;
+    if (route.name === 'trips') return <TripsScreen />;
     return <AssignmentsScreen />;
   })();
 

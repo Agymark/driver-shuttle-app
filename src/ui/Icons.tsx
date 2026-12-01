@@ -123,3 +123,25 @@ export const UserIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M4.5 20.5a7.5 7.5 0 0115 0" />
   </Icon>
 );
+
+export const HomeIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" />
+  </Icon>
+);
+
+/** Manoeuvre arrow: a bent arrow for turns, a straight one otherwise. Mirrored for left. */
+export const TurnIcon = ({ angle = 0, ...p }: SVGProps<SVGSVGElement> & { angle?: number }) => {
+  const a = Math.abs(angle);
+  const flip = angle < 0 ? { transform: 'scale(-1 1)', transformOrigin: '12px 12px' } : undefined;
+  return (
+    <Icon {...p} strokeWidth={2.8}>
+      <g style={flip}>
+        {a === 0 && <path d="M12 21V4M6 10l6-6 6 6" />}
+        {a > 0 && a < 70 && <path d="M8 21v-7l8-8M10 6h6v6" />}
+        {a >= 70 && a < 160 && <path d="M7 21v-8a4 4 0 0 1 4-4h9M15 4l5 5-5 5" />}
+        {a >= 160 && <path d="M15 21V9a5 5 0 0 0-10 0v4M2 10l3 3 3-3" />}
+      </g>
+    </Icon>
+  );
+};

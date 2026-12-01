@@ -29,6 +29,8 @@ export const PLACES: Record<string, LatLng> = {
   'Deák Ferenc tér': [47.4979, 19.0544],
   'Clark Ádám tér': [47.4985, 19.0398],
   Astoria: [47.4935, 19.0605],
+  /** Where buses start the day; the drive to the first pickup is routed from here. */
+  Depot: [47.4893, 19.1188],
 };
 
 /** Other stops on the operator's network: drawn for context, not part of a job. */
