@@ -5,7 +5,7 @@ import { LATE_AFTER_MIN, breakWindow, leaveByMs, punctuality } from '../domain/p
 import { clockTimeAt, formatMinutes } from '../domain/time';
 import { useSecondTick } from '../hooks/useSecondTick';
 import { useStore } from '../state/store';
-import { PhoneIcon } from './Icons';
+import { CoffeeIcon, PhoneIcon } from './Icons';
 
 const t = COPY.countdown;
 const MIN = 60_000;
@@ -76,7 +76,12 @@ export function Countdown({ assignment: a }: { assignment: Assignment }) {
   return (
     <div className="count" data-phase={phase} role="timer" aria-live="off" aria-label={`${label} ${big}, ${sub}`}>
       <div className="count__text">
-        {label && <span className="count__label">{label}</span>}
+        {label && (
+          <span className="count__label">
+            {phase === 'break' && <CoffeeIcon className="count__cup" />}
+            {label}
+          </span>
+        )}
         <span className="count__big">{big}</span>
         {long && <span className="count__sub">{sub}</span>}
       </div>

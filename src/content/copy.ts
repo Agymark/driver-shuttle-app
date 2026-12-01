@@ -77,7 +77,7 @@ export const COPY = {
   toast: { undo: 'Undo' },
   countdown: {
     leaveBy: 'Leave by',
-    breakLeaveBy: 'Break · leave by',
+    breakLeaveBy: 'On break · leave by',
     leaveNow: 'Leave now',
     pickupAt: 'Pickup at',
     departAt: 'Depart at',
@@ -155,10 +155,12 @@ export const COPY = {
   },
   tabs: { jobs: 'Today', trips: 'Trips', profile: 'Profile' },
   breakTime: {
-    title: 'On break',
-    left: (d: string) => `${d} left`,
-    leaveBy: (time: string, place: string) => `Leave by ${time} for ${place}`,
     lead: (time: string, place: string) => `Take a breather. Next pickup ${time} at ${place}.`,
+  },
+  gate: {
+    opensAt: (time: string) => `Available from ${time}`,
+    why: (min: number) => `Trips unlock ${min} min before pickup.`,
+    busy: 'Finish your current trip first',
   },
   today: {
     hello: (name: string) => `Hello, ${name}`,

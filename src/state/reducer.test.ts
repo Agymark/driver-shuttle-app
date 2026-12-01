@@ -38,8 +38,32 @@ describe('reducer', () => {
       id: 'asg-1042',
       updatedAt: state.assignments.find((a) => a.id === 'asg-1042')!.updatedAt,
     });
-    const moved = reducer(acked, { type: 'ADVANCE', id: 'asg-1042', at: AT, from: 'not_started' });
+    // The change moved pickup to 05:35, so the trip unlocks at 05:05.
+    const moved = reducer(acked, {
+      type: 'ADVANCE',
+      id: 'asg-1042',
+      at: '2026-12-02T05:10:00+01:00',
+      from: 'not_started',
+    });
     expect(find(moved, 'asg-1042').status).toBe('on_the_way');
+  });
+
+  it('does not start a trip before its start window or while another trip runs', () => {
+    const early = reducer(fresh(), {
+      type: 'ADVANCE',
+      id: 'asg-1043',
+      at: '2026-12-02T13:00:00+01:00',
+      from: 'not_started',
+    });
+    expect(find(early, 'asg-1043').status).toBe('not_started');
+    const first = reducer(fresh(), { type: 'ADVANCE', id: 'asg-1042', at: AT, from: 'not_started' });
+    const second = reducer(first, {
+      type: 'ADVANCE',
+      id: 'asg-1043',
+      at: '2026-12-02T13:50:00+01:00',
+      from: 'not_started',
+    });
+    expect(find(second, 'asg-1043').status).toBe('not_started');
   });
 
   it('locks a started trip against dispatcher changes', () => {

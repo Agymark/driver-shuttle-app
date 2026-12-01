@@ -79,3 +79,30 @@ export function breakWindow(all: Assignment[], next: Assignment, nowMs: number, 
   if (from === 0 || from > nowMs || nowMs >= until || nowMs - from > MAX_BREAK_MS) return null;
   return { from, until };
 }
+
+/** A trip can be started at most this long before its pickup time. */
+export const START_WINDOW_MIN = 30;
+
+/** When "Drive to pickup" unlocks for a trip. */
+export function startOpensAt(a: Assignment): number {
+  return Date.parse(a.start.time) - START_WINDOW_MIN * 60_000;
+}
+
+/** Is another trip already under way? Only one trip at a time. */
+export function activeTrip(all: Assignment[], exceptId?: string): Assignment | undefined {
+  return all.find(
+    (j) =>
+      j.id !== exceptId &&
+      !j.cancelled &&
+      (j.status === 'on_the_way' || j.status === 'arrived_at_pickup' || j.status === 'in_progress'),
+  );
+}
+
+/** Why a trip cannot be started yet, or null when it can. Same rule as the reducer. */
+export type StartBlock = { kind: 'busy' } | { kind: 'early'; opensAt: number } | null;
+export function startBlock(all: Assignment[], a: Assignment, nowMs: number): StartBlock {
+  if (a.status !== 'not_started' || a.cancelled) return null;
+  if (activeTrip(all, a.id)) return { kind: 'busy' };
+  const opensAt = startOpensAt(a);
+  return nowMs < opensAt ? { kind: 'early', opensAt } : null;
+}

@@ -8,7 +8,8 @@ import { isInFlight } from '../domain/status';
 import type { Assignment } from '../domain/types';
 import { ACTION_LABEL, nextStatus } from '../domain/status';
 import { journeyProgress, type JourneyProgress } from '../domain/journey';
-import { punctuality } from '../domain/punctuality';
+import { punctuality, startBlock } from '../domain/punctuality';
+import { StartGate } from '../ui/StartGate';
 import {
   hhmmToMinutes,
   minutesToHhmm,
@@ -75,7 +76,8 @@ export function DetailScreen({ id }: { id: string }) {
   const action = ACTION_LABEL[a.status];
   // A pending change blocks the next step, except finishing a trip already under way.
   const locked = !!a.cancelled || (!!change && a.status !== 'in_progress');
-  const canAct = !locked && nextStatus(a.status) !== null && action !== null;
+  const block = locked ? null : startBlock(state.assignments, a, now);
+  const canAct = !locked && !block && nextStatus(a.status) !== null && action !== null;
   const history = a.statusHistory ?? [];
   // Undo is for a mis-tap: only shortly after the last step, so the record stays trustworthy.
   const lastTap = history.length > 0 ? Date.parse(history[history.length - 1]!.at) : 0;
@@ -166,6 +168,11 @@ export function DetailScreen({ id }: { id: string }) {
             <Button variant="primary" icon={<CheckIcon />} onClick={() => acknowledge(a)}>
               {COPY.change.acknowledge}
             </Button>
+          </div>
+        )}
+        {!change && block && (
+          <div className="trip__actions">
+            <StartGate block={block} offset={schedule.offset} />
           </div>
         )}
         {!change && (canAct || canUndo) && (

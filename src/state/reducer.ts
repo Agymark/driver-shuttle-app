@@ -1,4 +1,5 @@
 import { atFinalStop } from '../domain/journey';
+import { activeTrip, startOpensAt } from '../domain/punctuality';
 import type { Assignment, PersistedState, Session, ThemePreference } from '../domain/types';
 import { advance, revert } from '../domain/status';
 import { dispatcherFields, getPendingChange, mergeDispatcherUpdate } from '../domain/changes';
@@ -65,6 +66,12 @@ export function reducer(state: PersistedState, action: Action): PersistedState {
     case 'ADVANCE': {
       const target = state.assignments.find((a) => a.id === action.id);
       if (!target || target.status !== action.from || !canChangeStatus(state, target)) return state;
+      // A trip starts no earlier than its start window, and only one trip runs at a time.
+      if (
+        target.status === 'not_started' &&
+        (Date.parse(action.at) < startOpensAt(target) || activeTrip(state.assignments, target.id))
+      )
+        return state;
       // A trip can only be completed at the drop-off.
       if (target.status === 'in_progress' && !atFinalStop(target, Date.parse(action.at))) return state;
       const next = advance(target, action.at);

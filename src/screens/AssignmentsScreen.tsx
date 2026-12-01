@@ -3,15 +3,15 @@ import type { Assignment } from '../domain/types';
 import type { PendingChange } from '../domain/changes';
 import { ACTION_LABEL } from '../domain/status';
 import { journeyProgress } from '../domain/journey';
-import { dateShort } from '../domain/time';
 import { BRAND } from '../brand';
 import { COPY } from '../content/copy';
 import { useAssignmentActions } from '../hooks/useAssignmentActions';
 import { useOnline } from '../hooks/useOnline';
 import { navigate, routeHref, useRoute } from '../hooks/useRoute';
 import { useStore } from '../state/store';
-import { breakWindow } from '../domain/punctuality';
-import { BreakPanel } from '../ui/BreakPanel';
+import { breakWindow, startBlock } from '../domain/punctuality';
+import { dateShort } from '../domain/time';
+import { StartGate } from '../ui/StartGate';
 import { TripRow } from '../ui/AssignmentCard';
 import { Bell } from '../ui/Bell';
 import { Button } from '../ui/Button';
@@ -98,8 +98,7 @@ export function AssignmentsScreen() {
 
         {hero ? (
           <section className="today__trip" aria-label={td.nextTrip}>
-            {pause && <BreakPanel window={pause} next={hero} now={now} offset={schedule.offset} />}
-            <HeroTrip onBreak={!!pause} assignment={hero} pending={pending.get(hero.id)} now={now} />
+            <HeroTrip assignment={hero} pending={pending.get(hero.id)} now={now} />
           </section>
         ) : (
           <div className="today__empty">
@@ -140,19 +139,20 @@ function HeroTrip({
   assignment: a,
   pending,
   now,
-  onBreak,
 }: {
   assignment: Assignment;
   pending: PendingChange | undefined;
   now: number;
-  onBreak: boolean;
 }) {
+  const { state, schedule } = useStore();
   const { advance } = useAssignmentActions();
   const action = ACTION_LABEL[a.status];
   const open = (): void => navigate({ name: 'detail', id: a.id });
   const progress = journeyProgress(a, now);
   // A trip under way is finished in the driving view (hold to confirm), never from here.
   const label = pending ? t.reviewFirst : a.status === 'in_progress' ? COPY.nav.drive : action;
+  // Not before the start window, and not while another trip is running.
+  const block = pending ? null : startBlock(state.assignments, a, now);
 
   return (
     <article className="hero enter">
@@ -178,8 +178,7 @@ function HeroTrip({
         </span>
       </div>
 
-      {/* On a break the break block above says when to leave; no second countdown. */}
-      {!onBreak && <Countdown assignment={a} />}
+      <Countdown assignment={a} />
 
       <button type="button" className="legs" onClick={open} aria-label={`${a.start.place} to ${a.end.place}`}>
         <span className="legs__row">
@@ -203,18 +202,22 @@ function HeroTrip({
         </span>
       </button>
 
-      {label && (
-        <Button
-          variant="primary"
-          onClick={() => {
-            // Starting a job opens the driving view straight away.
-            if (!pending && a.status !== 'in_progress') advance(a);
-            open();
-          }}
-          iconEnd={<ArrowRightIcon />}
-        >
-          {label}
-        </Button>
+      {block ? (
+        <StartGate block={block} offset={schedule.offset} />
+      ) : (
+        label && (
+          <Button
+            variant="primary"
+            onClick={() => {
+              // Starting a job opens the driving view straight away.
+              if (!pending && a.status !== 'in_progress') advance(a);
+              open();
+            }}
+            iconEnd={<ArrowRightIcon />}
+          >
+            {label}
+          </Button>
+        )
       )}
     </article>
   );
