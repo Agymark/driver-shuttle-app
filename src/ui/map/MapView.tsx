@@ -53,7 +53,7 @@ function hasWebGL(): boolean {
   }
 }
 const ARROW_SVG =
-  '<svg viewBox="0 0 24 24"><path d="M12 3 19.5 20 12 16.2 4.5 20z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  '<i class="lm-beam"></i><svg viewBox="0 0 24 24"><path d="M12 2 18.5 20.5 12 16.5 5.5 20.5z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 const BUS_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="14" rx="3"/><path d="M3 11h18M7 17.5V20M17 17.5V20"/></svg>';
 
@@ -81,6 +81,7 @@ export function MapView({
   const userMoved = useRef(false);
   const interactive = mode === 'fill' || mode === 'nav';
   const nav = mode === 'nav';
+  const turned = useRef(0);
 
   // Stops that we can place; unknown names are simply not drawn.
   const placed = useMemo(
@@ -270,7 +271,14 @@ export function MapView({
     }
     if (nav) {
       const inner = bus.current.getElement()?.querySelector('span');
-      if (inner) inner.style.transform = `rotate(${guidance?.heading ?? 0}deg)`;
+      if (inner) {
+        // Turn the short way round (350° -> 10° is +20°, not -340°).
+        const target = guidance?.heading ?? 0;
+        const prev = turned.current;
+        const delta = ((((target - prev) % 360) + 540) % 360) - 180;
+        turned.current = prev + delta;
+        inner.style.transform = `rotate(${turned.current}deg)`;
+      }
       follow(at, true);
     }
   }, [line, points, placedPos, guidance, nav, follow]);

@@ -63,7 +63,7 @@ export function AssignmentCard({ assignment: a, pending, now, flag }: Props) {
       </span>
       <span className="tcard__meta">
         {startClock(a)}–{endClock(a)}
-        {crossesMidnight(a) && <PlusDay />} · {a.bus.plate} · {COPY.list.passengers(a.passengers)}
+        {crossesMidnight(a) && <PlusDay />} · {a.bus.plate}
       </span>
     </a>
   );

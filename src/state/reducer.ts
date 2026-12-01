@@ -1,3 +1,4 @@
+import { atFinalStop } from '../domain/journey';
 import type { Assignment, PersistedState, Session, ThemePreference } from '../domain/types';
 import { advance, revert } from '../domain/status';
 import { dispatcherFields, getPendingChange, mergeDispatcherUpdate } from '../domain/changes';
@@ -64,6 +65,8 @@ export function reducer(state: PersistedState, action: Action): PersistedState {
     case 'ADVANCE': {
       const target = state.assignments.find((a) => a.id === action.id);
       if (!target || target.status !== action.from || !canChangeStatus(state, target)) return state;
+      // A trip can only be completed at the drop-off.
+      if (target.status === 'in_progress' && !atFinalStop(target, Date.parse(action.at))) return state;
       const next = advance(target, action.at);
       return next === target ? state : { ...state, assignments: replace(state.assignments, next) };
     }

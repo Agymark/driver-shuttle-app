@@ -70,7 +70,9 @@ export function TextSizePicker() {
 export function DemoControls() {
   const { state, dispatch, now, schedule } = useStore();
   const toast = useToast();
-  const target = schedule.nextUp ?? state.assignments.find((a) => !a.cancelled) ?? null;
+  // The dispatcher can only touch trips that have not started.
+  const target =
+    schedule.groups.flatMap((g) => g.assignments).find((a) => a.status === 'not_started' && !a.cancelled) ?? null;
   const offsetStr = formatOffset(schedule.offset);
 
   const act = (message: string, fn: () => void): void => {

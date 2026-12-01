@@ -72,8 +72,13 @@ function pointAt(line: LatLng[], cum: number[], d: number): LatLng {
 export function guide(line: LatLng[], steps: RouteStep[], stops: LatLng[], position: number): Guidance | null {
   if (line.length < 2 || stops.length === 0) return null;
   const cum = cumulative(line);
+  // The router starts at the first stop and ends at the last; only the ones in between
+  // are searched for (forward), so a route that later passes the pickup again can't confuse it.
+  const lastIdx = line.length - 1;
   const stopIdx: number[] = [];
-  stops.forEach((s, i) => stopIdx.push(nearest(line, s, i === 0 ? 0 : stopIdx[i - 1]!)));
+  stops.forEach((s, i) =>
+    stopIdx.push(i === 0 ? 0 : i === stops.length - 1 ? lastIdx : nearest(line, s, stopIdx[i - 1]!)),
+  );
   const stopD = stopIdx.map((i) => cum[i]!);
 
   const k = Math.max(0, Math.min(stops.length - 1, Math.floor(position)));
@@ -83,9 +88,10 @@ export function guide(line: LatLng[], steps: RouteStep[], stops: LatLng[], posit
   const d = from + (to - from) * f;
 
   const at = pointAt(line, cum, d);
-  const ahead = pointAt(line, cum, Math.min(cum[cum.length - 1]!, d + 20));
-  const behind = pointAt(line, cum, Math.max(0, d - 20));
-  const heading = bearing(behind, ahead);
+  // Heading: look a little ahead along the road (falls back to behind at the very end).
+  const total = cum[cum.length - 1]!;
+  const ahead = pointAt(line, cum, Math.min(total, d + 40));
+  const heading = d + 1 < total ? bearing(at, ahead) : bearing(pointAt(line, cum, Math.max(0, d - 40)), at);
 
   const nextStopD = stopD.find((x) => x > d + 5) ?? stopD[stopD.length - 1]!;
   let maneuver: RouteStep | null = null;

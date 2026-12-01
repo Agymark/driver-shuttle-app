@@ -133,10 +133,11 @@ export const HomeIcon = (p: SVGProps<SVGSVGElement>) => (
 /** Manoeuvre arrow: a bent arrow for turns, a straight one otherwise. Mirrored for left. */
 export const TurnIcon = ({ angle = 0, ...p }: SVGProps<SVGSVGElement> & { angle?: number }) => {
   const a = Math.abs(angle);
-  const flip = angle < 0 ? { transform: 'scale(-1 1)', transformOrigin: '12px 12px' } : undefined;
+  // Left turns are the right-turn shapes mirrored around the centre line.
+  const flip = angle < 0 ? 'translate(24 0) scale(-1 1)' : undefined;
   return (
     <Icon {...p} strokeWidth={2.8}>
-      <g style={flip}>
+      <g transform={flip}>
         {a === 0 && <path d="M12 21V4M6 10l6-6 6 6" />}
         {a > 0 && a < 70 && <path d="M8 21v-7l8-8M10 6h6v6" />}
         {a >= 70 && a < 160 && <path d="M7 21v-8a4 4 0 0 1 4-4h9M15 4l5 5-5 5" />}

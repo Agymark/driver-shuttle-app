@@ -174,6 +174,9 @@ export function getPendingChange(
  */
 export function mergeDispatcherUpdate(local: Assignment | undefined, incoming: Assignment): Assignment | null {
   if (!local) return { ...incoming, status: 'not_started', statusHistory: [] };
+  // Once the driver has started a trip, the bus and the route are committed: the
+  // dispatcher can only change trips that have not started yet.
+  if (local.status !== 'not_started') return null;
   if (Date.parse(incoming.updatedAt) <= Date.parse(local.updatedAt)) return null;
   return {
     ...incoming,

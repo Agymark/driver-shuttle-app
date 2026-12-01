@@ -56,3 +56,15 @@ export function journeyProgress(a: Assignment, nowMs: number): JourneyProgress {
   const fraction = to > from ? Math.min(1, Math.max(0, (nowMs - from) / (to - from))) : 0;
   return { position: k + fraction, passed: k + 1, nextIndex: k + 1, total };
 }
+
+/**
+ * Has the bus reached the drop-off? Completing a trip is only allowed then.
+ * In this prototype the position is the timetable (no GPS), so "reached" means the
+ * scheduled drop-off time has come; with a location feed this becomes
+ * "within ~150 m of the drop-off". Keep the rule in this one function.
+ */
+export function atFinalStop(a: Assignment, nowMs: number): boolean {
+  if (a.status !== 'in_progress' || a.itinerary.length === 0) return false;
+  const last = stopInstants(a)[a.itinerary.length - 1];
+  return last !== undefined && nowMs >= last;
+}

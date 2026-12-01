@@ -166,7 +166,7 @@ function HeroTrip({
           <BusIcon /> {a.bus.plate}
         </span>
         <span className="hero__facts">
-          {COPY.list.passengers(a.passengers)} · {COPY.trip.stops(a.itinerary.length)}
+          {COPY.trip.stops(a.itinerary.length)} · {COPY.detail.seats(a.bus.seats)}
         </span>
       </div>
 

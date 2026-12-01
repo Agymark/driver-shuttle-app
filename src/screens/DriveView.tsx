@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Assignment, ItineraryStop } from '../domain/types';
 import type { PendingChange } from '../domain/changes';
 import { ACTION_LABEL } from '../domain/status';
-import { journeyProgress } from '../domain/journey';
+import { atFinalStop, journeyProgress } from '../domain/journey';
 import { punctuality } from '../domain/punctuality';
 import { hhmmToMinutes, minutesToHhmm } from '../domain/time';
 import { BRAND } from '../brand';
@@ -70,7 +70,8 @@ export function DriveView({ assignment: a, change }: { assignment: Assignment; c
     [approach, pickup, a.itinerary, a.start.place],
   );
   const progress = journeyProgress(a, now);
-  const position = approach ? approachPosition(a, now) : progress.position;
+  const atEnd = atFinalStop(a, now);
+  const position = approach ? approachPosition(a, now) : atEnd ? a.itinerary.length - 1 : progress.position;
   const p = punctuality(a, now);
   const delay = p.kind === 'late' ? p.minutes : 0;
 
@@ -102,7 +103,7 @@ export function DriveView({ assignment: a, change }: { assignment: Assignment; c
   const lateSms = `sms:${tel}?&body=${encodeURIComponent(`${formatId(a.id)}: ${n.lateMessage(delay)}`)}`;
 
   return (
-    <div className="trip trip--nav">
+    <div className="trip trip--nav" style={{ '--sheet-h': `${sheetH}px` } as CSSProperties}>
       <MapView
         mode="nav"
         stops={stops}
@@ -140,7 +141,7 @@ export function DriveView({ assignment: a, change }: { assignment: Assignment; c
         </ol>
       </div>
 
-      <a className="nav__fab" href={`tel:${tel}`} aria-label={COPY.list.callDispatch} style={{ bottom: sheetH + 76 }}>
+      <a className="nav__fab" href={`tel:${tel}`} aria-label={COPY.list.callDispatch}>
         <PhoneIcon />
       </a>
 
@@ -196,9 +197,16 @@ export function DriveView({ assignment: a, change }: { assignment: Assignment; c
               </a>
             )}
             {action && a.status === 'in_progress' ? (
-              <HoldButton hint={COPY.trip.holdHint} onConfirm={() => advance(a)}>
-                {action}
-              </HoldButton>
+              atEnd ? (
+                <HoldButton hint={COPY.trip.holdHint} onConfirm={() => advance(a)}>
+                  {action}
+                </HoldButton>
+              ) : (
+                // Completing is only possible at the drop-off.
+                <Button variant="primary" disabled>
+                  {n.completeAt(a.end.place)}
+                </Button>
+              )
             ) : (
               action && (
                 <Button variant="primary" data-ready={arriving || undefined} onClick={() => advance(a)}>

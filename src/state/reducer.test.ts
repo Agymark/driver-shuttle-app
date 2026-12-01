@@ -42,12 +42,36 @@ describe('reducer', () => {
     expect(find(moved, 'asg-1042').status).toBe('on_the_way');
   });
 
-  it('keeps progress when the dispatcher changes a job mid-run', () => {
+  it('locks a started trip against dispatcher changes', () => {
     let state = reducer(fresh(), { type: 'ADVANCE', id: 'asg-1042', at: AT, from: 'not_started' });
-    const incoming = simulateChange(find(state, 'asg-1042'), 1, NOW).assignment;
+    const before = find(state, 'asg-1042');
+    const incoming = simulateChange(before, 1, NOW).assignment;
     state = reducer(state, { type: 'DISPATCHER_UPDATE', incoming });
-    expect(find(state, 'asg-1042').status).toBe('on_the_way');
-    expect(find(state, 'asg-1042').bus.plate).toBe('DEF-456');
+    expect(find(state, 'asg-1042')).toEqual(before);
+  });
+
+  it('completes a trip only at the drop-off', () => {
+    let state = fresh();
+    for (const [from, at] of [
+      ['not_started', '2026-12-02T05:05:00+01:00'],
+      ['on_the_way', '2026-12-02T05:15:00+01:00'],
+      ['arrived_at_pickup', '2026-12-02T05:21:00+01:00'],
+    ] as const)
+      state = reducer(state, { type: 'ADVANCE', id: 'asg-1042', at, from });
+    const early = reducer(state, {
+      type: 'ADVANCE',
+      id: 'asg-1042',
+      at: '2026-12-02T05:50:00+01:00',
+      from: 'in_progress',
+    });
+    expect(find(early, 'asg-1042').status).toBe('in_progress');
+    const done = reducer(state, {
+      type: 'ADVANCE',
+      id: 'asg-1042',
+      at: '2026-12-02T06:10:00+01:00',
+      from: 'in_progress',
+    });
+    expect(find(done, 'asg-1042').status).toBe('completed');
   });
 
   it('refuses status changes on a cancelled job even after acknowledgement', () => {

@@ -684,8 +684,9 @@
 
 /* ---------- Driving view (sat-nav) ---------- */
 @layer screens {
+  /* Round map buttons stack just above the sheet: recenter, then call. */
   .trip--nav .lmap__recenter {
-    bottom: calc(var(--map-pad-bottom) + 16px);
+    bottom: calc(var(--sheet-h, 260px) + 14px);
   }
   .nav__top {
     position: absolute;
@@ -788,6 +789,7 @@
   .nav__fab {
     position: absolute;
     right: 14px;
+    bottom: calc(var(--sheet-h, 260px) + 74px);
     z-index: 4;
     width: 48px;
     height: 48px;

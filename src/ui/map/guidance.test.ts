@@ -35,6 +35,23 @@ describe('guide', () => {
   });
 });
 
+describe('a route that comes back past the pickup', () => {
+  // Out north, then back south past the start, then east: the pickup must stay at the start.
+  const loop: LatLng[] = [
+    [47.5, 19.0],
+    [47.51, 19.0],
+    [47.51, 19.001],
+    [47.5001, 19.001],
+    [47.5001, 19.02],
+  ];
+  it('keeps heading north at the start of the trip', () => {
+    // The booked pickup point lies nearer the return leg than the snapped route start.
+    const pickup: LatLng = [47.5001, 19.0008];
+    const g = guide(loop, [], [pickup, loop[4]!], 0.1)!;
+    expect(Math.round(g.heading)).toBe(0);
+  });
+});
+
 describe('wording', () => {
   it('reads like a driver would say it', () => {
     expect(instruction({ at: [0, 0], type: 'turn', modifier: 'right', name: 'Kossuth utca' })).toBe(

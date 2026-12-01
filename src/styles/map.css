@@ -128,9 +128,25 @@
     box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
     transition: transform 0.6s ease-out;
   }
+  .lm-arrow span {
+    position: relative;
+  }
   .lm-arrow svg {
-    width: 22px;
-    height: 22px;
+    position: relative;
+    width: 24px;
+    height: 24px;
+  }
+  /* Direction beam in front of the puck (rotates with it), like a sat-nav */
+  .lm-beam {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 56px;
+    height: 46px;
+    translate: -50% 6px;
+    background: linear-gradient(to top, color-mix(in srgb, var(--accent) 55%, transparent), transparent);
+    clip-path: polygon(50% 100%, 0 0, 100% 0);
+    pointer-events: none;
   }
   .lmap--nav .lm-label:not(.lm-label--next) {
     display: none;

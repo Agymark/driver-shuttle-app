@@ -84,16 +84,20 @@ describe('getPendingChange', () => {
 });
 
 describe('mergeDispatcherUpdate', () => {
-  it('keeps the driver progress when the dispatcher changes the job', () => {
+  it('ignores dispatcher changes once the driver has started the trip', () => {
     const local: Assignment = {
       ...first(),
       status: 'in_progress',
       statusHistory: [{ status: 'in_progress', at: '2026-12-02T04:10:00.000Z' }],
     };
     const incoming = { ...simulateChange(local, 1, NOW).assignment, status: 'not_started' as const };
-    const merged = mergeDispatcherUpdate(local, incoming);
-    expect(merged?.status).toBe('in_progress');
-    expect(merged?.statusHistory).toHaveLength(1);
+    expect(mergeDispatcherUpdate(local, incoming)).toBeNull();
+  });
+
+  it('applies dispatcher changes to a trip that has not started', () => {
+    const local = first();
+    const merged = mergeDispatcherUpdate(local, simulateChange(local, 1, NOW).assignment);
+    expect(merged?.status).toBe('not_started');
     expect(merged?.bus.plate).toBe('DEF-456');
   });
 

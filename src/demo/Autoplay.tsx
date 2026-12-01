@@ -52,20 +52,12 @@ export function DemoAutoplay() {
           navigate({ name: 'list' });
         },
       ],
-      [3500, () => skewTo('05:04')],
-      [
-        3000,
-        () => {
-          advanceAt('05:05');
-          navigate({ name: 'detail', id: ID });
-        },
-      ],
-      [4000, () => advanceAt('05:18')],
+      [3500, () => skewTo('05:02')],
       [
         3500,
         () => {
           const a = target();
-          if (a) dispatch({ type: 'DISPATCHER_UPDATE', incoming: simulateChange(a, 1, at('05:19')).assignment });
+          if (a) dispatch({ type: 'DISPATCHER_UPDATE', incoming: simulateChange(a, 1, at('05:03')).assignment });
         },
       ],
       [
@@ -75,10 +67,19 @@ export function DemoAutoplay() {
           if (a) dispatch({ type: 'ACKNOWLEDGE', id: ID, updatedAt: a.updatedAt });
         },
       ],
+      [2500, () => skewTo('05:04')],
+      [
+        3000,
+        () => {
+          advanceAt('05:05');
+          navigate({ name: 'detail', id: ID });
+        },
+      ],
+      [4000, () => advanceAt('05:18')],
       [2500, () => advanceAt('05:24')],
       [3500, () => skewTo('05:38')],
       [3500, () => skewTo('05:58')],
-      [3500, () => advanceAt('06:08')],
+      [3500, () => advanceAt('06:10')],
       // Break: the trip screen shows the next job and a countdown.
       [4500, () => skewTo('13:28')],
       [3500, () => navigate({ name: 'list' })],

@@ -112,7 +112,7 @@ export function DetailScreen({ id }: { id: string }) {
                 {a.itinerary[a.itinerary.length - 1]?.stop ?? a.end.place}
               </span>
               <span className="trip__sub">
-                {a.bus.plate} · {COPY.list.passengers(a.passengers)} · {dateShort(wallParts(a.start.time).date)}
+                {a.bus.plate} · {dateShort(wallParts(a.start.time).date)}
               </span>
             </div>
             <Bell />
