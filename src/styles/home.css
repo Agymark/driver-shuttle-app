@@ -35,14 +35,11 @@
     margin-bottom: 10px;
   }
 
-  /* Countdown: one line - target time, and a pill with how long until it */
+  /* Countdown: a plain line, no box - target time big, a pill with how long until it */
   .count {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 12px 12px 16px;
-    border-radius: 18px;
-    background: var(--surface-2);
   }
   .count__text {
     display: flex;
@@ -51,50 +48,51 @@
     min-width: 0;
   }
   .count__label {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     color: var(--text-dim);
     line-height: 1.2;
   }
   .count__big {
     font-family: var(--font-display);
-    font-size: 24px;
+    font-size: 30px;
     font-weight: 700;
-    line-height: 1.15;
+    line-height: 1.1;
     letter-spacing: var(--brand-display-tracking);
     font-variant-numeric: tabular-nums;
   }
   .count__sub {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 500;
-    opacity: 0.85;
+    color: var(--text-dim);
   }
   .count__pill {
     flex-shrink: 0;
     padding: 8px 14px;
-    border-radius: 999px;
-    background: var(--primary);
-    color: var(--on-primary);
-    font-size: 14px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 15px;
     font-weight: 700;
     white-space: nowrap;
   }
-  .count[data-phase='go'] {
-    background: var(--warn);
-    color: var(--on-warn);
-  }
-  .count[data-phase='go'] :is(.count__sub, .count__label) {
-    color: var(--on-warn);
-  }
-  .count[data-phase='late'] {
-    background: var(--alert-soft);
+  .count[data-phase='go'] .count__big {
+    color: var(--warn-text);
   }
   .count[data-phase='late'] .count__big {
     color: var(--alert);
   }
+  .count[data-phase='break'] .count__label {
+    color: var(--ok);
+    font-weight: 700;
+  }
+  .count[data-phase='break'] .count__pill {
+    background: color-mix(in srgb, var(--ok) 14%, var(--surface));
+    color: var(--ok);
+  }
   .count__call {
-    width: 48px;
-    height: 48px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     display: grid;
     place-items: center;
@@ -105,17 +103,6 @@
   .count__call svg {
     width: 22px;
     height: 22px;
-  }
-  .count[data-phase='break'] {
-    background: color-mix(in srgb, var(--ok) 12%, var(--surface));
-  }
-  .count[data-phase='break'] .count__label {
-    color: var(--ok);
-    font-weight: 700;
-  }
-  .count[data-phase='break'] .count__pill {
-    background: var(--ok);
-    color: #fff;
   }
 
   /* ---------- Places (pickup / drop-off) ---------- */
@@ -171,69 +158,81 @@
     overflow-wrap: anywhere;
   }
 
-  /* ---------- Trip card (Trips tab) ---------- */
-  .tcard {
+  /* ---------- Trip list (Trips tab): flat rows, separated by lines ---------- */
+  .tlist {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    padding: 14px 16px 16px;
-    border-radius: var(--radius);
-    background: var(--surface);
-    border: 1px solid var(--line);
+  }
+  .tcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
     color: var(--text);
     text-decoration: none;
   }
   .tcard[data-current] {
-    border: 2px solid var(--accent);
+    padding-left: 14px;
+  }
+  .tcard[data-current]::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 16px;
+    bottom: 16px;
+    width: 4px;
+    border-radius: var(--radius-xs);
+    background: var(--accent);
   }
   .tcard[data-state='done'],
   .tcard[data-state='cancelled'] {
-    opacity: 0.6;
+    opacity: 0.55;
   }
   .tcard__top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 4px;
   }
   .tcard__when {
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-dim);
   }
   .tcard__flag {
     color: var(--accent);
     margin-right: 8px;
   }
   .tcard__tag {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-dim);
-    padding: 3px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
     white-space: nowrap;
   }
   .tcard__tag[data-state='changed'] {
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
     background: var(--warn);
     color: var(--on-warn);
-    border-color: transparent;
   }
   .tcard__tag[data-state='live'] {
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
     background: var(--primary);
     color: var(--on-primary);
-    border-color: transparent;
   }
   .tcard__place {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 700;
     letter-spacing: var(--brand-display-tracking);
     line-height: 1.2;
   }
   .tcard__to {
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 500;
   }
   .tcard__word,
   .trow__word,
@@ -242,17 +241,15 @@
     font-weight: 500;
   }
   .tcard__meta {
-    margin-top: 4px;
+    margin-top: 2px;
     font-size: 13px;
     color: var(--text-dim);
   }
 
-  /* Compact row (Today: later today) */
+  /* Compact rows (Today: later today) */
   .trows {
-    background: var(--surface);
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
   }
   .trows > div + div .trow {
     border-top: 1px solid var(--line);
@@ -262,14 +259,14 @@
     align-items: center;
     gap: 12px;
     min-height: 64px;
-    padding: 10px 0;
+    padding: 12px 0;
     color: var(--text);
     text-decoration: none;
   }
   .trow__route {
     flex: 1;
     min-width: 0;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.35;
   }
   .trow__route b {
@@ -286,11 +283,11 @@
     font-weight: 700;
   }
   .trow__when span {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-dim);
   }
   .trow__when span[data-state='changed'] {
-    color: var(--warn);
+    color: var(--warn-text);
     font-weight: 700;
   }
 
@@ -409,71 +406,92 @@
     color: var(--text-dim);
   }
 
-  /* ---------- Today ---------- */
+  /* ---------- Today (reference: Uber driver home) ---------- */
   .today {
     flex: 1;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding: calc(20px + env(safe-area-inset-top)) 16px 28px;
-    background: var(--bg);
+    gap: 22px;
+    padding: calc(12px + env(safe-area-inset-top)) 20px 28px;
+    background: var(--surface);
   }
   .today__head {
     display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .today__icons {
+    display: flex;
     align-items: center;
     gap: 8px;
+    margin-bottom: 10px;
   }
-  .today__who {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+  .today__icons .icon-btn,
+  .today__icons .bell__btn {
+    background: var(--surface-2);
+    border-color: transparent;
   }
   .today__date {
+    flex: 1;
     font-size: 14px;
     color: var(--text-dim);
   }
   .today__hello {
-    font-size: 32px;
-    line-height: 1.1;
+    font-size: 34px;
+    line-height: 1.08;
     letter-spacing: -0.035em;
+  }
+  .today__hello--page {
+    padding-top: 12px;
+  }
+  .today__lead {
+    font-size: 16px;
+    color: var(--text-dim);
   }
   .today__label {
     font-size: 15px;
     font-weight: 600;
     color: var(--text-dim);
-    margin: 0 0 10px 4px;
+    margin: 0 0 4px;
+  }
+  .tlist .today__label,
+  .tlist .section-head {
+    margin-top: 18px;
+  }
+  .today__section {
+    font-size: 22px;
   }
   .today__row-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
+    margin-bottom: 2px;
   }
   .today__all {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--accent);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    color: var(--text);
   }
   .today__all svg {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
   }
   .today__empty {
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
   .today__photo {
-    height: 190px;
+    height: 200px;
+    border-radius: var(--radius);
+    overflow: hidden;
   }
   .today__empty-text {
-    padding: 18px 20px 22px;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -484,19 +502,18 @@
     font-size: 22px;
   }
 
-  /* The one trip: map slice on top, then when / where / do */
+  /* The one trip: a map block, then plain content on the page - no card around it */
   .hero {
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
   }
   .hero__map {
-    display: block;
-    width: 100%;
-    height: 168px;
     position: relative;
+    height: 200px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    isolation: isolate;
   }
   .hero__map .lmap {
     position: absolute;
@@ -505,51 +522,82 @@
   .hero__map .leaflet-control-attribution {
     font-size: 9px;
   }
-  .hero__body {
+  .hero__expand {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 5;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+  .hero__expand svg {
+    width: 18px;
+    height: 18px;
+  }
+  .hero__bus {
     display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 14px 14px 16px;
+    align-items: center;
+    gap: 10px;
+  }
+  /* The plate as a transit sign: small black badge */
+  .plate-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .plate-badge svg {
+    width: 16px;
+    height: 16px;
+  }
+  .hero__facts {
+    font-size: 14px;
+    color: var(--text-dim);
   }
   .legs {
-    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 2px 4px;
     text-align: left;
-  }
-  .legs::before {
-    content: '';
-    position: absolute;
-    left: 10px;
-    top: 14px;
-    bottom: 14px;
-    width: 2px;
-    background: var(--text);
+    border-top: 1px solid var(--line);
   }
   .legs__row {
     display: flex;
     align-items: center;
     gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
   }
-  .legs__dot {
-    position: relative;
-    width: 14px;
-    height: 14px;
-    margin-left: 0;
-    border-radius: 50%;
-    background: var(--text);
-    border: 3px solid var(--surface);
-    box-shadow: 0 0 0 2px var(--text);
+  .legs__icon {
+    width: 22px;
+    height: 22px;
     flex-shrink: 0;
   }
-  .legs__dot--end {
-    border-radius: 3px;
+  .legs__row:first-child .legs__icon {
+    color: var(--accent);
   }
-  .legs__place {
+  .legs__text {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .legs__label {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .legs__place {
     font-size: 17px;
     font-weight: 600;
     line-height: 1.25;
@@ -558,32 +606,5 @@
     font-size: 17px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-  }
-  .hero__meta {
-    font-size: 14px;
-    color: var(--text-dim);
-    padding-left: 4px;
-  }
-  .hero__meta b {
-    color: var(--text);
-  }
-  .hero__actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .round-btn {
-    flex-shrink: 0;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--accent);
-    color: #fff;
-  }
-  .round-btn svg {
-    width: 26px;
-    height: 26px;
   }
 }

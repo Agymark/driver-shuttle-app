@@ -32,7 +32,7 @@
     --brand-display-case: none; /* uppercase | none */
     --brand-display-tracking: -0.03em; /* tight like Uber Move Display */
 
-    --brand-radius: 24px; /* base corner radius; sm/lg scale from it */
+    --brand-radius: 16px; /* base corner radius (md); xs/sm/lg scale from it */
     --brand-press-depth: 0px; /* hard shadow under primary buttons, 0 = flat */
     --brand-glass-blur: 26px; /* frosted panels over the map; 0 = solid */
   }
@@ -123,6 +123,7 @@
     --alert-soft: color-mix(in srgb, var(--brand-alert) 10%, var(--surface));
     --warn: var(--brand-warn);
     --on-warn: var(--brand-warn-ink);
+    --warn-text: color-mix(in srgb, var(--brand-warn) 62%, var(--text)); /* amber that reads on white */
     --info: var(--brand-info);
 
     --glass: var(--theme-glass);
@@ -144,9 +145,19 @@
     --font-body: var(--brand-font-body);
     --font-mono: var(--brand-font-mono);
 
-    --radius-sm: calc(var(--brand-radius) * 0.58); /* 14 */
-    --radius: var(--brand-radius); /* 24 */
-    --radius-lg: calc(var(--brand-radius) * 1.34); /* 32 */
+    /*
+     * Corner scale: the radius grows with the size of the thing, never per screen.
+     *   xs  4   bars, tracks, tiny marks
+     *   sm  10  small boxes: tags, map labels, the plate badge
+     *   md  16  content blocks: map card, list groups, banners, inputs
+     *   lg  24  surfaces laid over the map: sheets, top panels
+     *   pill    every button and chip; circles for icon buttons
+     * Nested boxes avoid it: content sits on the surface, separated by lines.
+     */
+    --radius-xs: calc(var(--brand-radius) * 0.25);
+    --radius-sm: calc(var(--brand-radius) * 0.625);
+    --radius: var(--brand-radius);
+    --radius-lg: calc(var(--brand-radius) * 1.5);
     --radius-pill: 999px;
 
     --space-1: 4px;

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Assignment, ItineraryStop } from '../domain/types';
 import type { PendingChange } from '../domain/changes';
 import { ACTION_LABEL } from '../domain/status';
@@ -14,12 +14,16 @@ import { navigate } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { Button, IconButton } from '../ui/Button';
 import { HoldButton } from '../ui/HoldButton';
-import { BackIcon, CheckIcon, ListIcon, NavIcon, PhoneIcon, TurnIcon } from '../ui/Icons';
+import { BackIcon, CheckIcon, PhoneIcon, TurnIcon } from '../ui/Icons';
+import { SheetHandle } from '../ui/SheetHandle';
+import { TripDetails } from '../ui/TripDetails';
 import { MapView } from '../ui/map';
 import { formatDistance, instruction, turnAngle, type Guidance } from '../ui/map/guidance';
-import { mapsUrl, navTarget, startClock } from '../ui/view';
+import { formatId, startClock } from '../ui/view';
 
 const n = COPY.nav;
+/** From this delay on, offer a one-tap message to the dispatcher. */
+const LATE_PROMPT_MIN = 10;
 /** City bus average including lights and stops; only used for "4 min" next to the distance. */
 const AVG_KMH = 24;
 
@@ -42,27 +46,22 @@ function approachPosition(a: Assignment, now: number): number {
 
 /**
  * Driving view, like a sat-nav: the map follows an arrow, a black banner says the next
- * turn and how far it is, the strip under it names the next stop, and the card at the
- * bottom has the distance, the expected arrival and the one action.
- * No GPS in this prototype: the position comes from the timetable and the driver's taps.
+ * turn and how far it is, the strip under it names the next stop and the one after,
+ * and the bottom sheet has minutes, distance and the one action. Pull the sheet up for
+ * all stops, people, notes and messages. No GPS in this prototype: the position comes
+ * from the timetable and the driver's taps, but everything is computed from a position,
+ * so a real location feed drops in.
  */
-export function DriveView({
-  assignment: a,
-  change,
-  onOverview,
-}: {
-  assignment: Assignment;
-  change: PendingChange | undefined;
-  onOverview: () => void;
-}) {
-  const { state } = useStore();
+export function DriveView({ assignment: a, change }: { assignment: Assignment; change: PendingChange | undefined }) {
+  const { state, schedule } = useStore();
   const now = useNow(state.clockSkewMs, 1000);
   const { advance, acknowledge } = useAssignmentActions();
   const [g, setG] = useState<Guidance | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
   const topH = useHeight(topRef);
-  const sheetH = useHeight(sheetRef);
+  const sheetH = useHeight(sheetRef, expanded);
 
   const approach = a.status === 'on_the_way';
   const pickup = a.itinerary[0];
@@ -75,14 +74,16 @@ export function DriveView({
   const p = punctuality(a, now);
   const delay = p.kind === 'late' ? p.minutes : 0;
 
-  const idx = approach ? 0 : (progress.nextIndex ?? a.itinerary.length - 1);
   const last = a.itinerary.length - 1;
-  const target = idx === 0 ? a.start.place : idx === last ? a.end.place : (a.itinerary[idx]?.stop ?? a.end.place);
-  const due = approach
-    ? startClock(a)
-    : a.itinerary[idx]
-      ? minutesToHhmm(hhmmToMinutes(a.itinerary[idx]!.time) + delay)
-      : '';
+  const idx = approach ? 0 : (progress.nextIndex ?? last);
+  const nameAt = (i: number): string =>
+    i === 0 ? a.start.place : i === last ? a.end.place : (a.itinerary[i]?.stop ?? a.end.place);
+  const timeAt = (i: number): string =>
+    a.itinerary[i] ? minutesToHhmm(hhmmToMinutes(a.itinerary[i]!.time) + delay) : '';
+  const target = nameAt(idx);
+  const due = approach ? startClock(a) : timeAt(idx);
+  // The stop after the next one, so the driver knows what is coming.
+  const then = idx + 1 <= last ? { name: nameAt(idx + 1), time: timeAt(idx + 1) } : null;
 
   // Banner: the next turn if one comes before the stop, otherwise the stop itself.
   const arriving = !!g && g.toStop < 60;
@@ -97,7 +98,8 @@ export function DriveView({
   const minutes = g ? Math.max(1, Math.round((g.toStop / 1000 / AVG_KMH) * 60)) : null;
 
   const action = ACTION_LABEL[a.status];
-  const call = `tel:${BRAND.dispatcherPhone.replace(/\s/g, '')}`;
+  const tel = BRAND.dispatcherPhone.replace(/\s/g, '');
+  const lateSms = `sms:${tel}?&body=${encodeURIComponent(`${formatId(a.id)}: ${n.lateMessage(delay)}`)}`;
 
   return (
     <div className="trip trip--nav">
@@ -120,18 +122,62 @@ export function DriveView({
             <span className="nav__text">{banner.text}</span>
           </div>
         </div>
-        <div className="nav__stop">
-          <span className="nav__stop-dot" aria-hidden="true" />
-          <span className="nav__stop-text">
-            <b>{target}</b>
-            <small>
-              {approach ? n.toPickup : n.stopOf(idx + 1, a.itinerary.length)} · {due}
-            </small>
-          </span>
-        </div>
+        <ol className="nav__stops">
+          <li className="nav__stop" data-arriving={arriving || undefined}>
+            <span className="nav__dot" aria-hidden="true" />
+            <span className="nav__stop-name">{target}</span>
+            <span className="nav__stop-time">{due}</span>
+          </li>
+          {then && !approach && (
+            <li className="nav__stop nav__stop--then">
+              <span className="nav__dot" aria-hidden="true" />
+              <span className="nav__stop-name">
+                <span className="nav__then">{n.then}</span> {then.name}
+              </span>
+              <span className="nav__stop-time">{then.time}</span>
+            </li>
+          )}
+        </ol>
       </div>
 
-      <section className="nav__sheet" ref={sheetRef}>
+      <a className="nav__fab" href={`tel:${tel}`} aria-label={COPY.list.callDispatch} style={{ bottom: sheetH + 76 }}>
+        <PhoneIcon />
+      </a>
+
+      <section
+        className="nav__sheet"
+        data-expanded={expanded}
+        ref={sheetRef}
+        style={{ '--top-h': `${topH}px` } as CSSProperties}
+      >
+        <SheetHandle expanded={expanded} onChange={setExpanded} labels={[COPY.trip.showMore, COPY.trip.showLess]} />
+        <div className="nav__head">
+          <IconButton label={COPY.detail.backToList} onClick={() => navigate({ name: 'list' })}>
+            <BackIcon />
+          </IconButton>
+          <div className="nav__eta">
+            {arriving ? (
+              <span className="nav__eta-main">{n.arrivingShort}</span>
+            ) : (
+              <span className="nav__eta-main">
+                {minutes !== null && <b>{minutes} min</b>}
+                {g && (
+                  <>
+                    <span className="nav__eta-dot" data-late={delay > 0 || undefined} aria-hidden="true" />
+                    {formatDistance(g.toStop)}
+                  </>
+                )}
+              </span>
+            )}
+            <span className="nav__eta-sub">
+              {approach ? n.toPickup : n.stopOf(idx + 1, a.itinerary.length)} · {n.arrive(due)}
+            </span>
+          </div>
+          <span className="nav__late" data-on={delay > 0 || undefined}>
+            {delay > 0 ? COPY.trip.late(delay) : COPY.trip.onTime}
+          </span>
+        </div>
+
         {change ? (
           <>
             <p className="nav__change">
@@ -144,48 +190,30 @@ export function DriveView({
           </>
         ) : (
           <>
-            <div className="nav__eta">
-              <span className="nav__eta-main">
-                {minutes !== null && <b>{minutes} min</b>}
-                {g && (
-                  <>
-                    <span className="nav__eta-dot" data-late={delay > 0 || undefined} aria-hidden="true" />
-                    {formatDistance(g.toStop)}
-                  </>
-                )}
-              </span>
-              <span className="nav__eta-sub">
-                {n.arrive(due)}
-                {delay > 0 && <span className="nav__late">{COPY.trip.late(delay)}</span>}
-              </span>
-            </div>
+            {delay >= LATE_PROMPT_MIN && (
+              <a className="nav__prompt" href={lateSms}>
+                {n.tellDispatch(delay)}
+              </a>
+            )}
             {action && a.status === 'in_progress' ? (
               <HoldButton hint={COPY.trip.holdHint} onConfirm={() => advance(a)}>
                 {action}
               </HoldButton>
             ) : (
               action && (
-                <Button variant="primary" onClick={() => advance(a)}>
+                <Button variant="primary" data-ready={arriving || undefined} onClick={() => advance(a)}>
                   {action}
                 </Button>
               )
             )}
           </>
         )}
-        <div className="nav__tools">
-          <IconButton label={COPY.detail.backToList} onClick={() => navigate({ name: 'list' })}>
-            <BackIcon />
-          </IconButton>
-          <button type="button" className="nav__tool" onClick={onOverview}>
-            <ListIcon /> {n.overview}
-          </button>
-          <a className="nav__tool" href={call}>
-            <PhoneIcon /> {COPY.detail.call}
-          </a>
-          <a className="nav__tool" href={mapsUrl(navTarget(a))} target="_blank" rel="noreferrer">
-            <NavIcon /> {n.external}
-          </a>
-        </div>
+
+        {expanded && (
+          <div className="nav__more">
+            <TripDetails assignment={a} progress={progress} offset={schedule.offset} />
+          </div>
+        )}
       </section>
     </div>
   );

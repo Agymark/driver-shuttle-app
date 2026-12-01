@@ -45,7 +45,7 @@ Status taps, acknowledgements, theme and the demo clock all survive a reload.
 - **Sign-in** is a splash screen: full-bleed photo, headline, frosted fields, one button.
 - **Finished jobs fold away** under "N completed" in each day so open work is always on top.
 - **Simple navigation.** Three tabs: *Today* (the one trip that matters now, then the rest of today as short rows), *Trips* (Today / Upcoming / Past) and *Profile* (appearance, text size, sign-out, collapsed demo tools). One status indicator and one big action per screen.
-- **Driving view.** Tapping *Drive to pickup* or *Start trip* opens a sat-nav style screen: the map follows an arrow pointing the way, a black banner gives the next turn with its distance ("1.2 km - Turn right onto Üllői út"), the strip below names the next stop ("Stop 4/6 · 14:40"), and the bottom card shows minutes and distance to it, the expected arrival and the one action. Stops advance on their own as the bus passes them. Turns come from the OSRM router's steps (`src/ui/map/guidance.ts`, unit tested); the drive to the first pickup is routed from the depot. *Overview* switches back to the whole route and details.
+- **Driving view (built in, no hand-off to Google Maps).** Tapping *Drive to pickup* or *Start trip* opens a sat-nav screen: the map follows a position puck facing the way, a black banner gives the next turn and its distance ("1.2 km - Turn right onto Üllői út"), the strip below names the next stop and the one after it, and the bottom sheet shows minutes and distance to the stop, the expected arrival, on-time/late and the one action. Near a stop it switches to *Arriving now* and the main button lights up; from 10 min late it offers a one-tap message to dispatch. Pull the sheet up for all stops, client, notes, quick messages and history. Turns come from the OSRM router's steps (`src/ui/map/guidance.ts`, unit tested); the drive to the first pickup is routed from the depot.
 - **Photos** are hot-linked from Unsplash (free licence, credited in Profile). They are decorative; if they fail to load (offline) the cards fall back to a plain navy surface. Swap in your own via `src/content/photos.ts`.
 - **Real map, no API key.** Leaflet + MapLibre with OpenFreeMap vector tiles (Positron by day, Fiord at night; OSM raster fallback without WebGL). Stops are real Budapest places (`src/data/places.ts`: the brief's names are mapped onto real locations); the route follows real roads via the public OSRM router (cached, straight-line fallback offline). Other stops of the network are drawn for context. The map code is lazy-loaded so sign-in stays fast.
 - **Live trip view.** The detail screen is a full-screen map with two frosted panels: on top the status bar, job id and a notification bell, plus chips that change with the phase (before: leave-by time, stops and duration; during: on time / minutes late, stops left, arrival estimate). At the bottom a sheet with a dotted stop bar (the bus moves along it), the next stop and the one action; tap the handle for all stops and job details.
@@ -63,7 +63,7 @@ Status taps, acknowledgements, theme and the demo clock all survive a reload.
 
 ## Extensions beyond the brief
 
-Navigate (Google Maps, to the next point or any stop), call dispatcher and one-tap prefilled messages (running late, no-show, vehicle problem, road closed; fictional number in `src/brand.ts`), dispatcher notes, cancelled jobs, status history with times, undo window, screen kept awake during a trip, theme switch, offline notice, haptics where supported.
+Built-in turn-by-turn driving view, call dispatcher and one-tap prefilled messages (running late, no-show, vehicle problem, road closed; fictional number in `src/brand.ts`), dispatcher notes, cancelled jobs, status history with times, undo window, screen kept awake during a trip, theme switch, offline notice, haptics where supported.
 
 ## Deviations from the brief
 
@@ -72,9 +72,11 @@ Navigate (Google Maps, to the next point or any stop), call dispatcher and one-t
 
 ## Design notes (latest round)
 
-- Direction taken from real driver apps (shuttle/charter driver apps for the structure, Uber Driver for the look): black and white, big tight headlines, grey secondary text, black main buttons, one signal colour (purple, from the app icon) for the route, the current trip and links. Amber means "leave now", red only means late, green means break or on time.
+- Direction taken from real driver apps (shuttle/charter driver apps for the structure, Uber Driver for the look): black and white, big tight headlines, grey secondary text, black pill buttons, one signal colour (purple, from the app icon) for the route, the current trip and links. Amber means "leave now", red only means late, green means break or on time.
+- No cards around content: the home screen is a headline, a map block, then plain rows separated by thin lines (boxes inside boxes read as a template). Trips are a flat list; the current one is marked with a purple bar.
+- One corner scale, set by size, in `tokens.css`: 4 px bars, 10 px small boxes (plate badge, labels), 16 px content blocks (map, banners), 24 px surfaces over the map (sheets, top panel); every button and chip is a pill, icon buttons are circles.
+- Pickup and drop-off use a direction arrow and a flag; the bus plate is a small black sign.
 - Typeface: Uber's own Uber Move is proprietary, so the app uses Inter, the usual free stand-in for its text cut, with tighter tracking on headlines.
-- Places are emphasised the Uber way: "**Central Bus Station** to **Northfield Plant**", with the connecting word in grey.
 - Profile has a Large text option for drivers reading from the cradle; it scales the panels, not the map.
 - No self-registration: drivers get accounts from the operator.
 

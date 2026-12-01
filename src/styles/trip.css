@@ -23,7 +23,7 @@
     flex-direction: column;
     gap: 12px;
     padding: 10px 12px 12px;
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
     box-shadow: 0 10px 30px rgb(5 15 30 / 0.14);
   }
   .trip__bar {
@@ -103,7 +103,7 @@
   .trip__grip {
     width: 40px;
     height: 5px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     background: var(--text-faint);
     opacity: 0.6;
   }
@@ -183,7 +183,7 @@
   .sprog__track {
     position: relative;
     height: 8px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background: color-mix(in srgb, var(--text) 12%, transparent);
   }
   .sprog__fill {
@@ -191,7 +191,7 @@
     left: 0;
     top: 0;
     bottom: 0;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background: var(--accent);
     transition: width 0.4s ease;
   }
@@ -234,7 +234,7 @@
     width: 30px;
     height: 30px;
     margin: -15px 0 0 -15px;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     display: grid;
     place-items: center;
     background: var(--accent);
@@ -391,7 +391,7 @@
   .step__bar {
     width: 100%;
     height: 6px;
-    border-radius: 3px;
+    border-radius: var(--radius-xs);
     background: var(--surface-2);
   }
   .step[data-state='done'] {
@@ -630,7 +630,7 @@
   .preset {
     min-height: 56px;
     padding: 10px 12px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-pill);
     display: flex;
     align-items: center;
     font-size: 14px;
@@ -685,7 +685,7 @@
 /* ---------- Driving view (sat-nav) ---------- */
 @layer screens {
   .trip--nav .lmap__recenter {
-    bottom: calc(var(--map-pad-bottom) + 14px);
+    bottom: calc(var(--map-pad-bottom) + 16px);
   }
   .nav__top {
     position: absolute;
@@ -694,20 +694,18 @@
     right: 0;
     z-index: 5;
     padding: calc(10px + env(safe-area-inset-top)) 10px 0;
-    display: flex;
-    flex-direction: column;
   }
   .nav__banner {
     display: flex;
     align-items: center;
     gap: 14px;
     padding: 16px 18px;
-    border-radius: 22px 22px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: #000;
     color: #fff;
   }
   :root[data-theme='dark'] .nav__banner {
-    background: #1f1f1f;
+    background: #262626;
   }
   .nav__turn {
     width: 44px;
@@ -732,36 +730,77 @@
     font-weight: 600;
     line-height: 1.25;
   }
+
+  /* Next stop, and the one after it */
+  .nav__stops {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 18px 14px;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
   .nav__stop {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 18px;
-    border-radius: 0 0 22px 22px;
-    background: var(--surface);
-    box-shadow: var(--shadow);
   }
-  .nav__stop-dot {
+  .nav__dot {
     width: 12px;
     height: 12px;
     border-radius: 50%;
     background: var(--accent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
     flex-shrink: 0;
   }
-  .nav__stop-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+  .nav__stop--then .nav__dot {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 2px var(--text-faint);
   }
-  .nav__stop-text b {
+  .nav__stop-name {
+    flex: 1;
+    min-width: 0;
     font-size: 17px;
     font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .nav__stop-text small {
-    font-size: 13px;
-    font-weight: 600;
+  .nav__stop-time {
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .nav__stop--then :is(.nav__stop-name, .nav__stop-time) {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-dim);
+  }
+  .nav__then {
+    color: var(--text-faint);
+  }
+  .nav__stop[data-arriving] .nav__stop-name {
     color: var(--accent);
+  }
+
+  /* Round button on the map, like the reference */
+  .nav__fab {
+    position: absolute;
+    right: 14px;
+    z-index: 4;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+  .nav__fab svg {
+    width: 22px;
+    height: 22px;
   }
 
   .nav__sheet {
@@ -773,16 +812,30 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 18px 16px calc(12px + env(safe-area-inset-bottom));
-    border-radius: 28px 28px 0 0;
+    max-height: 62%;
+    padding: 0 16px calc(14px + env(safe-area-inset-bottom));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: var(--surface);
     box-shadow: 0 -8px 30px rgb(0 0 0 / 0.12);
   }
+  .nav__sheet[data-expanded='true'] {
+    max-height: calc(100% - var(--top-h, 120px) - 8px);
+  }
+  .nav__sheet .trip__handle {
+    margin-bottom: -8px;
+  }
+  .nav__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
   .nav__eta {
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 2px;
+    min-width: 0;
   }
   .nav__eta-main {
     display: flex;
@@ -798,8 +851,8 @@
     letter-spacing: -0.03em;
   }
   .nav__eta-dot {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: var(--ok);
   }
@@ -807,53 +860,56 @@
     background: var(--alert);
   }
   .nav__eta-sub {
-    display: flex;
-    align-items: center;
-    gap: 8px;
     font-size: 14px;
     color: var(--text-dim);
+    white-space: nowrap;
   }
   .nav__late {
-    padding: 2px 9px;
-    border-radius: 999px;
-    background: var(--alert);
-    color: var(--on-alert);
+    flex-shrink: 0;
+    min-width: 48px;
+    padding: 6px 10px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--ok) 14%, var(--surface));
+    color: var(--ok);
     font-size: 12px;
     font-weight: 700;
+    text-align: center;
+  }
+  .nav__late[data-on] {
+    background: var(--alert);
+    color: var(--on-alert);
+  }
+  .nav__prompt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--alert);
+    color: var(--alert);
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
   }
   .nav__change {
     display: flex;
     flex-direction: column;
     gap: 2px;
     padding: 12px 14px;
-    border-radius: 16px;
+    border-radius: var(--radius);
     background: var(--warn);
     color: var(--on-warn);
     font-size: 14px;
   }
-  .nav__tools {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  .btn--primary[data-ready] {
+    background: var(--accent);
+    color: #fff;
   }
-  .nav__tool {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 48px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    color: var(--text);
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .nav__tool svg {
-    width: 18px;
-    height: 18px;
+  .nav__more {
+    overflow-y: auto;
+    margin: 0 -16px;
+    padding: 4px 16px 8px;
+    border-top: 1px solid var(--line);
   }
   .trip__title .trip__id {
     font-size: 19px;
@@ -877,13 +933,5 @@
     color: var(--text-dim);
     text-decoration: line-through;
     font-weight: 600;
-  }
-}
-
-@layer screens {
-  /* "Drive" in the overview: the way back to the sat-nav, in the signal colour */
-  .trip__actions .btn--dark {
-    background: var(--accent);
-    color: #fff;
   }
 }

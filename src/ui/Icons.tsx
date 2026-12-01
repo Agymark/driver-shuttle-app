@@ -145,3 +145,9 @@ export const TurnIcon = ({ angle = 0, ...p }: SVGProps<SVGSVGElement> & { angle?
     </Icon>
   );
 };
+
+export const ExpandIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
+  </Icon>
+);

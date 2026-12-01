@@ -24,7 +24,7 @@ export function TripsScreen() {
   return (
     <div className="screen">
       <main className="today">
-        <h1 className="today__hello display">{t.title}</h1>
+        <h1 className="today__hello today__hello--page display">{t.title}</h1>
         <div className="seg seg--tabs" role="tablist" aria-label={t.title}>
           {(Object.keys(t.tabs) as Tab[]).map((k) => (
             <button
@@ -41,10 +41,9 @@ export function TripsScreen() {
         </div>
 
         {tab === 'today' && (
-          <div className="stack">
+          <div className="tlist">
             {current && open.some((a) => a.id === current.id) && (
               <>
-                <h2 className="today__label">{t.current}</h2>
                 <AssignmentCard
                   assignment={current}
                   pending={pending.get(current.id)}
@@ -66,7 +65,7 @@ export function TripsScreen() {
         {tab === 'upcoming' && (
           <div className="stack">
             {upcoming.map((g) => (
-              <section className="stack" key={g.key} aria-label={g.label}>
+              <section className="tlist" key={g.key} aria-label={g.label}>
                 <div className="section-head">
                   <h2 className="section-head__title">{g.label}</h2>
                   <span className="section-head__sub">
@@ -84,7 +83,7 @@ export function TripsScreen() {
         )}
 
         {tab === 'past' && (
-          <div className="stack">
+          <div className="tlist">
             {past.map((a) => (
               <AssignmentCard key={a.id} assignment={a} pending={pending.get(a.id)} now={now} />
             ))}

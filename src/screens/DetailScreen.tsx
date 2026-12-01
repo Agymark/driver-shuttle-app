@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 import { DriveView } from './DriveView';
+import { TripDetails } from '../ui/TripDetails';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { HoldButton } from '../ui/HoldButton';
 import { SheetHandle } from '../ui/SheetHandle';
 import { isInFlight } from '../domain/status';
-import { locate } from '../data/places';
 import type { Assignment } from '../domain/types';
-import { ACTION_LABEL, STATUS_LABEL, nextStatus } from '../domain/status';
+import { ACTION_LABEL, nextStatus } from '../domain/status';
 import { journeyProgress, type JourneyProgress } from '../domain/journey';
 import { punctuality } from '../domain/punctuality';
 import {
@@ -16,7 +16,6 @@ import {
   dateShort,
   durationMinutes,
   formatMinutes,
-  itineraryDayOffsets,
   wallParts,
 } from '../domain/time';
 import { BRAND } from '../brand';
@@ -28,15 +27,13 @@ import { Bell } from '../ui/Bell';
 import { Countdown } from '../ui/Countdown';
 import { Button, IconButton, LinkButton } from '../ui/Button';
 import { ChangeBanner } from '../ui/ChangeBanner';
-import { PlusDay } from '../ui/Chip';
-import { ArrowRightIcon, BackIcon, CheckIcon, NavIcon, PhoneIcon } from '../ui/Icons';
-import { Places } from '../ui/Places';
+import { ArrowRightIcon, BackIcon, CheckIcon, PhoneIcon } from '../ui/Icons';
 import { MapView } from '../ui/map';
 import { useHeight } from '../hooks/useHeight';
 import { Screen } from '../ui/Screen';
 import { StatusStepper } from '../ui/StatusStepper';
 import { StopProgress } from '../ui/StopProgress';
-import { formatId, mapsUrl, navTarget } from '../ui/view';
+import { formatId } from '../ui/view';
 
 const t = COPY.detail;
 const UNDO_WINDOW_MS = 2 * 60_000;
@@ -51,8 +48,6 @@ export function DetailScreen({ id }: { id: string }) {
   const { state, pending, schedule, now } = useStore();
   const { advance, undo, acknowledge } = useAssignmentActions();
   const [expanded, setExpanded] = useState(false);
-  /** The driver's choice of view for the current status; resets when the status moves on. */
-  const [view, setView] = useState<{ status: string; mode: 'drive' | 'overview' } | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
   const overlayH = useHeight(overlayRef);
@@ -88,15 +83,10 @@ export function DetailScreen({ id }: { id: string }) {
   const progress = journeyProgress(a, now);
   const p = punctuality(a, now);
   const driving = !a.cancelled && (a.status === 'on_the_way' || a.status === 'in_progress');
-  const mode = view?.status === a.status ? view.mode : driving ? 'drive' : 'overview';
   const veryLate =
     !a.cancelled && p.kind === 'late' && p.minutes >= 30 && (a.status === 'not_started' || a.status === 'on_the_way');
 
-  if (mode === 'drive') {
-    return (
-      <DriveView assignment={a} change={change} onOverview={() => setView({ status: a.status, mode: 'overview' })} />
-    );
-  }
+  if (driving) return <DriveView assignment={a} change={change} />;
 
   return (
     <div className="trip">
@@ -178,13 +168,8 @@ export function DetailScreen({ id }: { id: string }) {
             </Button>
           </div>
         )}
-        {!change && (canAct || canUndo || driving) && (
+        {!change && (canAct || canUndo) && (
           <div className="trip__actions">
-            {driving && (
-              <Button variant="dark" icon={<NavIcon />} onClick={() => setView({ status: a.status, mode: 'drive' })}>
-                {COPY.nav.drive}
-              </Button>
-            )}
             {canAct && a.status === 'in_progress' && (
               <HoldButton hint={tr.holdHint} onConfirm={() => advance(a)}>
                 {action}
@@ -299,118 +284,6 @@ function NextStop({
           <span className="next__time mono">{a.status === 'arrived_at_pickup' ? a.itinerary[0]?.time : next.time}</span>
         )}
       </div>
-    </div>
-  );
-}
-
-function TripDetails({
-  assignment: a,
-  progress,
-  offset,
-}: {
-  assignment: Assignment;
-  progress: JourneyProgress;
-  offset: number;
-}) {
-  const days = itineraryDayOffsets(a.itinerary);
-  const history = a.statusHistory ?? [];
-  return (
-    <div className="trip__details">
-      <ol className="stops">
-        {a.itinerary.map((stop, i) => {
-          const state = i < progress.passed ? 'done' : i === progress.nextIndex ? 'next' : 'todo';
-          return (
-            <li className="stop" data-state={state} key={`${stop.time}-${stop.stop}-${i}`}>
-              <span className="stop__time mono">
-                {stop.time}
-                {(days[i] ?? 0) > 0 && <PlusDay days={days[i]} />}
-              </span>
-              <span className="stop__rail">
-                <span className="stop__dot">{state === 'done' && <CheckIcon />}</span>
-              </span>
-              <span className="stop__name">
-                {stop.stop}
-                {state === 'next' && <span className="stop__tag">{COPY.journey.next}</span>}
-              </span>
-              {state !== 'done' && locate(stop.stop) && (
-                <a
-                  className="stop__nav"
-                  href={mapsUrl(locate(stop.stop)!.join(','))}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`${t.navigate}: ${stop.stop}`}
-                >
-                  <NavIcon />
-                </a>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-
-      <Places assignment={a} withTimes />
-
-      <dl className="facts">
-        <div>
-          <dt>{t.client}</dt>
-          <dd>{a.client}</dd>
-        </div>
-        <div>
-          <dt>{COPY.journey.bus}</dt>
-          <dd>
-            {a.bus.plate} · {t.seats(a.bus.seats)}
-          </dd>
-        </div>
-        <div>
-          <dt>{COPY.journey.pax}</dt>
-          <dd>{a.passengers}</dd>
-        </div>
-      </dl>
-
-      {a.notes && (
-        <div className="note">
-          <p className="eyebrow">{t.note}</p>
-          <p>{a.notes}</p>
-        </div>
-      )}
-
-      <div className="grid-2">
-        <LinkButton href={mapsUrl(navTarget(a))} target="_blank" rel="noreferrer" icon={<NavIcon />}>
-          {t.navigate}
-        </LinkButton>
-        <LinkButton href={`tel:${BRAND.dispatcherPhone.replace(/\s/g, '')}`} icon={<PhoneIcon />}>
-          {t.call}
-        </LinkButton>
-      </div>
-
-      <div>
-        <h2 className="section-title display">{tr.quickMessage}</h2>
-        <div className="presets">
-          {tr.presets.map((text) => (
-            <a
-              key={text}
-              className="preset"
-              href={`sms:${BRAND.dispatcherPhone.replace(/\s/g, '')}?&body=${encodeURIComponent(`${formatId(a.id)}: ${text}`)}`}
-            >
-              {text}
-            </a>
-          ))}
-        </div>
-      </div>
-
-      {history.length > 0 && (
-        <div>
-          <h2 className="section-title display">{t.progress}</h2>
-          <ul className="history">
-            {history.map((h, i) => (
-              <li key={`${h.status}-${i}`}>
-                <span>{STATUS_LABEL[h.status]}</span>
-                <span className="mono">{clockTimeAt(h.at, offset)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </div>
   );
 }

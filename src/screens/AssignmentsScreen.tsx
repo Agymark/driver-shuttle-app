@@ -15,11 +15,11 @@ import { Bell } from '../ui/Bell';
 import { Button } from '../ui/Button';
 import { PlusDay } from '../ui/Chip';
 import { Countdown } from '../ui/Countdown';
-import { ArrowRightIcon, CheckIcon, ChevronIcon, NavIcon, PhoneIcon } from '../ui/Icons';
+import { ArrowRightIcon, BusIcon, CheckIcon, ExpandIcon, FlagIcon, NavIcon, PhoneIcon } from '../ui/Icons';
 import { MapView } from '../ui/map';
 import { Photo } from '../ui/Photo';
 import { TabBar } from '../ui/TabBar';
-import { crossesMidnight, endClock, mapsUrl, navTarget, startClock } from '../ui/view';
+import { crossesMidnight, endClock, startClock } from '../ui/view';
 
 const t = COPY.list;
 const td = COPY.today;
@@ -54,19 +54,30 @@ export function AssignmentsScreen() {
     <div className="screen">
       <main className="today">
         <header className="today__head">
-          <div className="today__who">
+          <div className="today__icons">
+            <a className="avatar" href="#/profile" aria-label={COPY.tabs.profile}>
+              {initials}
+            </a>
             <span className="today__date">
               {COPY.greeting(hour)} · {dateShort(schedule.todayKey)}
             </span>
-            <h1 className="today__hello display">{td.hello(first)}</h1>
+            <a
+              className="icon-btn"
+              href={`tel:${BRAND.dispatcherPhone.replace(/\s/g, '')}`}
+              aria-label={t.callDispatch}
+            >
+              <PhoneIcon />
+            </a>
+            <Bell />
           </div>
-          <a className="icon-btn" href={`tel:${BRAND.dispatcherPhone.replace(/\s/g, '')}`} aria-label={t.callDispatch}>
-            <PhoneIcon />
-          </a>
-          <Bell />
-          <a className="avatar" href="#/profile" aria-label={COPY.tabs.profile}>
-            {initials}
-          </a>
+          <h1 className="today__hello display">{td.hello(first)}</h1>
+          <p className="today__lead">
+            {hero
+              ? hero.status === 'not_started'
+                ? td.leadNext(startClock(hero), hero.start.place)
+                : td.leadNow(hero.end.place)
+              : td.leadNone}
+          </p>
         </header>
 
         {!online && (
@@ -82,7 +93,6 @@ export function AssignmentsScreen() {
 
         {hero ? (
           <section aria-label={td.nextTrip}>
-            <h2 className="today__label">{hero.status === 'not_started' ? td.nextTrip : td.currentTrip}</h2>
             <HeroTrip assignment={hero} pending={pending.get(hero.id)} now={now} />
           </section>
         ) : (
@@ -99,9 +109,9 @@ export function AssignmentsScreen() {
         {later.length > 0 && (
           <section aria-label={td.later}>
             <div className="today__row-head">
-              <h2 className="today__label">{td.later}</h2>
-              <a className="today__all" href={routeHref({ name: 'trips' })}>
-                {td.seeAll} <ChevronIcon />
+              <h2 className="today__section display">{td.later}</h2>
+              <a className="today__all" href={routeHref({ name: 'trips' })} aria-label={td.seeAll}>
+                <ArrowRightIcon />
               </a>
             </div>
             <div className="trows">
@@ -138,7 +148,7 @@ function HeroTrip({
 
   return (
     <article className="hero enter">
-      <button type="button" className="hero__map" onClick={open} aria-label={`${COPY.trip.openMap}: ${a.start.place}`}>
+      <div className="hero__map">
         <MapView
           mode="card"
           stops={a.itinerary}
@@ -146,55 +156,57 @@ function HeroTrip({
           nextIndex={progress.nextIndex}
           passed={progress.passed}
         />
+        <button type="button" className="hero__expand" onClick={open} aria-label={COPY.trip.openMap}>
+          <ExpandIcon />
+        </button>
+      </div>
+
+      <div className="hero__bus">
+        <span className="plate-badge">
+          <BusIcon /> {a.bus.plate}
+        </span>
+        <span className="hero__facts">
+          {COPY.list.passengers(a.passengers)} · {COPY.trip.stops(a.itinerary.length)}
+        </span>
+      </div>
+
+      <Countdown assignment={a} />
+
+      <button type="button" className="legs" onClick={open} aria-label={`${a.start.place} to ${a.end.place}`}>
+        <span className="legs__row">
+          <NavIcon className="legs__icon" />
+          <span className="legs__text">
+            <span className="legs__label">{COPY.journey.pickup}</span>
+            <span className="legs__place">{a.start.place}</span>
+          </span>
+          <span className="legs__time">{startClock(a)}</span>
+        </span>
+        <span className="legs__row">
+          <FlagIcon className="legs__icon" />
+          <span className="legs__text">
+            <span className="legs__label">{COPY.journey.dropoff}</span>
+            <span className="legs__place">{a.end.place}</span>
+          </span>
+          <span className="legs__time">
+            {endClock(a)}
+            {crossesMidnight(a) && <PlusDay />}
+          </span>
+        </span>
       </button>
 
-      <div className="hero__body">
-        <Countdown assignment={a} />
-
-        <button type="button" className="legs" onClick={open} aria-label={`${a.start.place} to ${a.end.place}`}>
-          <span className="legs__row">
-            <span className="legs__dot" aria-hidden="true" />
-            <span className="legs__place">{a.start.place}</span>
-            <span className="legs__time">{startClock(a)}</span>
-          </span>
-          <span className="legs__row">
-            <span className="legs__dot legs__dot--end" aria-hidden="true" />
-            <span className="legs__place">{a.end.place}</span>
-            <span className="legs__time">
-              {endClock(a)}
-              {crossesMidnight(a) && <PlusDay />}
-            </span>
-          </span>
-        </button>
-        <p className="hero__meta">
-          <b>{a.bus.plate}</b> · {COPY.list.passengers(a.passengers)} · {COPY.trip.stops(a.itinerary.length)}
-        </p>
-
-        <div className="hero__actions">
-          {label && (
-            <Button
-              variant="primary"
-              onClick={() => {
-                // Starting a job opens the driving view straight away.
-                if (!pending && a.status !== 'in_progress') advance(a);
-                open();
-              }}
-              iconEnd={<ArrowRightIcon />}
-            >
-              {label}
-            </Button>
-          )}
-          <a
-            className="round-btn"
-            href={mapsUrl(navTarget(a))}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`${t.navigate}: ${navTarget(a)}`}
-          >
-            <NavIcon />
-          </a>
-        </div>
-      </div>
+      {label && (
+        <Button
+          variant="primary"
+          onClick={() => {
+            // Starting a job opens the driving view straight away.
+            if (!pending && a.status !== 'in_progress') advance(a);
+            open();
+          }}
+          iconEnd={<ArrowRightIcon />}
+        >
+          {label}
+        </Button>
+      )}
     </article>
   );
 }

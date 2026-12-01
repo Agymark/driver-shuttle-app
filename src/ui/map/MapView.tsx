@@ -53,7 +53,7 @@ function hasWebGL(): boolean {
   }
 }
 const ARROW_SVG =
-  '<svg viewBox="0 0 24 24"><path d="M12 2.5 20 21l-8-4.2L4 21z" fill="currentColor" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  '<svg viewBox="0 0 24 24"><path d="M12 3 19.5 20 12 16.2 4.5 20z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 const BUS_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="14" rx="3"/><path d="M3 11h18M7 17.5V20M17 17.5V20"/></svg>';
 
@@ -242,7 +242,7 @@ export function MapView({
       if (!m || userMoved.current) return;
       const zoom = 16.5;
       const h = m.getSize().y;
-      const target = padTop + (h - padTop - padBottom) * 0.68;
+      const target = padTop + (h - padTop - padBottom) * 0.62;
       const center = m.unproject(m.project(at, zoom).add(L.point(0, h / 2 - target)), zoom);
       m.setView(center, zoom, { animate, duration: 0.8 });
     },

@@ -157,6 +157,9 @@ export const COPY = {
   tabs: { jobs: 'Today', trips: 'Trips', profile: 'Profile' },
   today: {
     hello: (name: string) => `Hello, ${name}`,
+    leadNext: (time: string, place: string) => `Your next pickup is ${time} at ${place}.`,
+    leadNow: (place: string) => `You are on a trip to ${place}.`,
+    leadNone: 'Nothing left to drive right now.',
     currentTrip: 'Current trip',
     nextTrip: 'Next trip',
     later: 'Later today',
@@ -180,9 +183,11 @@ export const COPY = {
     headTo: (place: string) => `Head to ${place}`,
     stopAhead: (place: string) => `Stop: ${place}`,
     arrive: (t: string) => `arrive ${t}`,
-    overview: 'Overview',
     drive: 'Drive',
-    external: 'Google Maps',
+    then: 'Then',
+    arrivingShort: 'Arriving now',
+    tellDispatch: (m: number) => `Tell dispatch: ${m} min late`,
+    lateMessage: (m: number) => `Running about ${m} min late`,
     estimated: 'Position estimated from the timetable (no GPS in this demo).',
   },
   profile: {
