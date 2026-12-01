@@ -22,7 +22,7 @@ export function StatusStepper({ status }: { status: AssignmentStatus }) {
         })}
       </ol>
       <p className="stepper__label" aria-hidden="true">
-        {STATUS_LABEL[status]} <span className="dim">· {current + 1}/5</span>
+        {STATUS_LABEL[status]}
       </p>
     </div>
   );

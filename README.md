@@ -81,7 +81,11 @@ Built-in turn-by-turn driving view, call dispatcher and one-tap prefilled messag
 - No cards around content: the home screen is a headline, a map block, then plain rows separated by thin lines (boxes inside boxes read as a template). Trips are a flat list; the current one is marked with a purple bar.
 - One corner scale, set by size, in `tokens.css`: 4 px bars, 10 px small boxes (plate badge, labels), 16 px content blocks (map, banners), 24 px surfaces over the map (sheets, top panel); every button and chip is a pill, icon buttons are circles.
 - Pickup and drop-off use a direction arrow and a flag; the bus plate is a small black sign.
-- Typeface: Uber's own Uber Move is proprietary, so the app uses Inter, the usual free stand-in for its text cut, with tighter tracking on headlines.
+- Typeface: Uber's own Uber Move is proprietary, so text uses Inter (its usual free stand-in) with tighter tracking on headlines. Clock times use Barlow Semi Condensed, a narrow DIN-like face, so times read like a departure board; this is the one typographic signature of the app.
+- One rule for times everywhere: on time shows the planned time; running late shows the estimate big and red with the timetable time faint and struck through ("14:40 ~~14:33~~"), in the driving view, the stop list and on Today.
+- One identifier on screen: the bus plate. The job number (ASG-1042) only appears in the trip details and in messages to dispatch. Trips and Today both count to the leave-by time ("Leave in 25 min").
+- An unseen dispatcher change is one amber card on Today ("Dispatch changed your 14:05 trip · Changed: pickup place, start time · Review") that opens the trip.
+- Motion only where it means something: a check that draws itself when a trip is completed, a hairline that fills during a break, and a soft ring on the main button when it is time to leave or the bus is arriving. All of it is off with reduced motion.
 - Profile has a Large text option for drivers reading from the cradle; it scales the panels, not the map.
 - No self-registration: drivers get accounts from the operator.
 

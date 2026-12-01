@@ -74,8 +74,12 @@
   .btn--primary:not(:has(.btn__end)) {
     padding: 0 var(--space-5);
   }
+  /* Locked actions stay readable in both themes: quiet surface, dimmed text, no fade */
   .btn--primary:disabled {
     box-shadow: none;
+    opacity: 1;
+    background: var(--surface-2);
+    color: var(--text-dim);
   }
   .btn__end {
     width: 48px;

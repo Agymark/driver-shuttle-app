@@ -4,7 +4,9 @@ import { STATUS_SHORT } from '../domain/status';
 import { COPY } from '../content/copy';
 import { routeHref } from '../hooks/useRoute';
 import { PlusDay } from './Chip';
-import { crossesMidnight, endClock, formatId, relativeStart, startClock } from './view';
+import { compact, crossesMidnight, endClock, formatId, relativeStart, startClock } from './view';
+import { leaveByMs } from '../domain/punctuality';
+import { BRAND } from '../brand';
 
 interface Props {
   assignment: Assignment;
@@ -12,6 +14,14 @@ interface Props {
   now: number;
   /** Small accent label for the trip the driver is on or heading to ("Current trip"). */
   flag?: string;
+}
+
+/** Same count as the Today screen: time until the driver has to set off. */
+function leaveLabel(a: Assignment, now: number): string {
+  const leave = leaveByMs(a, BRAND.departureLeadMin, 0);
+  if (now < leave) return COPY.relative.leaveIn(compact(Math.ceil((leave - now) / 60_000)));
+  if (now < Date.parse(a.start.time)) return COPY.countdown.leaveNow;
+  return relativeStart(a, now);
 }
 
 function cardState(a: Assignment, pending: PendingChange | undefined, now: number) {
@@ -32,7 +42,7 @@ function cardState(a: Assignment, pending: PendingChange | undefined, now: numbe
         ? COPY.change.badgeNew
         : COPY.change.badgeChanged
       : a.status === 'not_started'
-        ? relativeStart(a, now)
+        ? leaveLabel(a, now)
         : STATUS_SHORT[a.status];
   return { state, status };
 }

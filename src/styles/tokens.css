@@ -26,6 +26,8 @@
     --brand-font-display: 'Inter Variable', 'Inter', system-ui, sans-serif;
     --brand-font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
     --brand-font-mono: 'Inter Variable', system-ui, sans-serif; /* numbers use tabular figures */
+    /* Times read like a departure board: a narrow, DIN-like face for clock times only */
+    --brand-font-num: 'Barlow Semi Condensed', 'Inter Variable', system-ui, sans-serif;
 
     --brand-display-stretch: 100%;
     --brand-display-weight: 700;

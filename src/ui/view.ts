@@ -28,7 +28,7 @@ export function relativeStart(a: Assignment, nowMs: number): string {
   return COPY.relative.in(compact(minutes));
 }
 
-function compact(minutes: number): string {
+export function compact(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;
   if (minutes < 48 * 60) return `${Math.round(minutes / 60)} h`;
   return `${Math.round(minutes / 1440)} d`;

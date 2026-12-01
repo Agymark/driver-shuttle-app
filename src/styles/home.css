@@ -627,4 +627,61 @@
     color: var(--text-dim);
     text-align: center;
   }
+
+  /* Dispatcher change waiting: one amber, tappable card */
+  .change-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: var(--warn);
+    color: var(--on-warn);
+    text-decoration: none;
+  }
+  .change-card__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 14px;
+  }
+  .change-card__text strong {
+    font-size: 16px;
+  }
+  .change-card__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .change-card__go svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Planned vs estimated time: estimate first, the timetable faint and struck through */
+  .eta {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .eta[data-late] b {
+    color: var(--alert);
+    font-weight: inherit;
+  }
+  /* In the stop list the column is narrow: estimate on top, planned under it */
+  .stop__time .eta {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    line-height: 1.1;
+  }
+  .eta s {
+    font-size: 0.78em;
+    font-weight: 500;
+    color: var(--text-faint);
+  }
 }

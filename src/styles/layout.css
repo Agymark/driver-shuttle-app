@@ -101,3 +101,34 @@
     zoom: 1.15;
   }
 }
+
+/* Clock times everywhere use the departure-board face (text stays in Inter). */
+@layer utilities {
+  :is(
+    .count__big,
+    .legs__time,
+    .trow__when strong,
+    .nav__dist,
+    .nav__stop-time,
+    .nav__eta-main b,
+    .stop__time,
+    .next__time,
+    .eta b,
+    .eta s,
+    .hero-time
+  ) {
+    font-family: var(--brand-font-num);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .count__big {
+    font-size: 36px;
+  }
+  .nav__dist {
+    font-size: 34px;
+  }
+  :is(.legs__time, .trow__when strong, .nav__stop:not(.nav__stop--then) .nav__stop-time) {
+    font-size: 20px;
+  }
+}

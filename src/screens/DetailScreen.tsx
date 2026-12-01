@@ -34,7 +34,7 @@ import { useHeight } from '../hooks/useHeight';
 import { Screen } from '../ui/Screen';
 import { StatusStepper } from '../ui/StatusStepper';
 import { StopProgress } from '../ui/StopProgress';
-import { formatId } from '../ui/view';
+import { formatId, startClock } from '../ui/view';
 
 const t = COPY.detail;
 const UNDO_WINDOW_MS = 2 * 60_000;
@@ -159,7 +159,14 @@ export function DetailScreen({ id }: { id: string }) {
           <StopProgress stops={a.itinerary} progress={progress} />
           <NextStop assignment={a} progress={progress} delayMin={p.kind === 'late' ? p.minutes : 0} />
           {a.status === 'completed' && <NextJob current={a} next={schedule.nextUp} />}
-          {expanded && <TripDetails assignment={a} progress={progress} offset={schedule.offset} />}
+          {expanded && (
+            <TripDetails
+              assignment={a}
+              progress={progress}
+              offset={schedule.offset}
+              delay={p.kind === 'late' ? p.minutes : 0}
+            />
+          )}
         </div>
 
         {change && (
@@ -221,7 +228,6 @@ function TripFacts({
     chips.push({ key: 'done', text: tr.finished, tone: 'ok' });
   } else if (a.status === 'not_started') {
     // When to leave is the countdown in the sheet; here only the shape of the job.
-    chips.push({ key: 'id', text: formatId(a.id) });
     chips.push({
       key: 'stops',
       text: `${tr.stops(progress.total)} · ${formatMinutes(durationMinutes(a.start.time, a.end.time))}`,
@@ -301,7 +307,7 @@ function NextJob({ current, next }: { current: Assignment; next: Assignment | nu
   return (
     <div className="nextjob">
       <span className="eyebrow">
-        {tr.nextJob} · {formatId(next.id)}
+        {tr.nextJob} · {startClock(next)}
       </span>
       <p className="nextjob__route">
         {next.start.place} <span className="dim">→ {next.end.place}</span>

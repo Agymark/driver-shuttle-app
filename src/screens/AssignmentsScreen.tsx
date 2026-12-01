@@ -9,7 +9,10 @@ import { useAssignmentActions } from '../hooks/useAssignmentActions';
 import { useOnline } from '../hooks/useOnline';
 import { navigate, routeHref, useRoute } from '../hooks/useRoute';
 import { useStore } from '../state/store';
-import { breakWindow, startBlock } from '../domain/punctuality';
+import { breakWindow, leaveByMs, punctuality, startBlock } from '../domain/punctuality';
+import { Eta } from '../ui/Eta';
+import { ChangeCard } from '../ui/ChangeCard';
+import { DoneFlash } from '../ui/DoneFlash';
 import { dateShort } from '../domain/time';
 import { StartGate } from '../ui/StartGate';
 import { TripRow } from '../ui/AssignmentCard';
@@ -45,6 +48,10 @@ export function AssignmentsScreen() {
     .slice(0, 2)
     .toUpperCase();
   const hour = new Date(now + schedule.offset * 60_000).getUTCHours();
+  // Dispatcher changes not yet seen, earliest trip first.
+  const waiting = state.assignments
+    .filter((a) => pending.has(a.id))
+    .sort((x, y) => Date.parse(x.start.time) - Date.parse(y.start.time));
   const pause = hero ? breakWindow(state.assignments, hero, now, BRAND.departureLeadMin) : null;
 
   // Rest of today (and anything carried over), without the hero and finished jobs.
@@ -85,15 +92,15 @@ export function AssignmentsScreen() {
           </p>
         </header>
 
+        <DoneFlash />
+
         {!online && (
           <p className="notice" role="status">
             {t.offline}
           </p>
         )}
-        {pending.size > 0 && (
-          <p className="notice" role="status">
-            {t.attention(pending.size)}
-          </p>
+        {waiting[0] && (
+          <ChangeCard assignment={waiting[0]} change={pending.get(waiting[0].id)!} more={waiting.length - 1} />
         )}
 
         {hero ? (
@@ -149,10 +156,14 @@ function HeroTrip({
   const action = ACTION_LABEL[a.status];
   const open = (): void => navigate({ name: 'detail', id: a.id });
   const progress = journeyProgress(a, now);
+  const p = punctuality(a, now);
+  const late = p.kind === 'late' ? p.minutes : 0;
   // A trip under way is finished in the driving view (hold to confirm), never from here.
   const label = pending ? t.reviewFirst : a.status === 'in_progress' ? COPY.nav.drive : action;
   // Not before the start window, and not while another trip is running.
   const block = pending ? null : startBlock(state.assignments, a, now);
+  // Leave-by time reached: the start button pulses a few times to draw the eye.
+  const timeToGo = !pending && a.status === 'not_started' && now >= leaveByMs(a, BRAND.departureLeadMin, 0);
 
   return (
     <article className="hero enter">
@@ -196,7 +207,7 @@ function HeroTrip({
             <span className="legs__place">{a.end.place}</span>
           </span>
           <span className="legs__time">
-            {endClock(a)}
+            <Eta planned={endClock(a)} delay={a.status === 'in_progress' ? late : 0} />
             {crossesMidnight(a) && <PlusDay />}
           </span>
         </span>
@@ -208,6 +219,7 @@ function HeroTrip({
         label && (
           <Button
             variant="primary"
+            data-pulse={timeToGo || undefined}
             onClick={() => {
               // Starting a job opens the driving view straight away.
               if (!pending && a.status !== 'in_progress') advance(a);

@@ -166,3 +166,112 @@
     font-weight: 700;
   }
 }
+
+/* ---------- Meaningful micro-motion (all skipped with reduced motion) ---------- */
+@layer components {
+  .btn[data-pulse] {
+    position: relative;
+  }
+  .count {
+    position: relative;
+  }
+  /* Break: a hairline under the line that fills towards leave-by */
+  .count__fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -8px;
+    height: 2px;
+    border-radius: var(--radius-xs);
+    background: color-mix(in srgb, var(--ok) 20%, transparent);
+    overflow: hidden;
+  }
+  .count__fill i {
+    display: block;
+    height: 100%;
+    background: var(--ok);
+    transition: width 1s linear;
+  }
+  /* Trip completed: a check that draws itself */
+  .done-flash {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    animation: done-out 0.4s var(--ease-out) 1.8s both;
+  }
+  .done-flash svg {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: var(--ok);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .done-flash circle {
+    stroke-dasharray: 151;
+    stroke-dashoffset: 151;
+    animation: draw 0.5s var(--ease-out) forwards;
+  }
+  .done-flash path {
+    stroke-dasharray: 36;
+    stroke-dashoffset: 36;
+    animation: draw 0.35s var(--ease-out) 0.45s forwards;
+  }
+  .done-flash span {
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+  .done-flash strong {
+    font-size: 17px;
+    color: var(--text);
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes done-out {
+    to {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  /* Time to go / arriving: a soft ring leaves the main button three times */
+  @media (prefers-reduced-motion: no-preference) {
+    .btn[data-pulse]::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      animation: ring 1.8s var(--ease-out) 3;
+    }
+  }
+  @keyframes ring {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+    to {
+      box-shadow: 0 0 0 16px transparent;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .done-flash,
+  .done-flash circle,
+  .done-flash path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .count__fill i {
+    transition: none;
+  }
+}

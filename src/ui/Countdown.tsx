@@ -37,6 +37,7 @@ export function Countdown({ assignment: a }: { assignment: Assignment }) {
   let label = '';
   let big = '';
   let sub = '';
+  let breakGone = 0;
 
   if (now >= lateAt && a.status !== 'in_progress') {
     phase = 'late';
@@ -45,7 +46,9 @@ export function Countdown({ assignment: a }: { assignment: Assignment }) {
   } else if (a.status === 'not_started') {
     const leave = leaveByMs(a, BRAND.departureLeadMin, 0);
     // The time since the last finished job is the driver's break.
-    const onBreak = breakWindow(state.assignments, a, now, BRAND.departureLeadMin) !== null;
+    const pause = breakWindow(state.assignments, a, now, BRAND.departureLeadMin);
+    const onBreak = pause !== null;
+    if (pause) breakGone = (now - pause.from) / (pause.until - pause.from);
     if (now < leave) {
       phase = onBreak ? 'break' : 'wait';
       label = onBreak ? t.breakLeaveBy : t.leaveBy;
@@ -86,6 +89,12 @@ export function Countdown({ assignment: a }: { assignment: Assignment }) {
         {long && <span className="count__sub">{sub}</span>}
       </div>
       {!long && <span className="count__pill">{sub}</span>}
+      {phase === 'break' && (
+        // The break slowly fills up towards the leave-by time.
+        <span className="count__fill" aria-hidden="true">
+          <i style={{ width: `${Math.min(100, Math.max(0, breakGone * 100))}%` }} />
+        </span>
+      )}
       {phase === 'late' && a.status !== 'in_progress' && (
         <a className="count__call" href={`tel:${BRAND.dispatcherPhone.replace(/\s/g, '')}`} aria-label={t.callHint}>
           <PhoneIcon />

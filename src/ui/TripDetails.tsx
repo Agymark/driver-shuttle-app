@@ -8,6 +8,7 @@ import { LinkButton } from './Button';
 import { PlusDay } from './Chip';
 import { CheckIcon, PhoneIcon } from './Icons';
 import { formatId } from './view';
+import { Eta } from './Eta';
 
 const t = COPY.detail;
 const tr = COPY.trip;
@@ -17,10 +18,13 @@ export function TripDetails({
   assignment: a,
   progress,
   offset,
+  delay = 0,
 }: {
   assignment: Assignment;
   progress: JourneyProgress;
   offset: number;
+  /** Minutes behind schedule; upcoming stops show the estimate. */
+  delay?: number;
 }) {
   const days = itineraryDayOffsets(a.itinerary);
   const history = a.statusHistory ?? [];
@@ -32,7 +36,7 @@ export function TripDetails({
           return (
             <li className="stop" data-state={state} key={`${stop.time}-${stop.stop}-${i}`}>
               <span className="stop__time mono">
-                {stop.time}
+                {state === 'done' ? stop.time : <Eta planned={stop.time} delay={delay} />}
                 {(days[i] ?? 0) > 0 && <PlusDay days={days[i]} />}
               </span>
               <span className="stop__rail">

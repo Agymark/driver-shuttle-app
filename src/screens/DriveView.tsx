@@ -14,9 +14,11 @@ import { navigate } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { Button, IconButton } from '../ui/Button';
 import { HoldButton } from '../ui/HoldButton';
-import { BackIcon, CheckIcon, PhoneIcon, TurnIcon } from '../ui/Icons';
+import { BackIcon, CheckIcon, LockIcon, PhoneIcon, TurnIcon } from '../ui/Icons';
 import { SheetHandle } from '../ui/SheetHandle';
 import { TripDetails } from '../ui/TripDetails';
+import { Eta } from '../ui/Eta';
+import { markDone } from '../ui/DoneFlash';
 import { MapView } from '../ui/map';
 import { formatDistance, instruction, turnAngle, type Guidance } from '../ui/map/guidance';
 import { formatId, startClock } from '../ui/view';
@@ -81,10 +83,11 @@ export function DriveView({ assignment: a, change }: { assignment: Assignment; c
     i === 0 ? a.start.place : i === last ? a.end.place : (a.itinerary[i]?.stop ?? a.end.place);
   const timeAt = (i: number): string =>
     a.itinerary[i] ? minutesToHhmm(hhmmToMinutes(a.itinerary[i]!.time) + delay) : '';
+  const plannedAt = (i: number): string => a.itinerary[i]?.time ?? '';
   const target = nameAt(idx);
   const due = approach ? startClock(a) : timeAt(idx);
   // The stop after the next one, so the driver knows what is coming.
-  const then = idx + 1 <= last ? { name: nameAt(idx + 1), time: timeAt(idx + 1) } : null;
+  const then = idx + 1 <= last ? { name: nameAt(idx + 1), planned: plannedAt(idx + 1) } : null;
 
   // Banner: the next turn if one comes before the stop, otherwise the stop itself.
   const arriving = !!g && g.toStop < 60;
@@ -127,7 +130,7 @@ export function DriveView({ assignment: a, change }: { assignment: Assignment; c
           <li className="nav__stop" data-arriving={arriving || undefined}>
             <span className="nav__dot" aria-hidden="true" />
             <span className="nav__stop-name">{target}</span>
-            <span className="nav__stop-time">{due}</span>
+            <span className="nav__stop-time">{approach ? due : <Eta planned={plannedAt(idx)} delay={delay} />}</span>
           </li>
           {then && !approach && (
             <li className="nav__stop nav__stop--then">
@@ -135,7 +138,9 @@ export function DriveView({ assignment: a, change }: { assignment: Assignment; c
               <span className="nav__stop-name">
                 <span className="nav__then">{n.then}</span> {then.name}
               </span>
-              <span className="nav__stop-time">{then.time}</span>
+              <span className="nav__stop-time">
+                <Eta planned={then.planned} delay={delay} />
+              </span>
             </li>
           )}
         </ol>
@@ -201,8 +206,9 @@ export function DriveView({ assignment: a, change }: { assignment: Assignment; c
                 <HoldButton
                   hint={COPY.trip.holdHint}
                   onConfirm={() => {
-                    // Trip done: back to Today, which shows the break and the next trip.
+                    // Trip done: back to Today, which confirms it and shows the break and the next trip.
                     advance(a);
+                    markDone(a.bus.plate);
                     navigate({ name: 'list' });
                   }}
                 >
@@ -210,13 +216,18 @@ export function DriveView({ assignment: a, change }: { assignment: Assignment; c
                 </HoldButton>
               ) : (
                 // Completing is only possible at the drop-off.
-                <Button variant="primary" disabled>
-                  {n.completeAt(a.end.place)}
+                <Button variant="primary" disabled icon={<LockIcon />}>
+                  {n.completeAt}
                 </Button>
               )
             ) : (
               action && (
-                <Button variant="primary" data-ready={arriving || undefined} onClick={() => advance(a)}>
+                <Button
+                  variant="primary"
+                  data-ready={arriving || undefined}
+                  data-pulse={arriving || undefined}
+                  onClick={() => advance(a)}
+                >
                   {action}
                 </Button>
               )
@@ -226,7 +237,7 @@ export function DriveView({ assignment: a, change }: { assignment: Assignment; c
 
         {expanded && (
           <div className="nav__more">
-            <TripDetails assignment={a} progress={progress} offset={schedule.offset} />
+            <TripDetails assignment={a} progress={progress} offset={schedule.offset} delay={delay} />
           </div>
         )}
       </section>
