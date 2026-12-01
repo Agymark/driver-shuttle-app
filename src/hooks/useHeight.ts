@@ -14,7 +14,9 @@ export function useHeight(ref: RefObject<HTMLElement | null>, frozen = false): n
     const node = ref.current;
     if (!node) return undefined;
     const observer = new ResizeObserver(([entry]) => {
-      if (!frozenRef.current) setHeight(Math.round(entry?.contentRect.height ?? 0));
+      // Border box, so padding (e.g. the safe-area inset under a sheet) is included.
+      const box = entry?.borderBoxSize?.[0]?.blockSize ?? entry?.target.getBoundingClientRect().height ?? 0;
+      if (!frozenRef.current) setHeight(Math.round(box));
     });
     observer.observe(node);
     return () => observer.disconnect();

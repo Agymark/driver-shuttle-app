@@ -215,7 +215,7 @@
 
   .lmap__recenter {
     position: absolute;
-    z-index: 4;
+    z-index: 1000; /* above Leaflet's panes (400-700), or the tiles hide it */
     right: 14px;
     bottom: calc(var(--map-pad-bottom) + 16px);
     width: 48px;
