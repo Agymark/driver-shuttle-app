@@ -53,7 +53,7 @@ function hasWebGL(): boolean {
   }
 }
 const ARROW_SVG =
-  '<i class="lm-beam"></i><svg viewBox="0 0 24 24"><path d="M12 2 18.5 20.5 12 16.5 5.5 20.5z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+  '<i class="lm-beam"></i><svg viewBox="0 0 24 24"><path d="M12 2.5 17.5 20.5H6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 const BUS_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="14" rx="3"/><path d="M3 11h18M7 17.5V20M17 17.5V20"/></svg>';
 
