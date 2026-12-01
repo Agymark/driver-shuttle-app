@@ -88,10 +88,18 @@ describe('migrate', () => {
     expect(next.session?.identifier).toBe('x@y.z');
   });
 
-  it("keeps the driver's progress on known jobs", () => {
+  it("keeps the driver's progress on known jobs from a recent version", () => {
     const base = freshState(Date.parse('2026-12-02T08:00:00Z'));
-    const started = base.assignments.map((a) => (a.id === 'asg-1042' ? { ...a, status: 'on_the_way' as const } : a));
-    const next = migrate({ ...base, dataVersion: 0, assignments: started });
-    expect(next.assignments.find((a) => a.id === 'asg-1042')?.status).toBe('on_the_way');
+    const started = base.assignments.map((a) => (a.id === 'job-2001' ? { ...a, status: 'on_the_way' as const } : a));
+    // A save one version behind (v4+) keeps progress; older saves start over on the demo day.
+    const next = migrate({ ...base, dataVersion: 4.5, assignments: started });
+    expect(next.assignments.find((a) => a.id === 'job-2001')?.status).toBe('on_the_way');
+  });
+
+  it('opens a fresh install on the demo day at 06:40', () => {
+    const now = Date.parse('2026-12-02T12:00:00+01:00');
+    const s = freshState(now);
+    expect(s.seedKind).toBe('demo');
+    expect(new Date(now + s.clockSkewMs).toISOString()).toBe('2026-12-02T05:40:00.000Z');
   });
 });

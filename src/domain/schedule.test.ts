@@ -13,8 +13,8 @@ describe('buildSchedule', () => {
   it('groups by start day and orders by start time', () => {
     const schedule = buildSchedule(seed(), iso('2026-12-02T04:50:00+01:00'));
     expect(schedule.todayKey).toBe('2026-12-02');
-    expect(schedule.groups.map((g) => g.label)).toEqual(['Today', 'Tomorrow']);
-    expect(schedule.groups.map((g) => g.tentative)).toEqual([false, true]);
+    expect(schedule.groups.map((g) => g.label)).toEqual(['Today', 'Tomorrow', 'Friday']);
+    expect(schedule.groups.map((g) => g.tentative)).toEqual([false, true, true]);
     const today = schedule.groups[0];
     expect(today?.assignments.map((a) => a.id)).toEqual(['asg-1042', 'asg-1043', 'asg-1044']);
     const tomorrow = schedule.groups[1];

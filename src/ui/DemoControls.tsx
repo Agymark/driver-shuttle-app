@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { BRIEF_SAMPLE_DAY } from '../data/seed';
+import { BRIEF_SAMPLE_DAY, DEMO_START, demoClockSkew } from '../data/seed';
+import { activeTrip, startOpensAt } from '../domain/punctuality';
+import { startClock } from './view';
 import { makeLateNightJob, simulateCancel, simulateChange } from '../data/simulate';
 import { addDaysToKey, dateKeyAt, formatOffset } from '../domain/time';
 import type { ThemePreference } from '../domain/types';
@@ -74,10 +76,20 @@ export function DemoControls() {
   const target =
     schedule.groups.flatMap((g) => g.assignments).find((a) => a.status === 'not_started' && !a.cancelled) ?? null;
   const offsetStr = formatOffset(schedule.offset);
+  const running = activeTrip(state.assignments);
+  // Jump ahead to the next moment worth seeing: drop-off of the running trip, the pickup
+  // after "Drive to pickup", or the start window of the next trip.
+  const jump: { label: string; to: number } | null = running
+    ? running.status === 'in_progress'
+      ? { label: 'Jump to drop-off time', to: Date.parse(running.end.time) }
+      : { label: 'Jump to pickup time', to: Date.parse(running.start.time) }
+    : schedule.nextUp && schedule.nextUp.status === 'not_started'
+      ? { label: 'Jump to start window', to: Math.max(now, startOpensAt(schedule.nextUp)) }
+      : null;
 
   const act = (message: string, fn: () => void): void => {
     fn();
-    toast.show({ message, durationMs: 3500 });
+    toast.show({ message, durationMs: message.length > 40 ? 6000 : 3500 });
   };
 
   const clockAt = (day: string, hhmm: string): number => Date.parse(`${day}T${hhmm}:00${offsetStr}`) - Date.now();
@@ -92,10 +104,18 @@ export function DemoControls() {
           disabled={!target}
           onClick={() =>
             target &&
-            act('Dispatcher sent a change', () => {
-              dispatch({ type: 'DISPATCHER_UPDATE', incoming: simulateChange(target, state.simStep, now).assignment });
-              dispatch({ type: 'BUMP_SIM' });
-            })
+            act(
+              running
+                ? `Your ${startClock(running)} trip is running, so it is locked. Dispatch changed the ${startClock(target)} trip instead.`
+                : `Dispatch changed your ${startClock(target)} trip`,
+              () => {
+                dispatch({
+                  type: 'DISPATCHER_UPDATE',
+                  incoming: simulateChange(target, state.simStep, now).assignment,
+                });
+                dispatch({ type: 'BUMP_SIM' });
+              },
+            )
           }
         >
           Change next job
@@ -142,14 +162,30 @@ export function DemoControls() {
         </Button>
         <Button
           onClick={() =>
-            act('Demo data reset', () =>
-              dispatch({ type: 'RESET_DEMO', seedAnchor: dateKeyAt(Date.now(), schedule.offset), clockSkewMs: 0 }),
-            )
+            act(`Demo day reset · ${DEMO_START}`, () => {
+              const day = dateKeyAt(Date.now(), schedule.offset);
+              dispatch({
+                type: 'RESET_DEMO',
+                seedAnchor: day,
+                clockSkewMs: demoClockSkew(day, Date.now()),
+                kind: 'demo',
+              });
+            })
           }
         >
-          Reset demo
+          Reset demo day
         </Button>
       </div>
+      {jump && (
+        <Button
+          variant="primary"
+          onClick={() =>
+            act(jump.label, () => dispatch({ type: 'SET_CLOCK_SKEW', clockSkewMs: jump.to + 60_000 - Date.now() }))
+          }
+        >
+          {jump.label}
+        </Button>
+      )}
       <span className="eyebrow">{COPY.profile.demoClock}</span>
       <div className="grid-2">
         <Button onClick={() => setClock(state.seedAnchor, '04:30')}>04:30</Button>

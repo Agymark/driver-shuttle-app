@@ -3,7 +3,7 @@ import { activeTrip, startOpensAt } from '../domain/punctuality';
 import type { Assignment, PersistedState, Session, ThemePreference } from '../domain/types';
 import { advance, revert } from '../domain/status';
 import { dispatcherFields, getPendingChange, mergeDispatcherUpdate } from '../domain/changes';
-import { DATA_VERSION, buildSeed } from '../data/seed';
+import { DATA_VERSION, buildSeed, demoClockSkew, type SeedKind } from '../data/seed';
 import { BRAND } from '../brand';
 import { DEFAULT_OFFSET_MIN, dateKeyAt } from '../domain/time';
 
@@ -17,24 +17,26 @@ export type Action =
   | { type: 'ACKNOWLEDGE'; id: string; updatedAt: string }
   | { type: 'DISPATCHER_UPDATE'; incoming: Assignment }
   | { type: 'CLEAR_ASSIGNMENTS' }
-  | { type: 'RESET_DEMO'; seedAnchor: string; clockSkewMs: number }
+  | { type: 'RESET_DEMO'; seedAnchor: string; clockSkewMs: number; kind?: SeedKind }
   | { type: 'SET_CLOCK_SKEW'; clockSkewMs: number }
   | { type: 'SET_THEME'; theme: ThemePreference }
   | { type: 'BUMP_SIM' };
 
 export function createInitialState(nowMs: number): PersistedState {
+  // A fresh install opens the scripted demo day at 06:40 operator time.
   const seedAnchor = dateKeyAt(nowMs, DEFAULT_OFFSET_MIN);
-  const seed = buildSeed(seedAnchor);
+  const seed = buildSeed(seedAnchor, 'demo');
   return {
     version: 1,
     session: null,
     assignments: seed.assignments,
     acknowledged: seed.acknowledged,
     theme: BRAND.defaultTheme,
-    clockSkewMs: 0,
+    clockSkewMs: demoClockSkew(seedAnchor, nowMs),
     simStep: 0,
     seedAnchor,
     dataVersion: DATA_VERSION,
+    seedKind: 'demo',
   };
 }
 
@@ -108,7 +110,8 @@ export function reducer(state: PersistedState, action: Action): PersistedState {
       return { ...state, assignments: [], acknowledged: {} };
 
     case 'RESET_DEMO': {
-      const seed = buildSeed(action.seedAnchor);
+      const kind = action.kind ?? 'brief';
+      const seed = buildSeed(action.seedAnchor, kind);
       return {
         ...state,
         assignments: seed.assignments,
@@ -117,6 +120,7 @@ export function reducer(state: PersistedState, action: Action): PersistedState {
         seedAnchor: action.seedAnchor,
         clockSkewMs: action.clockSkewMs,
         simStep: 0,
+        seedKind: kind,
       };
     }
 

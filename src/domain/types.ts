@@ -100,4 +100,6 @@ export interface PersistedState {
   seedAnchor: string;
   /** Version of the demo data; older saved data is re-seeded on load. */
   dataVersion?: number;
+  /** Which demo roster is loaded (absent = brief sample, for older saves). */
+  seedKind?: 'demo' | 'brief';
 }

@@ -45,7 +45,7 @@ export function getOperatorOffset(assignments: ReadonlyArray<Assignment>): numbe
  * Rosters change during the day, so the driver sees today and a provisional
  * tomorrow only. Anything further out is planning, which is the dispatcher's job.
  */
-export const HORIZON_DAYS = 1;
+export const HORIZON_DAYS = 2;
 
 export function isMissed(a: Assignment, nowMs: number): boolean {
   return a.status === 'not_started' && Date.parse(a.end.time) < nowMs;
@@ -59,7 +59,7 @@ const byStart = (a: Assignment, b: Assignment): number =>
  *
  * - Jobs are grouped by the day they START (operator wall-clock date), ordered
  *   by start time.
- * - Only today and tomorrow are shown (tomorrow is marked tentative).
+ * - Today and the next two days are shown; the coming days are marked tentative.
  * - A job from an earlier day stays only while the driver is on it (crossed
  *   midnight); everything else from earlier days is dropped.
  */

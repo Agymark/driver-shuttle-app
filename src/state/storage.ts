@@ -1,4 +1,5 @@
 import { DATA_VERSION, buildSeed } from '../data/seed';
+import { createInitialState } from './reducer';
 import {
   ASSIGNMENT_TYPES,
   STATUSES,
@@ -132,6 +133,7 @@ export function parsePersisted(raw: string | null): PersistedState | null {
     simStep,
     seedAnchor,
     dataVersion: isNumber(data['dataVersion']) ? data['dataVersion'] : 0,
+    ...(data['seedKind'] === 'demo' || data['seedKind'] === 'brief' ? { seedKind: data['seedKind'] } : {}),
   };
 }
 
@@ -139,9 +141,15 @@ export function parsePersisted(raw: string | null): PersistedState | null {
  * Saved state from an older demo-data version keeps the driver's session,
  * theme and clock but gets the current demo jobs (same anchor day).
  */
-export function migrate(state: PersistedState): PersistedState {
+export function migrate(state: PersistedState, nowMs = Date.now()): PersistedState {
   if (state.dataVersion === DATA_VERSION) return state;
-  const seed = buildSeed(state.seedAnchor);
+  // Saves from before the scripted demo day (v4) start over on it: same session and theme,
+  // today's demo roster, clock at 06:40.
+  if ((state.dataVersion ?? 0) < 4) {
+    const fresh = createInitialState(nowMs);
+    return { ...fresh, session: state.session, theme: state.theme };
+  }
+  const seed = buildSeed(state.seedAnchor, state.seedKind ?? 'brief');
   const old = new Map(state.assignments.map((a) => [a.id, a]));
   const seedIds = new Set(seed.assignments.map((a) => a.id));
   // New demo content, but the driver's own progress on known jobs is kept,

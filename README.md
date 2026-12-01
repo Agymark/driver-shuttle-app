@@ -18,7 +18,7 @@ A mobile-first web app for shuttle/coach drivers: sign in, see today's and upcom
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 66 unit tests (domain, state, map routing)
+npm test           # 77 unit tests (domain, state, map routing)
 npm run build      # typecheck + production build into dist/
 npm run lint       # oxlint (React hooks, a11y, correctness)
 npm run check      # everything above in one go - run before every push
@@ -26,14 +26,32 @@ npm run check      # everything above in one go - run before every push
 
 Sign in with any email/phone and a password of 4+ characters (mock).
 
-## Try the interesting parts
+## Reviewing the demo build
 
-Open **Profile -> Demo tools**:
+**The app always opens at 06:40 (Budapest time) on today's date**, on a scripted working day for one driver and one bus. From there the clock runs normally.
 
-- **Change next job** - the dispatcher edits the next trip that has not started (3 rotating variants). Today shows an amber card, the trip shows before/after, and the start stays locked until the driver taps *Got it*.
-- **Cancel next job**, **Add job past midnight** (23:30 -> 00:40 +1 day), **Clear all** (empty state).
-- **Load brief sample** - the exact data from the brief (2 Dec 2026, clock set to 04:50).
-- **Demo clock** - jump to 23:50 or 00:10 to see day rollover. **Reset demo data** restores the seed.
+Why: the app enforces real rules (a trip unlocks 30 minutes before pickup, a trip can only be completed at the drop-off, one trip at a time). Opened at a random hour, most buttons would be locked and the flow would look broken. A fixed start makes every reviewer see the same, followable day. *Profile -> Demo tools -> Use real time* switches to the real clock.
+
+**The demo day** (all names are invented; the places are real Budapest locations):
+
+| Time | Job | Why it is there |
+|---|---|---|
+| 06:40 | At the depot, *Drive to pickup* is already unlocked | First action works straight away |
+| 07:00-07:50 | Staff shuttle: Central Bus Station -> Northfield Plant (5 stops) | The daily bread of a shuttle driver |
+| 08:20-09:10 | Plant managers: Northfield Plant -> Airport T2 | Continues from where the shuttle ends: no empty run back to the depot |
+| break | Today shows "On break · leave by 11:15" | A real gap in a driver's day |
+| 11:30-12:30 | Tour group: Airport T2 -> Lakeside Grand Hotel | Airport pickup with a group leader note |
+| 14:00-14:40 | City tour: hotel -> Old Town Castle | Several short stops |
+| 17:30-18:10 | Group back to the hotel, then back to the depot | End of day: "Take the bus back to the depot" |
+| tomorrow, day after | Shuttles (tentative) and a 23:30 -> 00:30 airport run | "Today and the coming days", and a job that crosses midnight |
+
+**Fast path through it** (Profile -> Demo tools):
+
+- **Jump to ...** - moves the clock to the next moment worth seeing: the start window of the next trip, the pickup time, or the drop-off time of the running trip.
+- **Change next job** - the dispatcher edits the next trip that has not started (3 rotating variants). A running trip is locked, so the message says which trip was changed instead. Today shows an amber card, the trip shows before/after, and its start stays locked until the driver taps *Got it*.
+- **Cancel next job**, **Add job past midnight**, **Clear all** (empty state).
+- **Load brief sample** - the exact data from the brief (2 Dec 2026, clock at 04:50). **Play demo** runs the whole brief flow by itself in about 1.5 minutes.
+- **Reset demo day** - back to today at 06:40. **Use real time** - the real clock.
 
 Status taps, acknowledgements, theme and the demo clock all survive a reload.
 
@@ -79,7 +97,7 @@ Built-in turn-by-turn driving view, call dispatcher and one-tap prefilled messag
 
 ## Deviations from the brief
 
-- **Horizon: today + tomorrow (tentative), configurable.** The brief says "today and the coming days". Shuttle rosters change during the day, so a driver who plans around Thursday is often wrong; the app shows today in full and tomorrow marked *Tentative*. Set `HORIZON_DAYS` in `src/domain/schedule.ts` to show more (the demo data already has days 2-3). A real build would let the operator choose.
+- **Horizon: today + the next two days, the coming days marked *Tentative*.** Shuttle rosters change during the day, so later days are shown as a plan, not a promise. `HORIZON_DAYS` in `src/domain/schedule.ts`; a real build would let the operator choose.
 - **Dispatcher changes only before the start.** The brief has the driver acknowledge changes; here a change to a trip that has not started must be acknowledged before the trip can start, and a trip that has started is locked against changes (see *Key decisions*). A real system would still need an emergency cancel for a running trip; that is the one rule I would revisit first.
 
 ## Design notes (latest round)
