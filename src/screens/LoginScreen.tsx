@@ -5,6 +5,7 @@ import { DRIVER } from '../data/seed';
 import { navigate, takeReturn } from '../hooks/useRoute';
 import { useStore } from '../state/store';
 import { ArrowRightIcon, BusIcon } from '../ui/Icons';
+import { Button } from '../ui/Button';
 import { Photo } from '../ui/Photo';
 
 const IDENTIFIER_RE = /^(?:[^\s@]+@[^\s@]+\.[^\s@]+|\+?[0-9][0-9 ()-]{5,})$/;
@@ -40,30 +41,29 @@ export function LoginScreen() {
 
   return (
     <form className="splash" onSubmit={submit} noValidate>
-      <Photo name="city" className="splash__photo" />
-      <span className="splash__shade" aria-hidden="true" />
-
-      <div className="splash__top">
+      <div className="splash__hero">
+        <Photo name="city" className="splash__photo" />
         <span className="splash__brand">
           <span className="splash__mark">
             <BusIcon />
           </span>
           {BRAND.name}
         </span>
+      </div>
+
+      <div className="splash__body">
         <h1 className="splash__headline display">
           {t.headlineA} <span className="splash__accent">{t.headlineB}</span>
         </h1>
-      </div>
 
-      <div className="splash__form">
         <label className="gfield">
-          <span className="sr-only">{t.identifier}</span>
+          <span className="gfield__label">{t.identifier}</span>
           <input
             id="identifier"
             className="gfield__input"
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
-            placeholder={t.identifier}
+            placeholder={t.identifierPlaceholder}
             autoComplete="username"
             inputMode="email"
             autoCapitalize="none"
@@ -71,28 +71,29 @@ export function LoginScreen() {
           />
         </label>
         <div className="gfield">
-          <label className="sr-only" htmlFor="password">
+          <label className="gfield__label" htmlFor="password">
             {t.password}
           </label>
-          <input
-            id="password"
-            className="gfield__input"
-            type={show ? 'text' : 'password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder={t.password}
-            autoComplete="current-password"
-            aria-invalid={submitted && !!pwError}
-          />
-          <button
-            type="button"
-            className="gfield__addon"
-            aria-pressed={show}
-            aria-label={show ? 'Hide password' : 'Show password'}
-            onClick={() => setShow((s) => !s)}
-          >
-            {show ? t.hide : t.show}
-          </button>
+          <span className="gfield__row">
+            <input
+              id="password"
+              className="gfield__input"
+              type={show ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              aria-invalid={submitted && !!pwError}
+            />
+            <button
+              type="button"
+              className="gfield__addon"
+              aria-pressed={show}
+              aria-label={show ? 'Hide password' : 'Show password'}
+              onClick={() => setShow((v) => !v)}
+            >
+              {show ? t.hide : t.show}
+            </button>
+          </span>
         </div>
 
         {firstError && (
@@ -101,10 +102,15 @@ export function LoginScreen() {
           </p>
         )}
 
-        <button type="submit" className="splash__go" disabled={busy}>
-          <span className="splash__go-circle">{busy ? <span className="spinner" /> : <ArrowRightIcon />}</span>
-          <span className="splash__go-label">{busy ? t.submitting : t.submit}</span>
-        </button>
+        <Button
+          type="submit"
+          variant="primary"
+          className="splash__go"
+          disabled={busy}
+          iconEnd={busy ? <span className="spinner" /> : <ArrowRightIcon />}
+        >
+          {busy ? t.submitting : t.submit}
+        </Button>
 
         <p className="splash__hint">{t.hint}</p>
       </div>

@@ -684,4 +684,57 @@
     font-weight: 500;
     color: var(--text-faint);
   }
+
+  /* The main action, pinned above the tab bar: never scrolled away or covered */
+  .cta-bar {
+    flex-shrink: 0;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  .cta-bar .gate__why {
+    margin-top: 2px;
+  }
+
+  /* Profile: the same page as Today / Trips, settings as flat rows */
+  .profile .me {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .profile .me__name {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .prow {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .prow__title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .fold.prow {
+    gap: 0;
+    padding: 8px 0 0;
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+  }
+  .fold.prow summary {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .prow__signout {
+    align-items: flex-start;
+    padding-bottom: 4px;
+    color: var(--alert);
+    font-weight: 600;
+    font-size: 16px;
+    text-align: left;
+  }
 }

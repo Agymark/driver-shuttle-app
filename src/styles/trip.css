@@ -608,19 +608,6 @@
   .stop {
     grid-template-columns: 56px 24px 1fr auto;
   }
-  .stop__nav {
-    align-self: center;
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    color: var(--accent);
-  }
-  .stop__nav svg {
-    width: 20px;
-    height: 20px;
-  }
 
   .presets {
     display: grid;
@@ -657,13 +644,8 @@
 
 /* Frosted glass needs backdrop-filter; older phones get a solid panel instead. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass,
-  .hero__pill,
-  .hero__over .count {
+  .glass {
     background: var(--surface);
-  }
-  .hero__fade {
-    background: linear-gradient(to bottom, transparent 40%, var(--surface) 70%);
   }
 }
 

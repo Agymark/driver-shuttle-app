@@ -84,20 +84,20 @@
     flex-direction: column;
     gap: var(--space-1);
   }
-
-  .offline {
-    background: var(--alert);
-    color: var(--on-alert);
-    font-weight: 700;
-    text-align: center;
-    padding: 6px;
-    font-size: var(--text-sm);
-  }
 }
 
 /* Large text: scale the reading surfaces, never the map (Leaflet measures pixels). */
 @layer utilities {
-  :root[data-text='large'] :is(.trip__scroll, .home__top, .trip__top, .screen__body, .topbar, .tabbar) {
+  :root[data-text='large']
+    :is(
+      .trip__scroll,
+      .today > :not(.today__trip),
+      .hero > :not(.hero__map),
+      .cta-bar,
+      .trip__top,
+      .screen__body,
+      .tabbar
+    ) {
     zoom: 1.15;
   }
 }
@@ -114,8 +114,7 @@
     .stop__time,
     .next__time,
     .eta b,
-    .eta s,
-    .hero-time
+    .eta s
   ) {
     font-family: var(--brand-font-num);
     font-weight: 600;

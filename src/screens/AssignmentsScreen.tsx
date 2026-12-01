@@ -105,7 +105,7 @@ export function AssignmentsScreen() {
 
         {hero ? (
           <section className="today__trip" aria-label={td.nextTrip}>
-            <HeroTrip assignment={hero} pending={pending.get(hero.id)} now={now} />
+            <HeroTrip assignment={hero} now={now} />
           </section>
         ) : (
           <div className="today__empty">
@@ -136,34 +136,22 @@ export function AssignmentsScreen() {
           </section>
         )}
       </main>
+      {hero && (
+        <div className="cta-bar">
+          <HeroAction assignment={hero} pending={pending.get(hero.id)} now={now} />
+        </div>
+      )}
       <TabBar route={route} />
     </div>
   );
 }
 
-/** The trip card: a slice of the real map, when to leave, the route, one action. */
-function HeroTrip({
-  assignment: a,
-  pending,
-  now,
-}: {
-  assignment: Assignment;
-  pending: PendingChange | undefined;
-  now: number;
-}) {
-  const { state, schedule } = useStore();
-  const { advance } = useAssignmentActions();
-  const action = ACTION_LABEL[a.status];
+/** The trip: a slice of the real map, the bus, when to leave and the route. */
+function HeroTrip({ assignment: a, now }: { assignment: Assignment; now: number }) {
   const open = (): void => navigate({ name: 'detail', id: a.id });
   const progress = journeyProgress(a, now);
   const p = punctuality(a, now);
   const late = p.kind === 'late' ? p.minutes : 0;
-  // A trip under way is finished in the driving view (hold to confirm), never from here.
-  const label = pending ? t.reviewFirst : a.status === 'in_progress' ? COPY.nav.drive : action;
-  // Not before the start window, and not while another trip is running.
-  const block = pending ? null : startBlock(state.assignments, a, now);
-  // Leave-by time reached: the start button pulses a few times to draw the eye.
-  const timeToGo = !pending && a.status === 'not_started' && now >= leaveByMs(a, BRAND.departureLeadMin, 0);
 
   return (
     <article className="hero enter">
@@ -212,25 +200,47 @@ function HeroTrip({
           </span>
         </span>
       </button>
-
-      {block ? (
-        <StartGate block={block} offset={schedule.offset} />
-      ) : (
-        label && (
-          <Button
-            variant="primary"
-            data-pulse={timeToGo || undefined}
-            onClick={() => {
-              // Starting a job opens the driving view straight away.
-              if (!pending && a.status !== 'in_progress') advance(a);
-              open();
-            }}
-            iconEnd={<ArrowRightIcon />}
-          >
-            {label}
-          </Button>
-        )
-      )}
     </article>
+  );
+}
+
+/**
+ * The one action for the hero trip, pinned above the tab bar so it is always on screen,
+ * whatever is scrolled or shown above it (break, change card, long lists).
+ */
+function HeroAction({
+  assignment: a,
+  pending,
+  now,
+}: {
+  assignment: Assignment;
+  pending: PendingChange | undefined;
+  now: number;
+}) {
+  const { state, schedule } = useStore();
+  const { advance } = useAssignmentActions();
+  const open = (): void => navigate({ name: 'detail', id: a.id });
+  // A trip under way is finished in the driving view (hold to confirm), never from here.
+  const label = pending ? t.reviewFirst : a.status === 'in_progress' ? COPY.nav.drive : ACTION_LABEL[a.status];
+  // Not before the start window, and not while another trip is running.
+  const block = pending ? null : startBlock(state.assignments, a, now);
+  // Leave-by time reached: the start button pulses a few times to draw the eye.
+  const timeToGo = !pending && a.status === 'not_started' && now >= leaveByMs(a, BRAND.departureLeadMin, 0);
+
+  if (block) return <StartGate block={block} offset={schedule.offset} />;
+  if (!label) return null;
+  return (
+    <Button
+      variant="primary"
+      data-pulse={timeToGo || undefined}
+      onClick={() => {
+        // Starting a job opens the driving view straight away.
+        if (!pending && a.status !== 'in_progress') advance(a);
+        open();
+      }}
+      iconEnd={<ArrowRightIcon />}
+    >
+      {label}
+    </Button>
   );
 }

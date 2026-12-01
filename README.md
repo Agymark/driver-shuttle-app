@@ -23,7 +23,7 @@ Sign in with any email/phone and a password of 4+ characters (mock).
 
 Open **Profile -> Demo tools**:
 
-- **Change next job** - the dispatcher edits the next job (3 rotating variants). A banner shows before/after, and status buttons stay locked until the driver taps *Got it*.
+- **Change next job** - the dispatcher edits the next trip that has not started (3 rotating variants). Today shows an amber card, the trip shows before/after, and the start stays locked until the driver taps *Got it*.
 - **Cancel next job**, **Add job past midnight** (23:30 -> 00:40 +1 day), **Clear all** (empty state).
 - **Load brief sample** - the exact data from the brief (2 Dec 2026, clock set to 04:50).
 - **Demo clock** - jump to 23:50 or 00:10 to see day rollover. **Reset demo data** restores the seed.
@@ -33,8 +33,8 @@ Status taps, acknowledgements, theme and the demo clock all survive a reload.
 ## Key decisions
 
 - **Driver-first UI.** One primary action per screen, 64 px main button, 48-56 px tap targets, large tabular times, high contrast in both themes. One tap starts the next job and opens the live map; *Complete trip* is press-and-hold so a pocket tap cannot end a job. Undo is for mis-taps only: a 7 s toast, plus *Undo last step* for 2 minutes after a tap (so the status record stays trustworthy for dispatch). Taps carry the status the driver saw, so a double tap never skips a step.
-- **Look.** Real photography carries the mood (login, next-job card, detail header); everything else is plain white cards. Deep transit blue, magenta only for "next stop" and +1 day, 24-32 px corners, Plus Jakarta Sans with tabular figures for times.
-- **Home = the same pattern as the live map**: the next job's route on a full map, a frosted header (driver, alerts, next-job chips) and a bottom sheet with the countdown, the one action and, pulled up, the rest of today and tomorrow. One layout to learn instead of two.
+- **Look.** Black and white like Uber Driver, one purple signal colour, Inter for text and a narrow departure-board face for times (see *Design notes* below). One real photo, on sign-in and the empty day.
+- **Today = one trip, one action.** A headline, the next trip (a map slice, the bus plate, when to leave, pickup and drop-off) and the rest of today as short rows. The main action is pinned above the tab bar, so nothing (a break, a change card, a long list) can push it off screen. Three tabs: Today, Trips (Today / Upcoming / Past), Profile.
 - **Break between jobs**: after a drop-off the trip screen shows the next job with a green break countdown to its leave-by time and one tap to open it; the home card shows the same countdown.
 - **Demo data versioning**: saved demos from an older data version are re-seeded on load (session, theme and clock are kept), so data changes reach existing users.
 - **One answer first: when do I go?** The biggest thing on Home is the leave-by time ("Leave by 05:05 · in 25 min": pickup minus a fixed lead time from `src/brand.ts`), then an amber "Leave now", then a red "20 min late" with a call button; during a break it reads "Break · leave by 13:50". Below it one row says where (pickup with a direction arrow, drop-off with a flag, times, bus plate) and one button does the next step. Starting a job jumps straight to the live map. This order came out of a test round with driver personas: when the pickup time was the biggest number, drivers read it as their leave time.
@@ -42,15 +42,15 @@ Status taps, acknowledgements, theme and the demo clock all survive a reload.
 - **Motion with a purpose**: screens slide in, cards stagger, the route draws itself, the bus glides between stops, the next stop pings, urgent states pulse. All animation is off with *reduce motion*.
 - **Play demo** (Profile -> Demo tools) runs the whole flow by itself in about 1.5 minutes, for the screen recording.
 - **Today + a tentative tomorrow.** Rosters change during the day (substitutions, delays), so the driver sees today and tomorrow marked *Tentative*; anything further out is planning, which belongs to the dispatcher. This covers the brief's "coming days" without promising a schedule that will change. Untouched jobs from earlier days are dropped; a job the driver is still on after midnight stays.
-- **Sign-in** is a splash screen: full-bleed photo, headline, frosted fields, one button.
+- **Sign-in**: a photo on top, a plain sheet with two fields and one black button.
 - **Finished jobs fold away** under "N completed" in each day so open work is always on top.
 - **Simple navigation.** Three tabs: *Today* (the one trip that matters now, then the rest of today as short rows), *Trips* (Today / Upcoming / Past) and *Profile* (appearance, text size, sign-out, collapsed demo tools). One status indicator and one big action per screen.
 - **Driving view (built in, no hand-off to Google Maps).** Tapping *Drive to pickup* or *Start trip* opens a sat-nav screen: the map follows a position puck facing the way, a black banner gives the next turn and its distance ("1.2 km - Turn right onto Üllői út"), the strip below names the next stop and the one after it, and the bottom sheet shows minutes and distance to the stop, the expected arrival, on-time/late and the one action. Near a stop it switches to *Arriving now* and the main button lights up; from 10 min late it offers a one-tap message to dispatch. Pull the sheet up for all stops, client, notes, quick messages and history. Turns come from the OSRM router's steps (`src/ui/map/guidance.ts`, unit tested); the drive to the first pickup is routed from the depot.
 - **Photos** are hot-linked from Unsplash (free licence, credited in Profile). They are decorative; if they fail to load (offline) the cards fall back to a plain navy surface. Swap in your own via `src/content/photos.ts`.
 - **Real map, no API key.** Leaflet + MapLibre with OpenFreeMap vector tiles (Positron by day, Fiord at night; OSM raster fallback without WebGL). Stops are real Budapest places (`src/data/places.ts`: the brief's names are mapped onto real locations); the route follows real roads via the public OSRM router (cached, straight-line fallback offline). Other stops of the network are drawn for context. The map code is lazy-loaded so sign-in stays fast.
-- **Live trip view.** The detail screen is a full-screen map with two frosted panels: on top the status bar, job id and a notification bell, plus chips that change with the phase (before: leave-by time, stops and duration; during: on time / minutes late, stops left, arrival estimate). At the bottom a sheet with a dotted stop bar (the bus moves along it), the next stop and the one action; tap the handle for all stops and job details.
+- **Trip view before the start.** A full-screen map with a top panel ("Central Bus Station to Northfield Plant", plate, date, status) and a bottom sheet with when to leave, a stop bar, the next stop and the one action; pull it up for all stops and job details. Once the trip starts it becomes the driving view.
 - **Punctuality is real, no guessed traffic.** Delay and ETA come from the clock and the driver's own status taps (`src/domain/punctuality.ts`, tested). An earlier hour-based traffic estimate was removed: a guessed number on a driver's screen does more harm than good.
-- **Bell = in-app notifications**: leave-by reminder (blue within an hour, red when it is time), running late, dispatcher changes. Push notifications would need a server and service worker (next steps).
+- **Bell = in-app notifications**: leave-by reminder, running late, dispatcher changes. Push notifications would need a server and service worker (next steps).
 - **Theme follows the phone** (`system` by default): light by day, dark navy at night. Manual override in the menu.
 - **Operator time, not device time.** Times show in the offset written in the data (+01:00), so a driver's phone timezone cannot shift a pickup. "Today" is computed in that offset.
 - **Ownership split.** The driver owns `status`; the dispatcher owns everything else. A pending change is *derived* (current dispatcher fields vs. the last acknowledged snapshot), so it survives restarts and several updates collapse into one clear diff.
@@ -73,7 +73,7 @@ Built-in turn-by-turn driving view, call dispatcher and one-tap prefilled messag
 ## Deviations from the brief
 
 - **Horizon: today + tomorrow (tentative), configurable.** The brief says "today and the coming days". Shuttle rosters change during the day, so a driver who plans around Thursday is often wrong; the app shows today in full and tomorrow marked *Tentative*. Set `HORIZON_DAYS` in `src/domain/schedule.ts` to show more (the demo data already has days 2-3). A real build would let the operator choose.
-- **A pending dispatcher change blocks the next step, except finishing a trip already under way** (never force phone handling mid-drive just to end a trip); the change stays flagged until acknowledged.
+- **Dispatcher changes only before the start.** The brief has the driver acknowledge changes; here a change to a trip that has not started must be acknowledged before the trip can start, and a trip that has started is locked against changes (see *Key decisions*). A real system would still need an emergency cancel for a running trip; that is the one rule I would revisit first.
 
 ## Design notes (latest round)
 
@@ -91,7 +91,7 @@ Built-in turn-by-turn driving view, call dispatcher and one-tap prefilled messag
 
 ## Left out (on purpose)
 
-Real auth and sync, push notifications and a service worker, localisation (all copy is already in one file), GPS position (the bus is placed by the timetable and the driver's taps, so the driving view is a faithful demo of the flow, not real navigation), a heading-up rotating map (the map stays north-up; the arrow turns), passenger count / no-show flow, driving-hours tracking, automated UI/e2e tests.
+Real auth and sync, push notifications and a service worker, localisation (all copy is already in one file), GPS position (the bus is placed by the timetable and the driver's taps, so the driving view is a faithful demo of the flow, not real navigation), a heading-up rotating map (the map stays north-up; the arrow turns), passenger list / no-show flow, driving-hours tracking, automated UI/e2e tests, landscape layout.
 
 ## Next steps
 

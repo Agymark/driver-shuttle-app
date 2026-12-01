@@ -219,12 +219,6 @@
   .field__input::placeholder {
     color: var(--text-faint);
   }
-  .field__addon {
-    padding: 0 var(--space-4);
-    min-height: 52px;
-    font-weight: 700;
-    color: var(--accent);
-  }
   .field__error {
     color: var(--alert);
     font-weight: 600;
