@@ -198,7 +198,14 @@ export function DriveView({ assignment: a, change }: { assignment: Assignment; c
             )}
             {action && a.status === 'in_progress' ? (
               atEnd ? (
-                <HoldButton hint={COPY.trip.holdHint} onConfirm={() => advance(a)}>
+                <HoldButton
+                  hint={COPY.trip.holdHint}
+                  onConfirm={() => {
+                    // Trip done: back to Today, which shows the break and the next trip.
+                    advance(a);
+                    navigate({ name: 'list' });
+                  }}
+                >
                   {action}
                 </HoldButton>
               ) : (

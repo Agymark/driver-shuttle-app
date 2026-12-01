@@ -10,6 +10,8 @@ import { useAssignmentActions } from '../hooks/useAssignmentActions';
 import { useOnline } from '../hooks/useOnline';
 import { navigate, routeHref, useRoute } from '../hooks/useRoute';
 import { useStore } from '../state/store';
+import { breakWindow } from '../domain/punctuality';
+import { BreakPanel } from '../ui/BreakPanel';
 import { TripRow } from '../ui/AssignmentCard';
 import { Bell } from '../ui/Bell';
 import { Button } from '../ui/Button';
@@ -43,6 +45,7 @@ export function AssignmentsScreen() {
     .slice(0, 2)
     .toUpperCase();
   const hour = new Date(now + schedule.offset * 60_000).getUTCHours();
+  const pause = hero ? breakWindow(state.assignments, hero, now, BRAND.departureLeadMin) : null;
 
   // Rest of today (and anything carried over), without the hero and finished jobs.
   const later = schedule.groups
@@ -72,11 +75,13 @@ export function AssignmentsScreen() {
           </div>
           <h1 className="today__hello display">{td.hello(first)}</h1>
           <p className="today__lead">
-            {hero
-              ? hero.status === 'not_started'
-                ? td.leadNext(startClock(hero), hero.start.place)
-                : td.leadNow(hero.end.place)
-              : td.leadNone}
+            {hero && pause
+              ? COPY.breakTime.lead(startClock(hero), hero.start.place)
+              : hero
+                ? hero.status === 'not_started'
+                  ? td.leadNext(startClock(hero), hero.start.place)
+                  : td.leadNow(hero.end.place)
+                : td.leadNone}
           </p>
         </header>
 
@@ -92,8 +97,9 @@ export function AssignmentsScreen() {
         )}
 
         {hero ? (
-          <section aria-label={td.nextTrip}>
-            <HeroTrip assignment={hero} pending={pending.get(hero.id)} now={now} />
+          <section className="today__trip" aria-label={td.nextTrip}>
+            {pause && <BreakPanel window={pause} next={hero} now={now} offset={schedule.offset} />}
+            <HeroTrip onBreak={!!pause} assignment={hero} pending={pending.get(hero.id)} now={now} />
           </section>
         ) : (
           <div className="today__empty">
@@ -134,10 +140,12 @@ function HeroTrip({
   assignment: a,
   pending,
   now,
+  onBreak,
 }: {
   assignment: Assignment;
   pending: PendingChange | undefined;
   now: number;
+  onBreak: boolean;
 }) {
   const { advance } = useAssignmentActions();
   const action = ACTION_LABEL[a.status];
@@ -170,7 +178,8 @@ function HeroTrip({
         </span>
       </div>
 
-      <Countdown assignment={a} />
+      {/* On a break the break block above says when to leave; no second countdown. */}
+      {!onBreak && <Countdown assignment={a} />}
 
       <button type="button" className="legs" onClick={open} aria-label={`${a.start.place} to ${a.end.place}`}>
         <span className="legs__row">

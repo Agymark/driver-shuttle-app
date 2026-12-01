@@ -55,3 +55,27 @@ export function punctuality(a: Assignment, nowMs: number): Punctuality {
 export function leaveByMs(a: Assignment, leadMin: number, trafficMin: number): number {
   return Date.parse(a.start.time) - (leadMin + trafficMin) * 60_000;
 }
+
+/** The driver's break: from the last finished trip until it is time to leave for the next one. */
+export interface BreakWindow {
+  from: number;
+  until: number;
+}
+
+const MAX_BREAK_MS = 12 * 60 * 60_000;
+
+/**
+ * Is the driver on a break before `next`? Yes when a trip was finished earlier today,
+ * `next` has not started and its leave-by time is still ahead. A long gap (overnight)
+ * is not a break, it is time off.
+ */
+export function breakWindow(all: Assignment[], next: Assignment, nowMs: number, leadMin: number): BreakWindow | null {
+  if (next.status !== 'not_started' || next.cancelled) return null;
+  const until = leaveByMs(next, leadMin, 0);
+  const from = Math.max(
+    0,
+    ...all.flatMap((j) => (j.statusHistory ?? []).filter((e) => e.status === 'completed').map((e) => Date.parse(e.at))),
+  );
+  if (from === 0 || from > nowMs || nowMs >= until || nowMs - from > MAX_BREAK_MS) return null;
+  return { from, until };
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Assignment } from './types';
-import { leaveByMs, punctuality } from './punctuality';
+import { breakWindow, leaveByMs, punctuality } from './punctuality';
 
 const job: Assignment = {
   id: 'asg-1',
@@ -58,5 +58,28 @@ describe('punctuality', () => {
 describe('leaveByMs', () => {
   it('subtracts lead time and traffic from the start', () => {
     expect(leaveByMs(job, 15, 5)).toBe(at('05:00'));
+  });
+});
+
+describe('breakWindow', () => {
+  const done = (at: string) => ({ status: 'completed' as const, at });
+  const next = (start: string) =>
+    ({ status: 'not_started', cancelled: false, start: { time: start }, statusHistory: [] }) as unknown as Parameters<
+      typeof breakWindow
+    >[1];
+  const prev = { statusHistory: [done('2026-12-02T06:12:00+01:00')] } as unknown as Parameters<
+    typeof breakWindow
+  >[0][0];
+  const t = (s: string) => Date.parse(s);
+
+  it('runs from the last finished trip to the next leave-by time', () => {
+    const w = breakWindow([prev], next('2026-12-02T14:05:00+01:00'), t('2026-12-02T10:00:00+01:00'), 15);
+    expect(w).toEqual({ from: t('2026-12-02T06:12:00+01:00'), until: t('2026-12-02T13:50:00+01:00') });
+  });
+  it('ends when it is time to leave', () => {
+    expect(breakWindow([prev], next('2026-12-02T14:05:00+01:00'), t('2026-12-02T13:51:00+01:00'), 15)).toBeNull();
+  });
+  it('is not a break before any trip is done', () => {
+    expect(breakWindow([], next('2026-12-02T14:05:00+01:00'), t('2026-12-02T10:00:00+01:00'), 15)).toBeNull();
   });
 });

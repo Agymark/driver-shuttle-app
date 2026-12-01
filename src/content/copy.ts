@@ -154,6 +154,12 @@ export const COPY = {
     in: (m: string) => `in ${m}`,
   },
   tabs: { jobs: 'Today', trips: 'Trips', profile: 'Profile' },
+  breakTime: {
+    title: 'On break',
+    left: (d: string) => `${d} left`,
+    leaveBy: (time: string, place: string) => `Leave by ${time} for ${place}`,
+    lead: (time: string, place: string) => `Take a breather. Next pickup ${time} at ${place}.`,
+  },
   today: {
     hello: (name: string) => `Hello, ${name}`,
     leadNext: (time: string, place: string) => `Your next pickup is ${time} at ${place}.`,

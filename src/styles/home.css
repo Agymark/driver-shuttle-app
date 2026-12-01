@@ -607,4 +607,67 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
+
+  /* Break between trips: calm green block with a coffee cup */
+  .today__trip {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .break {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 14px 16px;
+    padding: 18px;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--ok) 12%, var(--surface));
+  }
+  .break__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ok);
+    color: #fff;
+  }
+  .break__icon svg {
+    width: 28px;
+    height: 28px;
+  }
+  .break__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .break__label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ok);
+  }
+  .break__big {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: var(--brand-display-tracking);
+  }
+  .break__sub {
+    font-size: 15px;
+    color: var(--text-dim);
+  }
+  .break__bar {
+    grid-column: 1 / -1;
+    height: 6px;
+    border-radius: var(--radius-xs);
+    background: color-mix(in srgb, var(--ok) 22%, var(--surface));
+    overflow: hidden;
+  }
+  .break__bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ok);
+  }
 }

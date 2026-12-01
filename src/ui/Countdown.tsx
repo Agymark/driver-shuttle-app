@@ -1,7 +1,7 @@
 import type { Assignment } from '../domain/types';
 import { BRAND } from '../brand';
 import { COPY } from '../content/copy';
-import { LATE_AFTER_MIN, leaveByMs, punctuality } from '../domain/punctuality';
+import { LATE_AFTER_MIN, breakWindow, leaveByMs, punctuality } from '../domain/punctuality';
 import { clockTimeAt, formatMinutes } from '../domain/time';
 import { useSecondTick } from '../hooks/useSecondTick';
 import { useStore } from '../state/store';
@@ -45,13 +45,7 @@ export function Countdown({ assignment: a }: { assignment: Assignment }) {
   } else if (a.status === 'not_started') {
     const leave = leaveByMs(a, BRAND.departureLeadMin, 0);
     // The time since the last finished job is the driver's break.
-    const lastDone = Math.max(
-      0,
-      ...state.assignments.flatMap((j) =>
-        (j.statusHistory ?? []).filter((e) => e.status === 'completed').map((e) => Date.parse(e.at)),
-      ),
-    );
-    const onBreak = lastDone > 0 && lastDone <= now && now - lastDone < 12 * 60 * MIN && lastDone < leave;
+    const onBreak = breakWindow(state.assignments, a, now, BRAND.departureLeadMin) !== null;
     if (now < leave) {
       phase = onBreak ? 'break' : 'wait';
       label = onBreak ? t.breakLeaveBy : t.leaveBy;
