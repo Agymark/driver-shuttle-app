@@ -225,7 +225,7 @@ function TripFacts({
   if (a.cancelled) {
     chips.push({ key: 'c', text: t.cancelled, tone: 'alert' });
   } else if (a.status === 'completed') {
-    chips.push({ key: 'done', text: tr.finished, tone: 'ok' });
+    // The stepper already says "Completed"; no second badge.
   } else if (a.status === 'not_started') {
     // When to leave is the countdown in the sheet; here only the shape of the job.
     chips.push({
@@ -310,7 +310,7 @@ function NextJob({ current, next }: { current: Assignment; next: Assignment | nu
         {tr.nextJob} · {startClock(next)}
       </span>
       <p className="nextjob__route">
-        {next.start.place} <span className="dim">→ {next.end.place}</span>
+        {next.start.place} <span className="trip__word">{COPY.today.to}</span> {next.end.place}
       </p>
       <Countdown assignment={next} />
       <Button variant="primary" onClick={() => navigate({ name: 'detail', id: next.id })} iconEnd={<ArrowRightIcon />}>

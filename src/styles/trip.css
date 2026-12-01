@@ -250,18 +250,19 @@
   }
 
   /* Next job after finishing */
+  /* Next trip after finishing: plain block under a line, no card in the sheet */
   .nextjob {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 14px;
-    border-radius: var(--radius);
-    background: var(--glass-fill);
-    border: 1px solid var(--glass-line);
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
     animation: rise-in 0.45s var(--ease-out) both 0.2s;
   }
   .nextjob__route {
-    font-weight: 700;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
   }
 
   /* Change strip on the map */

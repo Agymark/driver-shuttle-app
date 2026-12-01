@@ -135,12 +135,13 @@ export function AssignmentsScreen() {
             </div>
           </section>
         )}
+        {/* Floats over the content at the bottom of the screen, always visible. */}
+        {hero && (
+          <div className="cta-bar">
+            <HeroAction assignment={hero} pending={pending.get(hero.id)} now={now} />
+          </div>
+        )}
       </main>
-      {hero && (
-        <div className="cta-bar">
-          <HeroAction assignment={hero} pending={pending.get(hero.id)} now={now} />
-        </div>
-      )}
       <TabBar route={route} />
     </div>
   );
